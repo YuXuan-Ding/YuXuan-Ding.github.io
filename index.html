@@ -487,62 +487,54 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   .rv, .js .rv:not(.in) { transition: none; transform: none; opacity: 1; }
 }
 
-/* ---------- platform conveyor belt ---------- */
-/* Parcels ride a belt; the tread and rollers move at the same speed (--speed px/s) so it reads as one machine. */
-.belt-sec { padding-block: clamp(56px, 7vw, 96px) clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); overflow: hidden; }
-.belt-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 40px; margin-bottom: 36px; }
-.belt-head h2 { margin-top: 14px; font-size: clamp(26px, 2.8vw, 40px); max-width: 20ch; }
-.belt-hint { color: var(--dim); }
+/* ---------- platform conveyor belts ---------- */
+/* Two stacked belts running in opposite directions. Parcels, tread and rollers share one speed (--speed px/s). */
+.belt-sec { padding-block: clamp(56px, 7vw, 96px); border-bottom: 1px solid var(--line); overflow: hidden; }
+.belt-title { font-size: clamp(26px, 2.8vw, 40px); margin-bottom: clamp(28px, 4vw, 44px); }
+.belt-lane + .belt-lane { margin-top: clamp(28px, 3.5vw, 40px); }
+.belt-lane-label { display: block; margin-bottom: 12px; }
 .belt {
   --speed: 40; position: relative;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
-.belt-track {
-  display: flex; width: max-content; padding-top: 4px;
-  margin-left: max(var(--gut), calc((100% - var(--max)) / 2 + var(--gut)));
-}
+.belt-track { display: flex; width: max-content; padding-top: 4px; }
 .belt-set { display: flex; align-items: stretch; gap: 12px; margin: 0; padding: 0 12px 0 0; list-style: none; }
 .pkg {
-  position: relative; display: grid; align-content: space-between; gap: 18px; min-width: 132px;
-  padding: 12px 16px 14px; background: #0b0b0a; border: 1px solid var(--line-2);
-  transition: border-color .2s, transform .2s;
+  display: flex; align-items: center; gap: 14px; padding: 13px 16px;
+  font: 500 clamp(17px, 1.5vw, 21px)/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; color: var(--fg);
+  background: #0b0b0a; border: 1px solid var(--line-2); transition: border-color .2s, transform .2s;
 }
 .pkg::after { /* shipping-label barcode */
-  content: ""; position: absolute; top: 13px; right: 12px; width: 22px; height: 9px; opacity: .9;
+  content: ""; flex: none; width: 18px; height: 9px; opacity: .9;
   background: repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px 3px, var(--dim) 3px 5px, transparent 5px 6px, var(--dim) 6px 7px, transparent 7px 9px);
 }
-.pkg .label { padding-right: 34px; white-space: nowrap; }
-.pkg b { font: 500 clamp(18px, 1.6vw, 22px)/1.05 var(--display); letter-spacing: -0.02em; white-space: nowrap; color: var(--fg); }
 .pkg:hover { border-color: var(--fg); transform: translateY(-3px); }
 .belt-surface {
-  height: 10px; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--line-2);
+  height: 9px; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--line-2);
   background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 24px);
 }
-.belt-rollers { display: flex; justify-content: space-between; padding: 3px 18px 0; border-bottom: 1px solid var(--line); height: 20px; }
-.belt-rollers i { flex: none; width: 13px; height: 13px; border: 1px solid var(--line-2); border-radius: 50%; position: relative; }
-.belt-rollers i::after { content: ""; position: absolute; left: 5px; top: 1px; width: 1px; height: 4.5px; background: var(--mute); }
-.belt-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 20px; }
-.belt-foot a { color: var(--fg); text-decoration: none; }
-.belt-foot a:hover .arrow { display: inline-block; transform: translateX(4px); }
+.belt-rollers { display: flex; justify-content: space-between; padding: 3px 18px 0; border-bottom: 1px solid var(--line); height: 19px; }
+.belt-rollers i { flex: none; width: 12px; height: 12px; border: 1px solid var(--line-2); border-radius: 50%; position: relative; }
+.belt-rollers i::after { content: ""; position: absolute; left: 4.5px; top: 1px; width: 1px; height: 4px; background: var(--mute); }
 
-.belt.run .belt-track { animation: belt-move var(--dur, 60s) linear infinite; }
-.belt.run .belt-surface { animation: belt-tread calc(24s / var(--speed)) linear infinite; }
-.belt.run .belt-rollers i { animation: belt-roll calc(40.84s / var(--speed)) linear infinite; } /* 13px roller: π·13 ≈ 40.84px per turn */
+.belt-track { animation: belt-move var(--dur, 60s) linear var(--delay, 0s) infinite; }
+.belt-surface { animation: belt-tread calc(24s / var(--speed)) linear infinite; }
+.belt-rollers i { animation: belt-roll calc(37.7s / var(--speed)) linear infinite; } /* 12px roller: π·12 ≈ 37.7px per turn */
+.belt[data-dir="right"] .belt-track, .belt[data-dir="right"] .belt-surface, .belt[data-dir="right"] .belt-rollers i { animation-direction: reverse; }
+.belt:not(.run) .belt-track, .belt:not(.run) .belt-surface, .belt:not(.run) .belt-rollers i,
 .belt:hover .belt-track, .belt:hover .belt-surface, .belt:hover .belt-rollers i { animation-play-state: paused; }
 @keyframes belt-move { to { transform: translateX(calc(-1 * var(--set, 0px))); } }
 @keyframes belt-tread { to { background-position-x: -24px; } }
 @keyframes belt-roll { to { transform: rotate(-360deg); } }
 
-@media (max-width: 600px) {
-  .pkg { min-width: 118px; padding: 10px 12px 12px; gap: 14px; }
-  .belt-hint { display: none; }
-}
+@media (max-width: 600px) { .pkg { padding: 11px 13px; gap: 11px; } }
 @media (prefers-reduced-motion: reduce) {
   .belt { -webkit-mask-image: none; mask-image: none; }
   .belt-track { width: auto; max-width: var(--max); margin: 0 auto; padding-inline: var(--gut) var(--gut-r); }
   .belt-set { flex-wrap: wrap; padding: 0; }
   .belt-surface, .belt-rollers { display: none; }
+  .belt-track { animation: none; }
 }
 </style>
 </head><body>
@@ -585,53 +577,69 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   </section>
 
   <section class="belt-sec" aria-labelledby="belt-h">
-    <div class="wrap belt-head">
-      <div>
-        <p class="label">Platforms I support</p>
-        <h2 id="belt-h" class="rv">Plugs into the tools your business already runs on.</h2>
+    <div class="wrap"><h2 id="belt-h" class="belt-title rv">Models &amp; platforms I support</h2></div>
+    <div class="belt-lane">
+      <p class="wrap label belt-lane-label">AI models</p>
+      <div class="belt" data-belt data-dir="right">
+        <div class="belt-track">
+          <ul class="belt-set" aria-label="AI models">
+          <li class="pkg">Claude</li>
+          <li class="pkg">GPT</li>
+          <li class="pkg">Gemini</li>
+          <li class="pkg">Llama</li>
+          <li class="pkg">Mistral</li>
+          <li class="pkg">DeepSeek</li>
+          <li class="pkg">Qwen</li>
+          <li class="pkg">Grok</li>
+          <li class="pkg">Cohere</li>
+          <li class="pkg">Gemma</li>
+          <li class="pkg">Phi</li>
+          <li class="pkg">Whisper</li>
+          </ul>
+        </div>
+        <div class="belt-surface" aria-hidden="true"></div>
+        <div class="belt-rollers" aria-hidden="true"></div>
       </div>
-      <p class="label belt-hint">Commerce · Shipping · Payments · Cloud · Team tools</p>
     </div>
-    <div class="belt" data-belt>
-      <div class="belt-track">
-        <ul class="belt-set" aria-label="Supported platforms">
-          <li class="pkg"><span class="label">Storefront</span><b>Shopify</b></li>
-          <li class="pkg"><span class="label">Shipping</span><b>ShipStation</b></li>
-          <li class="pkg"><span class="label">Cloud</span><b>AWS</b></li>
-          <li class="pkg"><span class="label">Marketplace</span><b>Amazon</b></li>
-          <li class="pkg"><span class="label">Marketplace</span><b>eBay</b></li>
-          <li class="pkg"><span class="label">Team chat</span><b>Slack</b></li>
-          <li class="pkg"><span class="label">Payments</span><b>Stripe</b></li>
-          <li class="pkg"><span class="label">Accounting</span><b>QuickBooks</b></li>
-          <li class="pkg"><span class="label">Marketplace</span><b>Etsy</b></li>
-          <li class="pkg"><span class="label">Carrier</span><b>UPS</b></li>
-          <li class="pkg"><span class="label">Storefront</span><b>WooCommerce</b></li>
-          <li class="pkg"><span class="label">Productivity</span><b>Google Workspace</b></li>
-          <li class="pkg"><span class="label">Carrier</span><b>FedEx</b></li>
-          <li class="pkg"><span class="label">CRM</span><b>HubSpot</b></li>
-          <li class="pkg"><span class="label">Point of sale</span><b>Square</b></li>
-          <li class="pkg"><span class="label">Carrier</span><b>USPS</b></li>
-          <li class="pkg"><span class="label">Payments</span><b>PayPal</b></li>
-          <li class="pkg"><span class="label">Marketplace</span><b>Walmart Marketplace</b></li>
-          <li class="pkg"><span class="label">Storefront</span><b>BigCommerce</b></li>
-          <li class="pkg"><span class="label">Email &amp; SMS</span><b>Klaviyo</b></li>
-          <li class="pkg"><span class="label">Database</span><b>Airtable</b></li>
-          <li class="pkg"><span class="label">CRM</span><b>Salesforce</b></li>
-          <li class="pkg"><span class="label">Accounting</span><b>Xero</b></li>
-          <li class="pkg"><span class="label">Productivity</span><b>Microsoft 365</b></li>
-          <li class="pkg"><span class="label">Automation</span><b>Zapier</b></li>
-          <li class="pkg"><span class="label">Cloud</span><b>Google Cloud</b></li>
-          <li class="pkg"><span class="label">Data warehouse</span><b>Snowflake</b></li>
-          <li class="pkg"><span class="label">Messaging</span><b>Twilio</b></li>
-          <li class="pkg"><span class="label">Docs</span><b>Notion</b></li>
-        </ul>
+    <div class="belt-lane">
+      <p class="wrap label belt-lane-label">Platforms</p>
+      <div class="belt" data-belt data-dir="left">
+        <div class="belt-track">
+          <ul class="belt-set" aria-label="Platforms">
+          <li class="pkg">Shopify</li>
+          <li class="pkg">ShipStation</li>
+          <li class="pkg">AWS</li>
+          <li class="pkg">Amazon</li>
+          <li class="pkg">eBay</li>
+          <li class="pkg">Slack</li>
+          <li class="pkg">Stripe</li>
+          <li class="pkg">QuickBooks</li>
+          <li class="pkg">Etsy</li>
+          <li class="pkg">UPS</li>
+          <li class="pkg">WooCommerce</li>
+          <li class="pkg">Google Workspace</li>
+          <li class="pkg">FedEx</li>
+          <li class="pkg">HubSpot</li>
+          <li class="pkg">Square</li>
+          <li class="pkg">USPS</li>
+          <li class="pkg">PayPal</li>
+          <li class="pkg">Walmart</li>
+          <li class="pkg">BigCommerce</li>
+          <li class="pkg">Klaviyo</li>
+          <li class="pkg">Airtable</li>
+          <li class="pkg">Salesforce</li>
+          <li class="pkg">Xero</li>
+          <li class="pkg">Microsoft 365</li>
+          <li class="pkg">Zapier</li>
+          <li class="pkg">Google Cloud</li>
+          <li class="pkg">Snowflake</li>
+          <li class="pkg">Twilio</li>
+          <li class="pkg">Notion</li>
+          </ul>
+        </div>
+        <div class="belt-surface" aria-hidden="true"></div>
+        <div class="belt-rollers" aria-hidden="true"></div>
       </div>
-      <div class="belt-surface" aria-hidden="true"></div>
-      <div class="belt-rollers" aria-hidden="true"></div>
-    </div>
-    <div class="wrap belt-foot">
-      <span class="label">Not listed? If it has an API, a webhook or a CSV export, I can connect to it.</span>
-      <a class="label" href="#contact">Ask about yours <span class="arrow">→</span></a>
     </div>
   </section>
 
@@ -3203,45 +3211,53 @@ VIZ.ping = function (root) {
 };
 
 /* ============================================================
-   PLATFORM BELT — loops the parcel list across the page.
-   The list is in the HTML once (for screen readers and search);
-   this clones it enough times to fill the width, sets the loop
-   distance, and only runs while the belt is on screen.
+   PLATFORM BELTS — loop each parcel list across the page.
+   Each list is in the HTML once (for screen readers and search);
+   this clones it to fill the width, sets the loop distance, starts
+   the first parcel at the content column, and only runs while the
+   belt is on screen. data-dir="right" runs the belt backwards.
    ============================================================ */
 (() => {
-  const belt = document.querySelector('[data-belt]');
-  if (!belt) return;
-  const track = belt.querySelector('.belt-track');
-  const set = track.querySelector('.belt-set');
-  const rollers = belt.querySelector('.belt-rollers');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SPEED = 40; // px per second, shared by parcels, tread and rollers
-  belt.style.setProperty('--speed', SPEED);
-  let clones = 0, lastW = 0;
 
-  function layout() {
-    const w = set.getBoundingClientRect().width, vw = belt.clientWidth;
-    if (!w || !vw) return;
-    const n = Math.max(5, Math.round(vw / 64));
-    if (rollers.children.length !== n) rollers.innerHTML = '<i></i>'.repeat(n);
-    if (reduce) return;
-    for (; clones < Math.ceil(vw / w) + 1; clones++) {
-      const c = set.cloneNode(true);
-      c.removeAttribute('aria-label');
-      c.setAttribute('aria-hidden', 'true');
-      track.appendChild(c);
-    }
-    if (Math.abs(w - lastW) > 0.5) {
-      lastW = w;
+  document.querySelectorAll('[data-belt]').forEach(belt => {
+    const track = belt.querySelector('.belt-track');
+    const set = track.querySelector('.belt-set');
+    const rollers = belt.querySelector('.belt-rollers');
+    const right = belt.dataset.dir === 'right';
+    belt.style.setProperty('--speed', SPEED);
+    let clones = 0, key = '';
+
+    function layout() {
+      const w = set.getBoundingClientRect().width, vw = belt.clientWidth;
+      if (!w || !vw) return;
+      const n = Math.max(5, Math.round(vw / 64));
+      if (rollers.children.length !== n) rollers.innerHTML = '<i></i>'.repeat(n);
+      if (reduce) return;
+      for (; clones < Math.ceil(vw / w) + 1; clones++) {
+        const c = set.cloneNode(true);
+        c.removeAttribute('aria-label');
+        c.setAttribute('aria-hidden', 'true');
+        track.appendChild(c);
+      }
+      // Start with a parcel edge on the content column (same left edge as the heading).
+      const col = Math.max(20, (vw - 1320) / 2 + 20);
+      const k = `${w.toFixed(1)}|${vw}`;
+      if (k === key) return;
+      key = k;
+      const dur = w / SPEED, p = right ? col / w : (w - col) / w;
       track.style.setProperty('--set', w + 'px');
-      track.style.setProperty('--dur', (w / SPEED).toFixed(2) + 's');
+      track.style.setProperty('--dur', dur.toFixed(3) + 's');
+      track.style.setProperty('--delay', (-p * dur).toFixed(3) + 's');
     }
-  }
-  const ro = new ResizeObserver(layout); ro.observe(belt); ro.observe(set);
-  if (document.fonts) document.fonts.ready.then(layout);
-  layout();
+    const ro = new ResizeObserver(layout);
+    ro.observe(belt); ro.observe(set);
+    if (document.fonts) document.fonts.ready.then(layout);
+    layout();
 
-  if (!reduce) new IntersectionObserver(([e]) => belt.classList.toggle('run', e.isIntersecting)).observe(belt);
+    if (!reduce) new IntersectionObserver(([e]) => belt.classList.toggle('run', e.isIntersecting)).observe(belt);
+  });
 })();
 
 /* ============================================================
