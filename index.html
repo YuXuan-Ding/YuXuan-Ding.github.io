@@ -22,6 +22,7 @@
   --inv-mute: #5a5a55;
   --inv-line: #cfcfca;
   --ok: #4ade80;     /* status only: done, good */
+  --ok-ink: #15803d; /* the same status on the light bands */
   --warn: #fab219;   /* status only: worse */
   --display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -101,7 +102,15 @@ p { margin: 0; }
   background: linear-gradient(180deg, rgba(5,5,5,.15) 0%, rgba(5,5,5,0) 40%, rgba(5,5,5,.85) 100%);
 }
 .hero .wrap { position: relative; z-index: 2; padding-block: clamp(96px, 16vh, 168px) 56px; }
-.hero h1 { font-size: var(--t-hero); max-width: 13ch; }
+.hero h1 { font-size: clamp(38px, 5.6vw, 80px); line-height: 1.04; }
+.h1-line { display: block; }
+.h1-mute { color: var(--mute); }
+.fn { /* footnote number: links to the sourced figure under the last mile graph */
+  font: 500 max(11px, .19em)/1 var(--mono); letter-spacing: 0; vertical-align: super;
+  margin-left: .14em; color: var(--dim); text-decoration: none; transition: color .2s;
+}
+.fn:hover, .fn:focus-visible { color: var(--fg); }
+.hero-sub b { color: var(--fg); font-weight: 500; }
 .hero-sub { margin-top: 28px; max-width: 54ch; font-size: clamp(17px, 1.5vw, 20px); color: var(--mute); }
 .hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-strip {
@@ -123,6 +132,8 @@ p { margin: 0; }
 .band-inv { background: var(--inv-bg); color: var(--inv-fg); border-bottom-color: var(--inv-line); }
 .band-inv .label { color: var(--inv-mute); }
 .band-inv ::selection { background: var(--inv-fg); color: var(--inv-bg); }
+.band-inv .btn { background: var(--inv-fg); color: var(--inv-bg); border-color: var(--inv-fg); }
+.band-inv .btn:hover { background: transparent; color: var(--inv-fg); }
 
 /* work cards */
 .work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
@@ -142,13 +153,60 @@ p { margin: 0; }
 .card-cta .arrow { transition: transform .3s; }
 .card:hover .card-cta .arrow { transform: translateX(6px); }
 
-/* steps (a real sequence) */
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--inv-fg); }
-.step { padding: 24px 24px 0 0; display: grid; gap: 14px; align-content: start; min-width: 0; }
-.step-n { font: 500 12px/1 var(--mono); letter-spacing: .1em; }
-.step h3 { font-size: 26px; }
-.step p { color: var(--inv-mute); font-size: 15px; }
-.step-week { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--inv-mute); }
+/* ---------- how it works: five stages filled left to right like a progress bar (how.js) ---------- */
+/* At rest (no JS, reduced motion) every stage shows finished and the hand-over reads as owned. */
+.how-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.how-step { --f: 1; position: relative; display: grid; gap: 12px; align-content: start; min-width: 0; padding: 30px 24px 0 0; }
+.how-bar { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--inv-line); }
+.how-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); background: var(--inv-fg); }
+.how-dot {
+  position: absolute; top: 1px; left: calc(var(--f) * 100%); width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%; background: var(--inv-fg); box-shadow: 0 0 0 3px var(--inv-bg); opacity: 0; transition: opacity .2s, background-color .3s;
+}
+.how-n { justify-self: start; margin-left: -7px; padding: 5px 7px; font: 500 12px/1 var(--mono); letter-spacing: .1em; transition: background-color .3s, color .3s; }
+.how-step h3 { font-size: 26px; }
+.how-step p { color: var(--inv-mute); font-size: 15px; line-height: 1.5; }
+.how-out { font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--inv-mute); transition: color .3s; }
+.how-out::before { content: "→ "; }
+.how-yours { justify-self: start; margin-top: 4px; padding: 7px 10px; border: 1px solid currentColor; font-size: 12px; color: var(--ok-ink); transition: color .3s, border-color .3s; }
+.how-yours::before { content: "✓ "; }
+.how-keep { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.35; }
+.how-keep li { position: relative; padding-left: 22px; }
+.how-keep li::before {
+  content: ""; position: absolute; left: 2px; top: .3em; width: 9px; height: 5px;
+  border-left: 2px solid var(--ok-ink); border-bottom: 2px solid var(--ok-ink); transform: rotate(-45deg);
+}
+.how-sec:not(.is-anim) .how-own .how-dot, .how-sec.is-owned .how-own .how-dot { opacity: 1; background: var(--ok-ink); }
+
+/* animated: a stage waits dim until the bar reaches it, is marked while the bar is on it, and stays lit once passed */
+.how-sec.is-anim .how-step > :not(.how-bar) { transition: opacity .35s, background-color .3s, color .3s; }
+.how-sec.is-anim .how-step:not(.is-active):not(.is-done) > :not(.how-bar) { opacity: .3; }
+.how-sec.is-anim .how-step.is-active .how-dot { opacity: 1; }
+.how-sec.is-anim .how-step.is-active .how-n { background: var(--inv-fg); color: var(--inv-bg); }
+.how-sec.is-anim .how-step.is-active .how-out, .how-sec.is-anim .how-step.is-done .how-out { color: var(--inv-fg); }
+.how-sec.is-anim .how-yours { color: var(--inv-mute); }
+.how-sec.is-anim .how-yours::before { opacity: 0; transition: opacity .3s; }
+.how-sec.is-anim.is-owned .how-own .how-yours { color: var(--ok-ink); }
+.how-sec.is-anim.is-owned .how-yours::before { opacity: 1; }
+.how-sec.is-anim .how-keep li::before { transform: rotate(-45deg) scale(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.how-sec.is-anim .how-keep li.is-on::before { transform: rotate(-45deg) scale(1); }
+
+.how-cta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px;
+  margin-top: clamp(48px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--inv-line);
+}
+.how-cta p { font: 500 clamp(20px, 2vw, 26px)/1.25 var(--display); letter-spacing: -0.02em; max-width: 32ch; }
+
+@media (max-width: 960px) { /* stages stack; the bar runs down their left edge */
+  .how-flow { grid-template-columns: minmax(0, 1fr); }
+  .how-step { padding: 0 0 36px 32px; }
+  .how-step:last-child { padding-bottom: 4px; }
+  .how-bar { left: 0; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .how-bar::after { inset: 0 0 auto 0; width: auto; height: calc(var(--f) * 100%); }
+  .how-dot { top: calc(var(--f) * 100%); left: 1px; }
+  .how-n { margin-top: -5px; }
+  .how-step p { max-width: 52ch; }
+}
 
 /* capabilities */
 .caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
@@ -467,8 +525,8 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 @media (max-width: 960px) {
   .nav-links { display: none; }
   .brand-tag { display: none; }
+  .nav-cta { margin-left: auto; }
   .work-grid { grid-template-columns: minmax(0, 1fr); }
-  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
   .caps { grid-template-columns: minmax(0, 1fr); }
   .sec-head .label, .sec-head h2, .prose-grid .label, .prose-grid .prose { grid-column: 1 / -1; }
   .meta, .hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
@@ -477,9 +535,9 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   .readout:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
 }
 @media (max-width: 600px) {
-  .steps, .results { grid-template-columns: minmax(0, 1fr); }
+  .results { grid-template-columns: minmax(0, 1fr); }
   .cap { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .nav .btn { display: none; }
+  .brand-name { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -523,23 +581,42 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .belt-foot a .arrow { display: inline-block; transition: transform .2s; }
 .belt-foot a:hover .arrow { transform: translateX(4px); }
 
-/* ---------- deployment gap graph ---------- */
-.gap-fig { grid-column: 4 / span 9; margin: clamp(40px, 5vw, 64px) 0 0; }
-.gap-fig canvas { display: block; width: 100%; height: clamp(280px, 30vw, 400px); }
-@media (max-width: 960px) { .gap-fig { grid-column: 1 / -1; } }
+/* ---------- the last mile: copy beside the framed gap graph, sourced numbers under both ---------- */
+.gap-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; }
+.gap-copy { grid-column: 1 / span 5; display: grid; gap: 22px; align-content: start; padding-right: 16px; }
+.gap-copy h2 { font-size: clamp(30px, 3.4vw, 48px); max-width: 13ch; }
+.gap-copy .lede { font-size: clamp(16px, 1.3vw, 18px); }
+.gap-points { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.gap-points li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--mute); font-size: 15px; line-height: 1.5; }
+.gap-points b { color: var(--fg); font-weight: 500; }
+.gap-panel { grid-column: 6 / span 7; margin: 0; padding: 16px 18px 10px; border: 1px solid var(--line-2); }
+.gap-cap { margin-bottom: 6px; }
+.gap-cap .label { color: var(--dim); }
+.gap-panel canvas { display: block; width: 100%; height: clamp(300px, 30vw, 420px); }
+@media (max-width: 960px) {
+  .gap-copy, .gap-panel { grid-column: 1 / -1; }
+  .gap-copy { padding-right: 0; }
+  .gap-copy h2 { max-width: 18ch; }
+  .gap-panel { margin-top: 16px; }
+}
+@media (max-width: 600px) { .gap-panel { padding: 12px 10px 6px; } .gap-panel canvas { height: 300px; } }
 
-/* sourced numbers under the gap graph */
-.gap-stats { grid-column: 4 / span 9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; border-top: 1px solid var(--line-2); }
-.gap-stat { display: grid; gap: 10px; align-content: start; padding: 22px 20px 0 0; color: inherit; text-decoration: none; }
+/* sourced numbers; the hero's footnotes point at the first two */
+.gap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line-2); }
+.gap-stat { display: grid; gap: 10px; align-content: start; padding: 22px 20px 0 0; color: inherit; text-decoration: none; scroll-margin-top: 96px; }
 .gap-stat + .gap-stat { padding-left: 20px; border-left: 1px solid var(--line); }
 .gap-stat b { font: 500 clamp(32px, 3.2vw, 46px)/1 var(--display); letter-spacing: -0.035em; color: var(--fg); }
 .gap-stat p { color: var(--mute); font-size: 15px; line-height: 1.5; max-width: 30ch; }
-.prose-grid .gap-stat .label { grid-column: auto; padding-top: 0; color: var(--dim); transition: color .2s; }
-.prose-grid .gap-stat:hover .label, .prose-grid .gap-stat:focus-visible .label { color: var(--fg); }
-@media (max-width: 960px) { .gap-stats { grid-column: 1 / -1; } }
+.gap-stat .label { color: var(--dim); transition: color .2s; }
+.gap-stat:hover .label, .gap-stat:focus-visible .label, .gap-stat:target .label { color: var(--fg); }
+@media (max-width: 960px) {
+  .gap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gap-stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .gap-stat:nth-child(n+3) { margin-top: 22px; border-top: 1px solid var(--line); }
+}
 @media (max-width: 600px) {
   .gap-stats { grid-template-columns: minmax(0, 1fr); }
-  .gap-stat, .gap-stat + .gap-stat { padding: 18px 0; border-left: 0; }
+  .gap-stat, .gap-stat + .gap-stat { padding: 18px 0; border-left: 0; margin-top: 0; }
   .gap-stat + .gap-stat { border-top: 1px solid var(--line); }
 }
 </style>
@@ -553,31 +630,73 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="#work">Work</a>
-      <a href="#approach">Approach</a>
       <a href="#capabilities">Capabilities</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a class="btn btn-sm" href="#contact">Start an engagement <span class="arrow">→</span></a>
+    <a class="btn btn-sm nav-cta" href="#how">See how it works <span class="arrow">↓</span></a>
   </div>
 </header>
 
 <main data-view="home" id="top">
 
-  <section class="hero" aria-label="Introduction">
+  <section class="hero" aria-labelledby="hero-h">
     <canvas id="hero-canvas" aria-hidden="true"></canvas>
     <div class="wrap">
       <p class="label rv">Forward deployed engineering · Taking new engagements</p>
-      <h1 class="rv" style="margin-top:20px">Embedded with your team. Shipped to production.</h1>
-      <p class="hero-sub rv">I work inside your operation, next to the people making the calls, and ship production software against the problems that slow them down: data pipelines, decision tools, AI agents, and the last mile between them.</p>
+      <h1 id="hero-h" class="rv" style="margin-top:20px"><span class="h1-line">AI got 280× cheaper to run.<a class="fn" href="#src-cost" aria-label="Source: Stanford AI Index 2025">1</a></span> <span class="h1-line h1-mute">95% of companies saw no return.<a class="fn" href="#src-return" aria-label="Source: MIT NANDA 2025">2</a></span></h1>
+      <p class="hero-sub rv"><b>Forward deployed engineering closes that gap.</b> I'm a forward deployed engineer in the Seattle metro, working with small and mid-sized businesses across industries. I work inside your operation, learn how it really runs, and build one AI layer that ties your data, tools and people together.</p>
       <div class="hero-actions rv">
-        <a class="btn" href="#contact">Start an engagement <span class="arrow">→</span></a>
+        <a class="btn" href="#how">See how it works <span class="arrow">↓</span></a>
         <a class="btn btn-ghost" href="#work">See the work <span class="arrow">↓</span></a>
       </div>
       <div class="hero-strip rv">
-        <div><span class="label">Model</span><b>Embedded, on site or remote</b></div>
-        <div><span class="label">Output</span><b>Production software, not slideware</b></div>
-        <div><span class="label">Scope</span><b>Data → decisions → action</b></div>
-        <div><span class="label">Deployments</span><b>AWS · Wheel Depot · PingPong 3D</b></div>
+        <div><span class="label">Flat rate</span><b>One price, agreed before I start</b></div>
+        <div><span class="label">On site</span><b>In your shop or office, Seattle metro</b></div>
+        <div><span class="label">Direct</span><b>You work with me, not an account manager</b></div>
+        <div><span class="label">Yours</span><b>You own the code and everything I build</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section gap-sec" id="last-mile" aria-labelledby="gap-h">
+    <div class="wrap">
+      <div class="gap-grid">
+        <div class="gap-copy">
+          <p class="label">The last mile</p>
+          <h2 id="gap-h" class="rv">The AI is ready. The last mile isn't.</h2>
+          <p class="lede rv">Most software stalls where data meets the people who have to act on it. That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</p>
+          <ul class="gap-points rv">
+            <li><b>Work inside the operation.</b> I sit with the people doing the job and learn the workflow, the data and the exceptions.</li>
+            <li><b>One AI layer over what you run.</b> I connect the tools you already use, so AI works across them instead of in yet another tab.</li>
+            <li><b>Built to stay.</b> Tested, documented and running in your accounts, with your team trained to keep it going.</li>
+          </ul>
+        </div>
+        <figure class="gap-fig gap-panel" data-viz="gap">
+          <figcaption class="gap-cap"><span class="label">Fig. 1 · The deployment gap</span></figcaption>
+          <canvas role="img" aria-label="Illustrative line chart of productivity gain against AI rollout, from pilot to production. A dashed line shows what AI models can do, rising quickly. A flat line shows where most AI projects stall. The hatched space between them is the deployment gap. A solid line labeled with me embedded climbs from the flat line to the dashed line by production, closing the gap."></canvas>
+        </figure>
+      </div>
+      <div class="gap-stats">
+        <a id="src-cost" class="gap-stat" href="https://hai.stanford.edu/ai-index/2025-ai-index-report" target="_blank" rel="noopener">
+          <b>280×</b>
+          <p>drop in the cost of running AI at GPT-3.5 level, from November 2022 to October 2024.</p>
+          <span class="label">Stanford AI Index · 2025 <span class="arrow">↗</span></span>
+        </a>
+        <a id="src-return" class="gap-stat" href="https://www.theregister.com/software/2025/08/18/generative-ai-does-nothing-for-95-percent-of-companies/1118115" target="_blank" rel="noopener">
+          <b>95%</b>
+          <p>of organizations got zero return from their generative AI investments.</p>
+          <span class="label">MIT NANDA · 2025 <span class="arrow">↗</span></span>
+        </a>
+        <a class="gap-stat" href="https://www.ciodive.com/news/AI-project-fail-data-SPGlobal/742590/" target="_blank" rel="noopener">
+          <b>42%</b>
+          <p>of companies abandoned most of their AI initiatives, up from 17% a year earlier.</p>
+          <span class="label">S&amp;P Global · 2025 <span class="arrow">↗</span></span>
+        </a>
+        <a class="gap-stat" href="https://www.nber.org/papers/w33777" target="_blank" rel="noopener">
+          <b>≈0</b>
+          <p>measurable effect of AI chatbots on earnings or hours worked, two years after ChatGPT launched.</p>
+          <span class="label">NBER · 2025 <span class="arrow">↗</span></span>
+        </a>
       </div>
     </div>
   </section>
@@ -623,32 +742,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
     </div>
   </section>
 
-  <section class="section" aria-label="Thesis">
-    <div class="wrap prose-grid">
-      <p class="label">The last mile</p>
-      <p class="statement rv" style="grid-column: 4 / span 9">Most software stalls where data meets the people who have to act on it. <span class="mute">That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</span></p>
-      <figure class="gap-fig" data-viz="gap">
-        <canvas role="img" aria-label="Illustrative line chart of productivity gain against AI rollout, from pilot to production. A dashed line shows what AI models can do, rising quickly. A flat line shows where most AI projects stall. The hatched space between them is the deployment gap. A solid line labeled with me embedded climbs from the flat line to the dashed line by production, closing the gap."></canvas>
-      </figure>
-      <div class="gap-stats">
-        <a class="gap-stat" href="https://www.theregister.com/software/2025/08/18/generative-ai-does-nothing-for-95-percent-of-companies/1118115" target="_blank" rel="noopener">
-          <b>95%</b>
-          <p>of organizations got zero return from their generative AI investments.</p>
-          <span class="label">MIT NANDA · 2025 <span class="arrow">↗</span></span>
-        </a>
-        <a class="gap-stat" href="https://www.ciodive.com/news/AI-project-fail-data-SPGlobal/742590/" target="_blank" rel="noopener">
-          <b>42%</b>
-          <p>of companies abandoned most of their AI initiatives, up from 17% a year earlier.</p>
-          <span class="label">S&amp;P Global · 2025 <span class="arrow">↗</span></span>
-        </a>
-        <a class="gap-stat" href="https://www.nber.org/papers/w33777" target="_blank" rel="noopener">
-          <b>≈0</b>
-          <p>measurable effect of AI chatbots on earnings or hours worked, two years after ChatGPT launched.</p>
-          <span class="label">NBER · 2025 <span class="arrow">↗</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
+
 
 <section class="section" id="work" aria-label="Selected work">
     <div class="wrap">
@@ -765,17 +859,57 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
     </div>
   </section>
 
-  <section class="section band-inv" id="approach" aria-label="How an engagement runs">
+  <section class="section band-inv how-sec" id="how" aria-labelledby="how-h">
     <div class="wrap">
       <div class="sec-head">
-        <p class="label">How an engagement runs</p>
-        <h2 class="rv">From first conversation to software your team owns.</h2>
+        <p class="label">How it works</p>
+        <h2 id="how-h" class="rv">From first conversation to software your team owns.</h2>
       </div>
-      <div class="steps">
-        <div class="step rv"><span class="step-n">01</span><h3>Embed</h3><p>I join your team where the work happens and learn the operation from the people who run it.</p><span class="step-week">On site with operators</span></div>
-        <div class="step rv"><span class="step-n">02</span><h3>Map</h3><p>We trace the decision that matters back to the systems and data behind it, and agree on what success looks like.</p><span class="step-week">Data + decision map</span></div>
-        <div class="step rv"><span class="step-n">03</span><h3>Build</h3><p>I ship working software early and change it every week against real usage, not a spec.</p><span class="step-week">Weekly releases</span></div>
-        <div class="step rv"><span class="step-n">04</span><h3>Hand off</h3><p>Your engineers inherit documented, tested code and the context behind every decision.</p><span class="step-week">Your team owns it</span></div>
+      <ol class="how-flow" data-how>
+        <li class="how-step">
+          <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
+          <span class="how-n">01</span>
+          <h3>Scope</h3>
+          <p>We talk through what's slowing you down. I come back with a plan and one flat price.</p>
+          <span class="how-out">Plan + flat rate</span>
+        </li>
+        <li class="how-step">
+          <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
+          <span class="how-n">02</span>
+          <h3>Embed</h3>
+          <p>I work on site with your team and learn how the work really runs, from the people who do it.</p>
+          <span class="how-out">Workflow map</span>
+        </li>
+        <li class="how-step">
+          <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
+          <span class="how-n">03</span>
+          <h3>Build</h3>
+          <p>I connect your data and tools and build the AI layer, shipping working pieces every week.</p>
+          <span class="how-out">Weekly releases</span>
+        </li>
+        <li class="how-step">
+          <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
+          <span class="how-n">04</span>
+          <h3>Go live</h3>
+          <p>It runs in your daily operation. I stay until it holds up under real use.</p>
+          <span class="how-out">Live in production</span>
+        </li>
+        <li class="how-step how-own">
+          <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
+          <span class="how-n">05</span>
+          <h3>Hand over</h3>
+          <p>Everything moves to your team, so it keeps running without me.</p>
+          <ul class="how-keep">
+            <li>Code in your repository</li>
+            <li>Running in your accounts</li>
+            <li>Docs and training for your team</li>
+          </ul>
+          <span class="how-out how-yours">You own it</span>
+        </li>
+      </ol>
+      <div class="how-cta">
+        <p>One flat rate, agreed before I start. When I hand over, it's yours.</p>
+        <a class="btn" href="#contact">Start an engagement <span class="arrow">→</span></a>
       </div>
     </div>
   </section>
@@ -3338,6 +3472,69 @@ VIZ.gap = function (root) {
     draw(p, fadeA);
   });
 };
+
+/* ============================================================
+   HOW IT WORKS — the stages fill left to right like a progress
+   bar. A stage waits dim, is marked while the bar runs through it,
+   and stays lit once the bar has passed. When the bar reaches the
+   hand-over, the ownership checklist ticks off and "You own it"
+   turns green. It holds there, drains, and plays again.
+   It starts from the left whenever the flow comes into view after
+   being away, and stops while it is off screen. Without JS or with
+   reduced motion the page shows the finished, owned state.
+   ============================================================ */
+(() => {
+  const flow = document.querySelector('[data-how]');
+  if (!flow || VK.reduce) return;
+  const sec = flow.closest('section');
+  const steps = [...flow.querySelectorAll('.how-step')];
+  const keeps = [...flow.querySelectorAll('.how-keep li')];
+  const N = steps.length;
+  const LEAD = 0.5, FILL = 1.1, DWELL = 0.8, HOLD = 4.5, DRAIN = 0.7; // seconds
+  const start = i => LEAD + i * (FILL + DWELL);
+  const T_OWN = start(N - 1) + FILL, T_DRAIN = T_OWN + HOLD, CYCLE = T_DRAIN + DRAIN;
+  const { clamp, ease } = VK;
+  let t = 0;
+
+  function render() {
+    const draining = t >= T_DRAIN;
+    const d = draining ? ease.io(Math.min(1, (t - T_DRAIN) / DRAIN)) : 0;
+    steps.forEach((s, i) => {
+      const f = draining ? 1 - d : ease.io(clamp((t - start(i)) / FILL, 0, 1));
+      s.style.setProperty('--f', f.toFixed(4));
+      const reached = !draining && t >= start(i);
+      const passed = t >= (i < N - 1 ? start(i + 1) : T_OWN);
+      s.classList.toggle('is-active', reached && !passed);
+      s.classList.toggle('is-done', reached && passed);
+    });
+    sec.classList.toggle('is-owned', !draining && t >= T_OWN);
+    keeps.forEach((k, j) => k.classList.toggle('is-on', !draining && t >= T_OWN + 0.25 + j * 0.3));
+  }
+
+  sec.classList.add('is-anim');
+  render();
+
+  let raf = 0, last = 0, leftAt = -1e9;
+  const tick = now => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+    t = (t + dt) % CYCLE;
+    render();
+    raf = requestAnimationFrame(tick);
+  };
+  // Runs once the top of the flow is a quarter of the way up the screen.
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !raf) {
+      if (performance.now() - leftAt > 1500) { t = 0; render(); }
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    } else if (!e.isIntersecting && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      leftAt = performance.now();
+    }
+  }, { rootMargin: '0px 0px -25% 0px' }).observe(flow);
+})();
 
 /* ============================================================
    APP — hash routing between the home page and the three case
