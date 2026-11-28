@@ -42,6 +42,7 @@
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--fg);
   font: 400 var(--t-body)/1.6 var(--body);
@@ -92,23 +93,29 @@ p { margin: 0; }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
 .arrow { font-family: var(--mono); }
 
-/* ---------- hero ---------- */
-.hero { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
-.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(5,5,5,.15) 0%, rgba(5,5,5,0) 40%, rgba(5,5,5,.85) 100%);
-}
-.hero .wrap { position: relative; z-index: 2; padding-block: clamp(96px, 16vh, 168px) 56px; }
-.hero h1 { font-size: var(--t-hero); max-width: 13ch; }
-.hero-sub { margin-top: 28px; max-width: 54ch; font-size: clamp(17px, 1.5vw, 20px); color: var(--mute); }
-.hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-strip {
-  margin-top: clamp(64px, 10vh, 120px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line-2);
-}
+/* ---------- hero: the value proposition, with the deployment gap closing under it ---------- */
+.hero { position: relative; display: flex; flex-direction: column; min-height: calc(100vh - 61px); min-height: calc(100svh - 61px); border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero > .wrap { width: 100%; }
+.hero-head { padding-top: clamp(40px, 7vh, 88px); }
+.hero-top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
+.hero-top > div:first-child { grid-column: 1 / span 7; }
+.hero-side { grid-column: 8 / span 5; justify-self: end; max-width: 460px; }
+.hero h1 { margin-top: 20px; font-size: clamp(44px, 6.4vw, 96px); }
+.hero-sub { max-width: 46ch; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--mute); }
+.hero-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-scene { position: relative; flex: 1 1 auto; min-height: 220px; margin-top: clamp(20px, 4vh, 48px); }
+.hero-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: clamp(20px, 3vh, 32px); border-top: 1px solid var(--line-2); }
 .hero-strip > div { padding: 16px 16px 0 0; display: grid; gap: 6px; }
 .hero-strip b { font: 500 15px/1.3 var(--display); letter-spacing: -0.01em; color: var(--fg); }
+@media (max-width: 960px) {
+  .hero-top > div:first-child, .hero-side { grid-column: 1 / -1; justify-self: stretch; max-width: none; }
+}
+@media (max-width: 600px) {
+  .hero-actions .btn { padding: 0 14px; font-size: 13px; }
+  .hero-strip { grid-template-columns: minmax(0, 1fr); }
+  .hero-strip > div { padding-top: 12px; }
+}
 
 /* ---------- sections ---------- */
 .section { padding-block: clamp(72px, 10vw, 140px); border-bottom: 1px solid var(--line); }
@@ -470,7 +477,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
   .caps { grid-template-columns: minmax(0, 1fr); }
   .sec-head .label, .sec-head h2, .prose-grid .label, .prose-grid .prose { grid-column: 1 / -1; }
-  .meta, .hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
   .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .readout:nth-child(2) { border-right: 0; }
   .readout:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
@@ -579,21 +586,30 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 
 <main data-view="home" id="top">
 
-  <section class="hero" aria-label="Introduction">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="wrap">
-      <p class="label rv">Forward deployed engineering · Taking new engagements</p>
-      <h1 class="rv" style="margin-top:20px">Embedded with your team. Shipped to production.</h1>
-      <p class="hero-sub rv">I work inside your operation, next to the people making the calls, and ship production software against the problems that slow them down: data pipelines, decision tools, AI agents, and the last mile between them.</p>
-      <div class="hero-actions rv">
-        <a class="btn" href="#contact">Start an engagement <span class="arrow">→</span></a>
-        <a class="btn btn-ghost" href="#work">See the work <span class="arrow">↓</span></a>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero-head">
+      <div class="hero-top">
+        <div>
+          <p class="label rv">Forward deployed engineering · Taking new engagements</p>
+          <h1 id="hero-h" class="rv">Close the AI deployment gap.</h1>
+        </div>
+        <div class="hero-side">
+          <p class="hero-sub rv">Most AI never makes it from the pilot to the people who'd use it. I embed with your team and build the last mile, through your data, systems and workflows, until it runs in production.</p>
+          <div class="hero-actions rv">
+            <a class="btn" href="#contact">Start an engagement <span class="arrow">→</span></a>
+            <a class="btn btn-ghost" href="#work">See the work <span class="arrow">↓</span></a>
+          </div>
+        </div>
       </div>
-      <div class="hero-strip rv">
-        <div><span class="label">Model</span><b>Embedded, on site or remote</b></div>
-        <div><span class="label">Output</span><b>Production software, not slideware</b></div>
-        <div><span class="label">Scope</span><b>Data → decisions → action</b></div>
-        <div><span class="label">Deployments</span><b>AWS · Wheel Depot · PingPong 3D</b></div>
+    </div>
+    <div class="hero-scene">
+      <canvas id="hero-canvas" role="img" aria-label="Illustration: AI projects move from pilot toward production. With nothing across the deployment gap, they fall in and stall. A bridge goes up in three spans, data, systems and workflow, and projects cross into production."></canvas>
+    </div>
+    <div class="wrap">
+      <div class="hero-strip">
+        <div><span class="label">Embedded</span><b>With your operators, on site or remote</b></div>
+        <div><span class="label">Connected</span><b>To the data and systems you already run</b></div>
+        <div><span class="label">Owned</span><b>Tested, documented code your team keeps</b></div>
       </div>
     </div>
   </section>
@@ -1360,102 +1376,278 @@ const VK = (() => {
 window.VIZ = window.VIZ || {};
 
 /* ============================================================
-   HERO — a dot-matrix terrain scanned from far to near. Three
-   "deployment sites" ride the terrain and light up as the scan passes.
+   HERO — the deployment gap, drawn as a section through the ground.
+   Pilots run along the left ledge and drop into the gap: stalled.
+   Then a bridge goes up in three spans (data, systems, workflow)
+   and the next pilots cross into production, where they turn green.
+   Loops; with reduced motion it holds the finished state.
    ============================================================ */
 VIZ.hero = function (el) {
-  const s = VK.canvas(el, () => { if (VK.reduce) draw(0, 4.2); });
+  // On resize, lay out again and replay the story up to the same moment, so the loop never jumps.
+  const S = VK.canvas(el, () => { layout(); settle(VK.reduce ? 11.6 : T); draw(); });
+  const ctx = S.ctx, { col, ok, text, clamp, lerp, ease } = VK;
 
-  // value noise + fbm
-  const rnd = VK.rng(11), P = [...Array(256).keys()];
-  for (let i = 255; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; }
-  const perm = new Uint8Array(512);
-  for (let i = 0; i < 512; i++) perm[i] = P[i & 255];
-  const g = h => (h / 255) * 2 - 1;
-  function noise(x, y) {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const X = xi & 255, Y = yi & 255;
-    const a = perm[X + perm[Y]], b = perm[((X + 1) & 255) + perm[Y]];
-    const c = perm[X + perm[(Y + 1) & 255]], d = perm[((X + 1) & 255) + perm[(Y + 1) & 255]];
-    return VK.lerp(VK.lerp(g(a), g(b), u), VK.lerp(g(c), g(d), u), v);
-  }
-  const fbm = (x, y) => noise(x, y) * 0.62 + noise(x * 2.1 + 5.2, y * 2.1 + 1.3) * 0.26 + noise(x * 4.3 + 9.1, y * 4.3 + 3.7) * 0.12;
+  // Timeline, in seconds within one loop.
+  const FALL_N = 5, CROSS_N = 6;                 // pilots that stall, then pilots that make it across
+  const FIRST = 0.9, EVERY = 0.6;                // first pilot reaches the edge, then one every 0.6 s
+  const FALL_T = 0.75, HEAD = 0.2;               // fall time; headway a pilot keeps behind a moving one
+  const B0 = FIRST + (FALL_N - 1) * EVERY + 0.5; // the bridge starts once the last stalled pilot drops
+  const SPAN_T = 0.8, B1 = B0 + 3 * SPAN_T;      // three spans, one after another
+  const FADE0 = 12, CYCLE = 12.8;
+  const SPANS = ['DATA', 'SYSTEMS', 'WORKFLOW'];
 
-  const COLS = 96, ROWS = 64, X0 = -16, X1 = 16, Z0 = 2.2, Z1 = 42, EYE = 3.1, PITCH = 0.13;
-  const cp = Math.cos(PITCH), sp = Math.sin(PITCH);
-  const sites = [
-    { x: 5.2, z: 9.5, a: '01 · AWS', b: 'INTEGRITY REPORTS', lit: -9 },
-    { x: 9.6, z: 19, a: '02 · WHEEL DEPOT', b: 'OPERATIONS MAP', lit: -9 },
-    { x: 6.6, z: 31, a: '03 · PINGPONG 3D', b: 'MOTION ANALYSIS', lit: -9 },
-  ];
-  let camX = 0, mx = 0;
-  window.addEventListener('pointermove', e => { mx = (e.clientX / window.innerWidth - 0.5) * 2; }, { passive: true });
+  let g = null, T = 0, toks = [], stalled = 0, live = 0;
 
-  const height = (x, z, off) => {
-    const n = fbm(x * 0.11, (z + off) * 0.11);
-    return n * 3.4 + Math.abs(noise(x * 0.05 + 3, (z + off) * 0.05)) * 1.4 - 1.2;
-  };
-
-  function project(x, y, z) {
-    const dx = x - camX, dy = y - EYE;
-    const yz = dy * cp + z * sp, zz = -dy * sp + z * cp;
-    if (zz < 0.5) return null;
-    const f = Math.max(s.w, 700) * 0.56;
-    return { x: s.w * 0.5 + (dx / zz) * f, y: s.h * 0.56 - (yz / zz) * f, z: zz };
-  }
-
-  function draw(dt, t) {
-    const { ctx, w, h } = s;
+  function layout() {
+    const w = S.w, h = S.h;
     if (!w) return;
-    camX += (mx * 1.2 - camX) * Math.min(1, dt * 2);
+    const narrow = w < 560, wide = w >= 1100;
+    const gw = Math.round(clamp(0.25 * w + 66, 150, 480));
+    const gl = Math.round(w * (narrow ? 0.45 : 0.46) - gw / 2), gr = gl + gw;
+    const comp = Math.min(h, 480), top = (h - comp) / 2;
+    const gy = Math.round(top + comp * 0.4), fy = Math.round(top + comp * 0.85);
+    const sz = narrow ? 10 : wide ? 14 : 12, qs = sz + (narrow ? 5 : 7);
+    const nP = gw >= 330 ? 3 : 2, pw = gw / (3 * nP), th = Math.round(clamp(pw * 0.55, 12, 26)), by = gy + th;
+    const parkX = gr + (narrow ? 14 : 28) + sz / 2;
+    const psp = Math.min(qs, (w - (narrow ? 12 : 24) - sz / 2 - parkX) / (CROSS_N - 1));
+    const X = j => gl + j * pw;
+    const lz = gl + gw * 0.36; // where stalled pilots pile up
+    g = {
+      w, h, narrow, gl, gr, gy, fy, sz, qs, th,
+      fs: narrow ? 9 : 10, ls: narrow ? 8 : wide ? 10 : 9, // chip and span-label sizes
+      dy: gy - (narrow ? 34 : 46),
+      v: gw / 2.1,
+      stop: gl - sz / 2 - 3,
+      parkL: parkX - sz / 2,
+      // the first pilot across parks farthest right, so later ones never pass through it
+      park: Array.from({ length: CROSS_N }, (_, c) => parkX + (CROSS_N - 1 - c) * psp),
+      pile: [[-1.05, 0, 0.16], [0.1, 0, -0.12], [-0.45, 1, 0.34], [1.25, 0, 0.05], [0.7, 1, -0.26]].map(([dx, layer, tilt]) => ({
+        x: lz + dx * sz,
+        y: fy - (sz / 2) * (Math.abs(Math.cos(tilt)) + Math.abs(Math.sin(tilt))) - layer * sz * 0.92,
+        a: Math.PI / 2 + tilt,
+      })),
+      // Warren truss under the deck, one third of the gap per span
+      spans: SPANS.map((name, s) => {
+        const j0 = s * nP, j1 = j0 + nP, zig = [];
+        for (let j = j0; j < j1; j++) zig.push([X(j), gy], [X(j) + pw / 2, by]);
+        zig.push([X(j1), gy]);
+        return {
+          name, x0: X(j0), x1: X(j1), zig,
+          chord: [[s ? X(j0) - pw / 2 : X(j0) + pw / 2, by], [X(j1) - pw / 2, by]],
+          post: s ? [[X(j0), gy], [X(j0), by]] : null,
+        };
+      }),
+    };
+  }
+
+  function reset() {
+    T = 0; stalled = 0; live = 0;
+    if (!g) return;
+    toks = Array.from({ length: FALL_N + CROSS_N }, (_, i) => ({
+      i, st: 'walk', t: 0, a: 0, vx: 0, x: g.stop - g.v * (FIRST + i * EVERY), y: g.gy - g.sz / 2,
+    }));
+  }
+  function settle(t) { reset(); while (T < t - 1e-6) step(1 / 60); }
+
+  function step(dt) {
+    if (!g) return;
+    T += dt;
+    if (T >= CYCLE) reset();
+    const built = T >= B1;
+    let ax = Infinity, av = 0; // the walking pilot ahead: position and speed
+    for (const p of toks) {
+      if (p.st === 'walk') {
+        let nx = Math.max(p.x, Math.min(p.x + g.v * dt, ax - g.qs - av * HEAD));
+        if (p.i < FALL_N) {
+          if (nx >= g.gl) {
+            const s = g.pile[p.i];
+            Object.assign(p, { st: 'fall', t: 0, x0: nx, y0: p.y, sx: s.x, sy: s.y, sa: s.a });
+          }
+        } else {
+          if (!built) nx = Math.min(nx, g.stop); // wait at the edge until the bridge is done
+          const slot = g.park[p.i - FALL_N];
+          if (nx >= slot) { nx = slot; p.st = 'park'; p.t = 0; live++; }
+        }
+        p.vx = dt ? (nx - p.x) / dt : 0;
+        p.x = nx;
+        if (p.st === 'walk') { ax = p.x; av = p.vx; }
+      } else {
+        p.t += dt;
+        if (p.st === 'fall') {
+          const u = Math.min(1, p.t / FALL_T);
+          p.x = lerp(p.x0, p.sx, u); p.y = lerp(p.y0, p.sy, u * u); p.a = p.sa * u;
+          if (u >= 1) { p.st = 'down'; p.t = 0; stalled++; }
+        }
+      }
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  let hp = null, hpDpr = 0;
+  function hatch() {
+    if (hp && hpDpr === S.dpr) return hp;
+    const n = Math.round(8 * S.dpr), c = document.createElement('canvas');
+    c.width = c.height = n;
+    const x = c.getContext('2d');
+    x.strokeStyle = col(0.2); x.lineWidth = Math.max(1, S.dpr * 0.75);
+    x.beginPath(); x.moveTo(0, n); x.lineTo(n, 0); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(n - 1, n + 1); x.lineTo(n + 1, n - 1); x.stroke();
+    hp = ctx.createPattern(c, 'repeat');
+    if (hp.setTransform) hp.setTransform(new DOMMatrix().scale(1 / S.dpr));
+    hpDpr = S.dpr;
+    return hp;
+  }
+
+  // Stroke the first u (0..1) of a polyline and return the pen tip.
+  function trace(pts, u) {
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    let left = total * u, tip = pts[0];
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length && left > 0; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], d = Math.hypot(bx - ax, by - ay), k = Math.min(1, left / d);
+      tip = [lerp(ax, bx, k), lerp(ay, by, k)];
+      ctx.lineTo(tip[0], tip[1]);
+      left -= d;
+    }
+    ctx.stroke();
+    return tip;
+  }
+
+  function check(x, y, a) {
+    ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x - 1, y + 3); ctx.lineTo(x + 5, y - 4);
+    ctx.strokeStyle = ok(a); ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+  }
+
+  // Mono label on a black chip, so it reads over the hatching.
+  function chip(str, x, y, align, a, bgA, size = g.fs) {
+    VK.font(ctx, size, 600);
+    const tw = ctx.measureText(str).width, bx = align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x;
+    ctx.fillStyle = `rgba(5,5,5,${bgA})`; ctx.fillRect(Math.floor(bx - 5), Math.floor(y - 8), Math.ceil(tw + 10), 16);
+    text(ctx, str, x, y, { size, weight: 600, align, alpha: a });
+  }
+
+  // The ground in section: two ledges and the gap between them, hatched below the surface.
+  function ground() {
+    const { w, h, gl, gr, gy, fy } = g;
+    const outline = () => { ctx.moveTo(0, gy); ctx.lineTo(gl, gy); ctx.lineTo(gl, fy); ctx.lineTo(gr, fy); ctx.lineTo(gr, gy); ctx.lineTo(w, gy); };
+    const body = () => { ctx.beginPath(); outline(); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); };
+    body(); ctx.fillStyle = '#050505'; ctx.fill();
+    body(); ctx.fillStyle = hatch(); ctx.fill();
+    const fade = ctx.createLinearGradient(0, gy, 0, h);
+    fade.addColorStop(0, 'rgba(5,5,5,0)'); fade.addColorStop(1, 'rgba(5,5,5,0.92)');
+    body(); ctx.fillStyle = fade; ctx.fill();
+    ctx.beginPath(); outline();
+    ctx.strokeStyle = col(0.85); ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // Drafting dimension across the gap. Its label flips to GAP CLOSED once the bridge is done.
+  function dimension(da) {
+    const { gl, gr, gy } = g, cx = (gl + gr) / 2, y = Math.round(g.dy) + 0.5;
+    ctx.strokeStyle = col(0.3); ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(gl + 0.5, gy - 8); ctx.lineTo(gl + 0.5, y - 6);
+    ctx.moveTo(gr - 0.5, gy - 8); ctx.lineTo(gr - 0.5, y - 6);
+    ctx.stroke();
+    ctx.strokeStyle = col(0.5);
+    ctx.beginPath(); ctx.moveTo(gl + 2, y); ctx.lineTo(gr - 2, y); ctx.stroke();
+    ctx.fillStyle = col(0.75);
+    ctx.beginPath();
+    ctx.moveTo(gl + 1, y); ctx.lineTo(gl + 8, y - 3); ctx.lineTo(gl + 8, y + 3); ctx.closePath();
+    ctx.moveTo(gr - 1, y); ctx.lineTo(gr - 8, y - 3); ctx.lineTo(gr - 8, y + 3); ctx.closePath();
+    ctx.fill();
+    const k = clamp((T - B1) / 0.35, 0, 1) * da, size = g.fs + 1;
+    const A = 'DEPLOYMENT GAP', B = 'GAP CLOSED';
+    VK.font(ctx, size, 600);
+    const wa = ctx.measureText(A).width, wb = ctx.measureText(B).width + 16, bw = lerp(wa, wb, k) + 16;
+    ctx.fillStyle = '#050505'; ctx.fillRect(Math.floor(cx - bw / 2), y - 9, Math.ceil(bw), 18);
+    if (k < 1) text(ctx, A, cx, y, { size, weight: 600, align: 'center', alpha: 0.92 * (1 - k) });
+    if (k > 0) {
+      check(cx - wb / 2 + 5, y, k);
+      text(ctx, B, cx + 8, y, { size, weight: 600, align: 'center', alpha: 0.95 * k });
+    }
+  }
+
+  function bridge(da) {
+    const ga = clamp((T - B0 + 0.4) / 0.4, 0, 1) * da;
+    if (ga <= 0) return;
+    // the plan: the whole truss, dashed
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = col(0.3 * ga); ctx.lineWidth = 1;
+    for (const sp of g.spans) { trace(sp.zig, 1); trace(sp.chord, 1); if (sp.post) trace(sp.post, 1); }
+    trace([[g.gl, g.gy], [g.gr, g.gy]], 1);
+    ctx.setLineDash([]);
+    // the build: each span drawn solid over its plan, deck first, then the web under it
+    g.spans.forEach((sp, s) => {
+      const p = clamp((T - B0 - s * SPAN_T) / SPAN_T, 0, 1);
+      if (p <= 0) return;
+      const ud = ease.out(clamp(p / 0.4, 0, 1)), uw = clamp((p - 0.2) / 0.8, 0, 1);
+      let tip = null;
+      ctx.lineJoin = 'round';
+      if (uw > 0) {
+        ctx.strokeStyle = col(0.8 * da); ctx.lineWidth = 1.2;
+        if (sp.post) trace(sp.post, uw);
+        trace(sp.chord, uw);
+        tip = trace(sp.zig, uw);
+      }
+      const dx = lerp(sp.x0, sp.x1, ud);
+      ctx.strokeStyle = col(da); ctx.lineWidth = 2;
+      trace([[sp.x0, g.gy], [dx, g.gy]], 1);
+      ctx.lineJoin = 'miter';
+      if (p < 1) {
+        const [hx, hy] = tip || [dx, g.gy];
+        ctx.beginPath(); ctx.arc(hx, hy, 2.5, 0, Math.PI * 2); ctx.fillStyle = col(da); ctx.fill();
+      }
+      const la = clamp((p - 0.75) / 0.25, 0, 1) * da;
+      if (la > 0) text(ctx, sp.name, (sp.x0 + sp.x1) / 2, g.gy + g.th + 13, { size: g.ls, weight: 600, align: 'center', alpha: 0.7 * la });
+    });
+  }
+
+  function token(p, da) {
+    const s = g.sz;
+    ctx.save(); ctx.translate(p.x, p.y); if (p.a) ctx.rotate(p.a);
+    if (p.st === 'down') { // stalled: fades from white to a dim outline
+      const k = clamp(p.t / 0.35, 0, 1);
+      if (k < 1) { ctx.fillStyle = col((1 - k) * da); ctx.fillRect(-s / 2, -s / 2, s, s); }
+      ctx.strokeStyle = col(0.42 * da); ctx.lineWidth = 1; ctx.strokeRect(-s / 2 + 0.5, -s / 2 + 0.5, s - 1, s - 1);
+    } else if (p.st === 'park') { // in production: pops and turns green
+      const k = clamp(p.t / 0.3, 0, 1), sc = 1 + 0.28 * Math.sin(Math.PI * k);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = col((1 - k) * da); ctx.fillRect(-s / 2, -s / 2, s, s);
+      ctx.fillStyle = ok(k * da); ctx.fillRect(-s / 2, -s / 2, s, s);
+    } else {
+      ctx.fillStyle = col(da); ctx.fillRect(-s / 2, -s / 2, s, s);
+    }
+    ctx.restore();
+    if (p.st === 'park' && p.t < 0.6) {
+      const k = p.t / 0.6, r = s / 2 + 2 + 9 * ease.out(k);
+      ctx.strokeStyle = ok(0.55 * (1 - k) * da); ctx.lineWidth = 1;
+      ctx.strokeRect(p.x - r, p.y - r, r * 2, r * 2);
+    }
+  }
+
+  function draw() {
+    if (!g) return;
+    const { w, h } = S;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, w, h);
-    const off = t * 1.1;
-    const cycle = Z1 + 14, scanZ = Z1 - ((t * 7) % cycle);
-
-    for (let r = ROWS - 1; r >= 0; r--) {
-      const z = Z0 + (r / (ROWS - 1)) * (Z1 - Z0);
-      const fade = Math.pow(1 - (z - Z0) / (Z1 - Z0), 1.15);
-      const glow = Math.max(0, 1 - Math.abs(z - scanZ) / 0.9);
-      for (let c = 0; c < COLS; c++) {
-        const x = X0 + (c / (COLS - 1)) * (X1 - X0);
-        const p = project(x, height(x, z, off), z);
-        if (!p || p.x < -4 || p.x > w + 4 || p.y > h + 4) continue;
-        const a = Math.min(0.95, fade * 0.55 + glow * 0.75);
-        if (a < 0.03) continue;
-        const sz = p.z < 8 ? 2 : 1.4;
-        ctx.fillStyle = `rgba(242,242,240,${a.toFixed(3)})`;
-        ctx.fillRect(p.x, p.y, sz, sz);
-      }
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    const da = T < 0.35 ? T / 0.35 : T > FADE0 ? clamp(1 - (T - FADE0) / (CYCLE - FADE0), 0, 1) : 1;
+    VK.dotGrid(ctx, w, h, 24, 0.07);
+    ground();
+    dimension(da);
+    chip('PILOT', g.gl - 10, g.gy + 17, 'right', 0.6, 1);
+    chip('PRODUCTION', g.gr + 10, g.gy + 17, 'left', 0.6, 1);
+    bridge(da);
+    for (const p of toks) token(p, da);
+    if (stalled) chip(`${stalled} STALLED`, (g.gl + g.gr) / 2, g.fy + 16, 'center', 0.6 * da, da);
+    if (live) {
+      const y = g.gy - g.sz - 13;
+      check(g.parkL + 4, y, da);
+      text(ctx, `${live} LIVE`, g.parkL + 14, y, { size: g.fs, weight: 600, alpha: 0.95 * da });
     }
-
-    const showLabels = w > 820;
-    for (const st of sites) {
-      if (Math.abs(st.z - scanZ) < 0.6) st.lit = t;
-      const p = project(st.x, height(st.x, st.z, off), st.z);
-      if (!p) continue;
-      const k = Math.max(0, 1 - (t - st.lit) / 5);
-      const a = 0.4 + 0.6 * k;
-      VK.rect(ctx, p.x - 4, p.y - 4, 8, 8, a);
-      if (k > 0.7) VK.fill(ctx, p.x - 2, p.y - 2, 4, 4, a);
-      if (k > 0) {
-        const rr = 4 + (1 - k) * 18;
-        VK.rect(ctx, p.x - rr, p.y - rr, rr * 2, rr * 2, k * 0.35);
-      }
-      if (!showLabels) continue;
-      const top = p.y - 64;
-      VK.line(ctx, p.x + 0.5, p.y - 5, p.x + 0.5, top, a * 0.6);
-      VK.line(ctx, p.x, top + 0.5, p.x + 14, top + 0.5, a * 0.6);
-      VK.text(ctx, st.a, p.x + 20, top - 6, { size: 10, alpha: a });
-      VK.text(ctx, st.b, p.x + 20, top + 8, { size: 9, alpha: a * 0.6 });
-    }
-
-    VK.text(ctx, `SCAN Z ${Math.max(0, scanZ).toFixed(1).padStart(5, '0')}`, w - 24, h - 28, { size: 9, align: 'right', alpha: 0.35 });
   }
 
   if (VK.reduce) return;
-  VK.loop(el, draw);
+  VK.loop(el, dt => { step(dt); draw(); });
 };
 
 /* ============================================================
