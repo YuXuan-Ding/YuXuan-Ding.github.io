@@ -536,6 +536,10 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   .belt-surface, .belt-rollers { display: none; }
   .belt-track { animation: none; }
 }
+.belt-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(24px, 3vw, 32px); }
+.belt-foot a { color: var(--fg); text-decoration: none; }
+.belt-foot a .arrow { display: inline-block; transition: transform .2s; }
+.belt-foot a:hover .arrow { transform: translateX(4px); }
 </style>
 </head><body>
 <header class="nav">
@@ -589,12 +593,6 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
           <li class="pkg">Llama</li>
           <li class="pkg">Mistral</li>
           <li class="pkg">DeepSeek</li>
-          <li class="pkg">Qwen</li>
-          <li class="pkg">Grok</li>
-          <li class="pkg">Cohere</li>
-          <li class="pkg">Gemma</li>
-          <li class="pkg">Phi</li>
-          <li class="pkg">Whisper</li>
           </ul>
         </div>
         <div class="belt-surface" aria-hidden="true"></div>
@@ -607,46 +605,36 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
         <div class="belt-track">
           <ul class="belt-set" aria-label="Platforms">
           <li class="pkg">Shopify</li>
-          <li class="pkg">ShipStation</li>
-          <li class="pkg">AWS</li>
           <li class="pkg">Amazon</li>
           <li class="pkg">eBay</li>
+          <li class="pkg">ShipStation</li>
+          <li class="pkg">AWS</li>
           <li class="pkg">Slack</li>
           <li class="pkg">Stripe</li>
           <li class="pkg">QuickBooks</li>
           <li class="pkg">Etsy</li>
-          <li class="pkg">UPS</li>
-          <li class="pkg">WooCommerce</li>
-          <li class="pkg">Google Workspace</li>
-          <li class="pkg">FedEx</li>
-          <li class="pkg">HubSpot</li>
           <li class="pkg">Square</li>
-          <li class="pkg">USPS</li>
           <li class="pkg">PayPal</li>
-          <li class="pkg">Walmart</li>
-          <li class="pkg">BigCommerce</li>
-          <li class="pkg">Klaviyo</li>
-          <li class="pkg">Airtable</li>
-          <li class="pkg">Salesforce</li>
-          <li class="pkg">Xero</li>
+          <li class="pkg">Google Workspace</li>
           <li class="pkg">Microsoft 365</li>
-          <li class="pkg">Zapier</li>
-          <li class="pkg">Google Cloud</li>
-          <li class="pkg">Snowflake</li>
-          <li class="pkg">Twilio</li>
-          <li class="pkg">Notion</li>
+          <li class="pkg">HubSpot</li>
+          <li class="pkg">Salesforce</li>
           </ul>
         </div>
         <div class="belt-surface" aria-hidden="true"></div>
         <div class="belt-rollers" aria-hidden="true"></div>
       </div>
     </div>
+    <div class="wrap belt-foot">
+      <span class="label">Not on the list? If it has an API or a data export, I can connect it.</span>
+      <a class="label" href="#contact">Ask about yours <span class="arrow">→</span></a>
+    </div>
   </section>
 
   <section class="section" aria-label="Thesis">
     <div class="wrap prose-grid">
-      <p class="label">The last mile</p>
-      <p class="statement rv" style="grid-column: 4 / span 9">Most software stalls where data meets the people who have to act on it. <span class="mute">That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</span></p>
+      <p class="label">The deployment gap</p>
+      <p class="statement rv" style="grid-column: 4 / span 9">Most software works in the demo and stalls before anyone relies on it. <span class="mute">I close that deployment gap: I embed with your team, wire the system into the tools you already run, and stay until it’s in production and part of the daily work.</span></p>
     </div>
   </section>
 
