@@ -264,18 +264,39 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .how p { color: var(--mute); font-size: 15px; }
 .demo-links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
-/* AWS figure */
+/* AWS figure: the title, then Before and After side by side, each with its own numbers */
+.aws-top { padding-block: 32px clamp(56px, 7vw, 96px); }
+.aws-top .idx { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.aws-top h1 { margin: 14px 0 28px; font-size: clamp(30px, 3.6vw, 50px); }
 .aws-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .aws-panel { min-width: 0; display: flex; flex-direction: column; }
-.aws-panel + .aws-panel { border-left: 1px solid var(--line); }
-.aws-ph { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 16px 18px 0; }
-.aws-ph b { font: 500 19px/1.2 var(--display); letter-spacing: -0.015em; }
-.aws-panel canvas { display: block; width: 100%; height: 430px; }
-.aws-live { flex-basis: 100%; min-height: 17px; font: 400 12px/1.4 var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+.aws-panel + .aws-panel { border-left: 1px solid var(--line-2); }
+.aws-ph { display: grid; gap: 6px; padding: 18px 18px 0; }
+.aws-which { font-size: clamp(28px, 2.6vw, 38px); line-height: 1; }
+.aws-how { min-height: 1.4em; font-size: 15px; line-height: 1.4; color: var(--mute); }
+.aws-panel canvas { display: block; width: 100%; height: 400px; }
+.aws-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.aws-stats > div { display: grid; gap: 8px; align-content: start; padding: 12px 18px 16px; min-width: 0; }
+.aws-stats > div + div { border-left: 1px solid var(--line); }
+.aws-stats dt, .aws-stats dd { margin: 0; }
+.aws-stats dd { display: grid; gap: 10px; }
+.aws-stats b { font: 500 clamp(20px, 1.9vw, 26px)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aws-stats .trk { position: relative; height: 4px; background: var(--line); }
+.aws-stats .trk i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--dim); }
+.aws-after .aws-stats .trk i { background: var(--fg); }
 @media (max-width: 900px) {
   .aws-panels { grid-template-columns: minmax(0, 1fr); }
-  .aws-panel + .aws-panel { border-left: 0; border-top: 1px solid var(--line); }
+  .aws-panel + .aws-panel { border-left: 0; border-top: 1px solid var(--line-2); }
   .how { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .aws-top .fig-head .range { flex: 1 1 100%; min-width: 0; white-space: nowrap; }
+  .aws-top .fig-head .range input { flex: 1 1 0; width: 0; min-width: 48px; }
+  .aws-top .fig-head .spacer { display: none; }
+  .aws-top .fig-head .btn { flex: 1 1 100%; justify-content: center; }
+  .aws-panel canvas { height: 360px; }
+  .aws-stats > div { padding: 10px 12px 14px; }
+  .aws-stats b { font-size: 19px; }
 }
 
 /* status text: green = done or better, amber = worse; always paired with a word or a check */
@@ -287,32 +308,19 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(242,242,240,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(242,242,240,0); } }
 @media (prefers-reduced-motion: reduce) { .btn.ready, .ctrl.ready { animation: none; outline: 1px solid var(--fg); outline-offset: 3px; } }
 
-/* AWS improvement dashboard */
-.aws-dash { border-top: 1px solid var(--line-2); }
-.aws-dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding: 20px 18px 18px; }
-.aws-dash-t { display: grid; gap: 8px; flex: 1 1 420px; min-width: 0; }
-.aws-state { min-height: 2.7em; max-width: 64ch; font: 500 clamp(17px, 1.5vw, 20px)/1.35 var(--display); letter-spacing: -0.01em; color: var(--fg); }
-.btn-replay { flex: none; }
-.aws-kpis { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.kpi { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 18px; border-right: 1px solid var(--line); min-width: 0; }
-.kpi:last-child { border-right: 0; }
-.kpi-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 1em; font: 500 34px/1 var(--display); letter-spacing: -0.035em; color: var(--fg); }
-.kpi-hero .kpi-v { font-size: clamp(48px, 4.6vw, 64px); letter-spacing: -0.045em; }
-.kpi-v small { font: 500 14px/1.2 var(--body); letter-spacing: 0; }
-.kpi-hero .kpi-v small { font-size: 16px; }
+/* AWS result: After compared with Before, once both runs finish */
+.aws-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 36px; padding: 20px 18px 22px; border-top: 1px solid var(--line-2); }
+.aws-result > .label { color: var(--fg); }
+.kpi-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 1em; font: 500 clamp(30px, 2.8vw, 40px)/1 var(--display); letter-spacing: -0.04em; color: var(--fg); }
+.kpi-v small { font: 500 15px/1.2 var(--body); letter-spacing: 0; }
 .kpi-v.good small { color: var(--ok); }
 .kpi-v.bad small { color: var(--warn); }
 .kpi-v .wait { align-self: center; font: 400 12px/1.2 var(--mono); letter-spacing: .06em; color: var(--dim); }
-.kpi-cmp { display: grid; gap: 7px; margin-top: auto; }
-.kpi-cmp .r { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; font: 400 11px/1.2 var(--mono); color: var(--mute); }
-.kpi-cmp .trk { position: relative; height: 6px; background: var(--line); }
-.kpi-cmp .trk i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--dim); }
-.kpi-cmp .r.b .trk i { background: var(--fg); }
-.kpi-cmp .v { min-width: 9ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.kpi-cmp .r.b .v { color: var(--fg); }
-.aws-gantt-wrap { display: grid; gap: 12px; padding: 16px 18px 12px; border-top: 1px solid var(--line); }
-.aws-gantt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
-.aws-gantt-head > .label { color: var(--fg); }
+.aws-note { flex-basis: 100%; font-size: 14px; color: var(--mute); }
+@media (max-width: 600px) { .aws-result { gap: 8px 24px; } .aws-result > .label { flex-basis: 100%; } }
+
+/* AWS timeline and table, folded away under the result */
+.aws-gantt-wrap { display: grid; gap: 12px; padding: 4px 18px 12px; }
 .aws-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 11px/1.2 var(--mono); color: var(--mute); }
 .aws-legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .aws-legend i { display: inline-block; width: 14px; height: 8px; }
@@ -342,16 +350,6 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .aws-table .tot th, .aws-table .tot td { color: var(--fg); }
 .aws-table tr:last-child th, .aws-table tr:last-child td { border-bottom: 0; }
 .aws-table td.empty { text-align: left; color: var(--dim); }
-@media (max-width: 960px) {
-  .aws-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kpi-hero { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); }
-}
-@media (max-width: 600px) {
-  .aws-kpis { grid-template-columns: minmax(0, 1fr); }
-  .kpi { border-right: 0; border-bottom: 1px solid var(--line); }
-  .kpi:last-child { border-bottom: 0; }
-  .btn-replay { width: 100%; justify-content: center; }
-}
 
 /* Wheel Depot figure */
 .wd-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
@@ -545,6 +543,21 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .gap-fig { grid-column: 4 / span 9; margin: clamp(40px, 5vw, 64px) 0 0; }
 .gap-fig canvas { display: block; width: 100%; height: clamp(280px, 30vw, 400px); }
 @media (max-width: 960px) { .gap-fig { grid-column: 1 / -1; } }
+
+/* sourced numbers under the gap graph */
+.gap-stats { grid-column: 4 / span 9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; border-top: 1px solid var(--line-2); }
+.gap-stat { display: grid; gap: 10px; align-content: start; padding: 22px 20px 0 0; color: inherit; text-decoration: none; }
+.gap-stat + .gap-stat { padding-left: 20px; border-left: 1px solid var(--line); }
+.gap-stat b { font: 500 clamp(32px, 3.2vw, 46px)/1 var(--display); letter-spacing: -0.035em; color: var(--fg); }
+.gap-stat p { color: var(--mute); font-size: 15px; line-height: 1.5; max-width: 30ch; }
+.prose-grid .gap-stat .label { grid-column: auto; padding-top: 0; color: var(--dim); transition: color .2s; }
+.prose-grid .gap-stat:hover .label, .prose-grid .gap-stat:focus-visible .label { color: var(--fg); }
+@media (max-width: 960px) { .gap-stats { grid-column: 1 / -1; } }
+@media (max-width: 600px) {
+  .gap-stats { grid-template-columns: minmax(0, 1fr); }
+  .gap-stat, .gap-stat + .gap-stat { padding: 18px 0; border-left: 0; }
+  .gap-stat + .gap-stat { border-top: 1px solid var(--line); }
+}
 </style>
 </head><body>
 <header class="nav">
@@ -641,12 +654,29 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
       <p class="label">The last mile</p>
       <p class="statement rv" style="grid-column: 4 / span 9">Most software stalls where data meets the people who have to act on it. <span class="mute">That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</span></p>
       <figure class="gap-fig" data-viz="gap">
-        <canvas role="img" aria-label="Line chart of business value against deployment progress, from demo to production. A dashed line shows what the technology can do, rising quickly. A flat line shows where most projects stall. The hatched space between them is the deployment gap. A solid line labeled with me embedded climbs from the flat line to the dashed line by production, closing the gap."></canvas>
+        <canvas role="img" aria-label="Illustrative line chart of productivity gain against AI rollout, from pilot to production. A dashed line shows what AI models can do, rising quickly. A flat line shows where most AI projects stall. The hatched space between them is the deployment gap. A solid line labeled with me embedded climbs from the flat line to the dashed line by production, closing the gap."></canvas>
       </figure>
+      <div class="gap-stats">
+        <a class="gap-stat" href="https://www.theregister.com/software/2025/08/18/generative-ai-does-nothing-for-95-percent-of-companies/1118115" target="_blank" rel="noopener">
+          <b>95%</b>
+          <p>of organizations got zero return from their generative AI investments.</p>
+          <span class="label">MIT NANDA · 2025 <span class="arrow">↗</span></span>
+        </a>
+        <a class="gap-stat" href="https://www.ciodive.com/news/AI-project-fail-data-SPGlobal/742590/" target="_blank" rel="noopener">
+          <b>42%</b>
+          <p>of companies abandoned most of their AI initiatives, up from 17% a year earlier.</p>
+          <span class="label">S&amp;P Global · 2025 <span class="arrow">↗</span></span>
+        </a>
+        <a class="gap-stat" href="https://www.nber.org/papers/w33777" target="_blank" rel="noopener">
+          <b>≈0</b>
+          <p>measurable effect of AI chatbots on earnings or hours worked, two years after ChatGPT launched.</p>
+          <span class="label">NBER · 2025 <span class="arrow">↗</span></span>
+        </a>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="work" aria-label="Selected work">
+<section class="section" id="work" aria-label="Selected work">
     <div class="wrap">
       <div class="sec-head">
         <p class="label">Selected work · 3 deployments</p>
@@ -810,131 +840,69 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
     <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>01 · AWS</span></nav>
   </div>
 
-  <section class="case-hero">
+  <section class="case-sec aws-top" aria-labelledby="aws-h">
     <div class="wrap">
       <div class="idx"><span class="label">Case 01 / 03</span><span class="label">AWS · Integrity report service</span></div>
-      <h1>Integrity reports that only fetch what changed.</h1>
-      <p class="lede">The integrity report service pulled a full snapshot from every subsystem on every run. I rebuilt it around a metadata table: the service scans that one table first, decides which subsystems actually need fetching, and leaves the rest alone.</p>
-      <dl class="meta">
-        <div><dt class="label">Client</dt><dd>AWS</dd></div>
-        <div><dt class="label">Surface</dt><dd>Backend reporting service</dd></div>
-        <div><dt class="label">Pattern</dt><dd>Metadata-first selective fetch</dd></div>
-        <div hidden><dt class="label">Role</dt><dd>[Your role]</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="case-sec">
-    <div class="wrap prose-grid">
-      <p class="label">The problem</p>
-      <div class="prose">
-        <p><strong>Every report run fanned out to every subsystem and pulled everything back,</strong> whether or not anything had changed since the last report. With only three fetches allowed at once, most subsystems sat in a queue before they were even asked. Cost and run time grew with the number of subsystems, and most of what came back was identical to the previous run.</p>
-        <p>The fix was to stop asking the subsystems and start asking a table. Each subsystem's state is summarized in a metadata row. The service reads those rows, compares them with the last report, and only goes to the source for the rows that moved.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" aria-label="Interactive comparison">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Fig. 01 · Before and after</p>
-        <h2 class="rv">The same report run, two strategies, side by side.</h2>
-      </div>
+      <h1 id="aws-h">Integrity reports that only fetch what changed.</h1>
       <figure class="fig" data-viz="aws" style="margin:0">
         <div class="fig-head">
-          <span class="label">Fig. 01 · Report run</span>
-          <span class="spacer"></span>
-          <label class="range label" for="aws-changed">Changed since last report
+          <label class="range label" for="aws-changed">Subsystems changed
             <input type="range" id="aws-changed" min="0" max="8" step="1" value="2">
             <b class="num" data-out="changed" style="color:var(--fg)">2 / 8</b>
           </label>
-          <button class="ctrl" type="button" data-act="shuffle">Shuffle</button>
-          <button class="ctrl on" type="button" data-act="run">↻ Replay</button>
+          <span class="spacer"></span>
+          <button class="btn btn-sm" type="button" data-act="run">↻ Replay</button>
         </div>
         <div class="aws-panels">
-          <div class="aws-panel">
-            <div class="aws-ph"><span class="label">A · Before</span><b>Fetch everything, every run</b><span class="aws-live" data-o="a-live">Waiting to start</span></div>
-            <canvas data-c="a" aria-label="Before: the service requests a full snapshot from all eight subsystems, three at a time"></canvas>
+          <div class="aws-panel aws-before">
+            <div class="aws-ph"><h2 class="aws-which">Before</h2><p class="aws-how">Fetches all 8 subsystems, every run</p></div>
+            <canvas data-c="a" role="img" aria-label="Before: the service requests a full snapshot from all eight subsystems, three at a time"></canvas>
+            <dl class="aws-stats">
+              <div><dt class="label">Time</dt><dd><b data-o="time-a">0.0 s</b><span class="trk"><i data-bar="time-a"></i></span></dd></div>
+              <div><dt class="label">Data</dt><dd><b data-o="mb-a">0 MB</b><span class="trk"><i data-bar="mb-a"></i></span></dd></div>
+              <div><dt class="label">Fetches</dt><dd><b data-o="req-a">0 of 8</b><span class="trk"><i data-bar="req-a"></i></span></dd></div>
+            </dl>
           </div>
-          <div class="aws-panel">
-            <div class="aws-ph"><span class="label">B · After</span><b>Scan metadata, then fetch</b><span class="aws-live" data-o="b-live">Waiting to start</span></div>
-            <canvas data-c="b" aria-label="After: the service scans a metadata table and fetches only subsystems that changed"></canvas>
+          <div class="aws-panel aws-after">
+            <div class="aws-ph"><h2 class="aws-which">After</h2><p class="aws-how" data-o="b-how">Checks one index, fetches the 2 that changed</p></div>
+            <canvas data-c="b" role="img" aria-label="After: the service scans a metadata table and fetches only the subsystems that changed"></canvas>
+            <dl class="aws-stats">
+              <div><dt class="label">Time</dt><dd><b data-o="time-b">0.0 s</b><span class="trk"><i data-bar="time-b"></i></span></dd></div>
+              <div><dt class="label">Data</dt><dd><b data-o="mb-b">0 MB</b><span class="trk"><i data-bar="mb-b"></i></span></dd></div>
+              <div><dt class="label">Fetches</dt><dd><b data-o="req-b">0 of 8</b><span class="trk"><i data-bar="req-b"></i></span></dd></div>
+            </dl>
           </div>
         </div>
-        <div class="aws-dash">
-          <div class="aws-dash-head">
-            <div class="aws-dash-t">
-              <span class="label">Improvement · this run</span>
-              <p class="aws-state" data-o="summary">Running both strategies on the same report…</p>
-            </div>
-            <button class="btn btn-replay" type="button" data-act="run">↻ Replay both runs</button>
-          </div>
-          <div class="aws-kpis">
-            <div class="kpi kpi-hero">
-              <span class="label">Time to report</span>
-              <b class="kpi-v pending" data-o="k-time"><span class="wait">Measuring…</span></b>
-              <div class="kpi-cmp">
-                <div class="r a"><span>Before</span><span class="trk"><i data-bar="time-a"></i></span><span class="v" data-o="time-a">0.0 s</span></div>
-                <div class="r b"><span>After</span><span class="trk"><i data-bar="time-b"></i></span><span class="v" data-o="time-b">0.0 s</span></div>
-              </div>
-            </div>
-            <div class="kpi">
-              <span class="label">Data pulled</span>
-              <b class="kpi-v pending" data-o="k-mb"><span class="wait">Measuring…</span></b>
-              <div class="kpi-cmp">
-                <div class="r a"><span>Before</span><span class="trk"><i data-bar="mb-a"></i></span><span class="v" data-o="mb-a">0 MB</span></div>
-                <div class="r b"><span>After</span><span class="trk"><i data-bar="mb-b"></i></span><span class="v" data-o="mb-b">0 MB</span></div>
-              </div>
-            </div>
-            <div class="kpi">
-              <span class="label">Subsystem fetches</span>
-              <b class="kpi-v pending" data-o="k-req"><span class="wait">Measuring…</span></b>
-              <div class="kpi-cmp">
-                <div class="r a"><span>Before</span><span class="trk"><i data-bar="req-a"></i></span><span class="v" data-o="req-a">0</span></div>
-                <div class="r b"><span>After</span><span class="trk"><i data-bar="req-b"></i></span><span class="v" data-o="req-b">Scanning</span></div>
-              </div>
-            </div>
-            <div class="kpi">
-              <span class="label">Queued for a slot</span>
-              <b class="kpi-v pending" data-o="k-wait"><span class="wait">Measuring…</span></b>
-              <div class="kpi-cmp">
-                <div class="r a"><span>Before</span><span class="trk"><i data-bar="wait-a"></i></span><span class="v" data-o="wait-a">0 of 8</span></div>
-                <div class="r b"><span>After</span><span class="trk"><i data-bar="wait-b"></i></span><span class="v" data-o="wait-b">Scanning</span></div>
-              </div>
-            </div>
-          </div>
+        <div class="aws-result">
+          <span class="label">After vs before</span>
+          <b class="kpi-v pending" data-o="k-time"><span class="wait">Measuring…</span></b>
+          <b class="kpi-v" data-o="k-mb" hidden></b>
+          <b class="kpi-v" data-o="k-req" hidden></b>
+          <p class="aws-note" data-o="note" hidden></p>
+        </div>
+        <details class="aws-table">
+          <summary class="label">Timeline and per-subsystem timings</summary>
           <div class="aws-gantt-wrap">
-            <div class="aws-gantt-head">
-              <span class="label">Fetch timeline · 3 slots per run</span>
-              <span class="aws-legend">
-                <span><i class="req"></i>Request + build</span>
-                <span><i class="tx"></i>Transfer</span>
-                <span><i class="ok"></i>✓ Fetched</span>
-                <span><i class="svc"></i>Index scan · merge</span>
-              </span>
-            </div>
+            <span class="aws-legend">
+              <span><i class="req"></i>Request + build</span>
+              <span><i class="tx"></i>Transfer</span>
+              <span><i class="ok"></i>✓ Fetched</span>
+              <span><i class="svc"></i>Index scan · merge</span>
+            </span>
             <div class="aws-gantt">
-              <canvas data-c="gantt" role="img" aria-label="Timeline of every fetch in both runs, one row per fetch slot. The table view below lists the same timings."></canvas>
+              <canvas data-c="gantt" role="img" aria-label="Timeline of every fetch in both runs, one row per fetch slot. The table below lists the same timings."></canvas>
               <div class="aws-tip" aria-hidden="true" hidden></div>
             </div>
           </div>
-          <details class="aws-table">
-            <summary class="label">Table view · per-subsystem timings</summary>
-            <div class="tw">
-              <table>
-                <thead><tr><th scope="col">Subsystem</th><th scope="col">Size MB</th><th scope="col">Changed</th><th scope="col">Before · waited</th><th scope="col">Before · fetched by</th><th scope="col">After · waited</th><th scope="col">After · fetched by</th></tr></thead>
-                <tbody><tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr></tbody>
-              </table>
-            </div>
-          </details>
-        </div>
-        <div class="fig-foot">
-          <span class="label">Hover or tap the timeline for per-fetch timings</span>
-          <span class="spacer" style="flex:1"></span>
-          <span class="label">Simulation · illustrative sizes and latencies, not production data</span>
-        </div>
+          <div class="tw">
+            <table>
+              <thead><tr><th scope="col">Subsystem</th><th scope="col">Size MB</th><th scope="col">Changed</th><th scope="col">Before · waited</th><th scope="col">Before · fetched by</th><th scope="col">After · waited</th><th scope="col">After · fetched by</th></tr></thead>
+              <tbody><tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        <div class="fig-foot"><span class="label">Simulation · illustrative sizes and latencies, not production data</span></div>
       </figure>
-      <p class="fig-caption"><span class="label">How to read it</span><span>Both runs start together and get the same 3 fetch slots, so the old service queues most of its 8 fetches while the optimized one usually needs no queue. A subsystem turns green once its data has arrived. Drag the slider to change how many subsystems moved since the last report. When all 8 changed, the index scan is pure overhead, and the dashboard shows that too.</span></p>
     </div>
   </section>
 
@@ -945,9 +913,9 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
         <h2 class="rv">Three steps replace a full fan-out.</h2>
       </div>
       <div class="how">
-        <div><span class="label">01 · Index</span><h3>Summarize each subsystem</h3><p>Every subsystem keeps one metadata row current: a version or checksum and a last-modified time.</p></div>
-        <div><span class="label">02 · Decide</span><h3>Scan one table</h3><p>The report service reads the table and compares each row with the state recorded in the last report.</p></div>
-        <div><span class="label">03 · Fetch</span><h3>Pull only what moved</h3><p>Changed subsystems are queried, at most three at a time. Unchanged sections carry forward from the previous report.</p></div>
+        <div><span class="label">01 · Index</span><h3>Summarize each subsystem</h3><p>Each subsystem keeps one metadata row current: a version and a last-modified time.</p></div>
+        <div><span class="label">02 · Decide</span><h3>Scan one table</h3><p>The service compares every row with the last report.</p></div>
+        <div><span class="label">03 · Fetch</span><h3>Pull only what moved</h3><p>Changed subsystems are fetched, three at a time. The rest carry forward.</p></div>
       </div>
     </div>
   </section>
@@ -1496,7 +1464,8 @@ VIZ.hero = function (el) {
    B: query the metadata index, scan rows, fetch only changed ones.
    Both runs get the same 3 fetch slots and the same simulated
    bandwidth, so extra fetches show up as queueing and payload
-   volume shows up as time. The sim steps at a fixed rate, so a
+   volume shows up as time. Each panel carries its own numbers;
+   the result row compares After with Before once both finish. The sim steps at a fixed rate, so a
    headless forecast gives the exact finish times that scale the
    dashboard before the live run ends.
    ============================================================ */
@@ -1635,7 +1604,9 @@ VIZ.aws = function (root) {
     T = Math.max(2, Math.ceil(Math.max(FA.doneAt, FB.doneAt) + 0.3));
     acc = 0; finished = false;
     runBtns.forEach(b => b.classList.remove('ready'));
-    ['k-time', 'k-mb', 'k-req', 'k-wait'].forEach(key => setKV(key, '<span class="wait">Measuring…</span>', 'pending'));
+    setKV('k-time', '<span class="wait">Measuring…</span>', 'pending');
+    outs['k-mb'].hidden = outs['k-req'].hidden = outs.note.hidden = true;
+    setOut('b-how', k ? `Checks one index, fetches the ${k} that changed` : 'Checks one index, fetches nothing');
     if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr>';
     hover = null; if (tip) tip.hidden = true;
   }
@@ -1678,11 +1649,6 @@ VIZ.aws = function (root) {
       VK.font(ctx, 9);
       const lab = ['METADATA INDEX', 'INDEX'].find(x => L.tx0 + ctx.measureText(x).width <= L.bx - 12);
       VK.text(ctx, lab || 'INDEX', L.tx0, hy, { size: 9, alpha: 0.75 });
-    } else {
-      VK.font(ctx, 9);
-      const left = L.sx + ctx.measureText('SERVICE').width + 10, right = L.bx - 10, cx = (L.tx0 + L.tx1) / 2;
-      const lab = ['NO INDEX · FETCH ALL', 'NO INDEX'].find(x => { const hw = ctx.measureText(x).width / 2; return cx - hw > left && cx + hw < right; });
-      if (lab) VK.text(ctx, lab, cx, hy, { size: 9, alpha: 0.3, align: 'center' });
     }
 
     // paths: white while a fetch is in flight, green once its data has landed
@@ -1703,7 +1669,7 @@ VIZ.aws = function (root) {
       ctx.fillStyle = '#000'; ctx.fillRect(L.tx0, L.ty, tw, th);
       VK.rect(ctx, L.tx0, L.ty, tw, th, S.phase === 'index' ? 0.95 : 0.5);
       for (let i = 1; i < N; i++) VK.line(ctx, L.tx0, Math.round(L.ty + i * L.rowH) + 0.5, L.tx1, Math.round(L.ty + i * L.rowH) + 0.5, 0.1);
-      const showAge = tw >= 168, compact = tw < 118;
+      const compact = tw < 118;
       for (let i = 0; i < N; i++) {
         const y = L.ys[i], d = S.decided[i], ch = changed.has(i);
         const scanning = S.phase === 'scan' && S.scan === i;
@@ -1711,7 +1677,6 @@ VIZ.aws = function (root) {
         const color = scanning ? '#000' : null, alpha = d ? 0.9 : 0.35;
         const hash = compact ? (ch ? 'Δ' : '=') : ch ? `${SUB[i].h0}→${SUB[i].h1}` : `${SUB[i].h0}=${SUB[i].h0}`;
         VK.text(ctx, hash, L.tx0 + 8, y, { size: 9, alpha, color });
-        if (showAge) VK.text(ctx, ch ? SUB[i].ageNew : SUB[i].ageOld, L.tx0 + 8 + 70, y, { size: 9, alpha: alpha * 0.7, color });
         if (d && !scanning) {
           const got = S.subs[i].st === 'done';
           if (d === 'FETCH') VK.tag(ctx, got ? '✓ FETCH' : 'FETCH', L.tx1 - 6, y, { align: 'right', size: 8, alpha: got ? VK.ok(1) : 1 });
@@ -1815,7 +1780,7 @@ VIZ.aws = function (root) {
     const now = Math.max(A.t, B.t);
     let y = 2;
     const G = [A, B].map((S, gi) => {
-      const g = { S, gi, name: gi ? 'B · AFTER' : 'A · BEFORE', top: y, head: y + HEAD / 2 };
+      const g = { S, gi, name: gi ? 'AFTER' : 'BEFORE', top: y, head: y + HEAD / 2 };
       y += HEAD; g.lanes = LANES.map((_, j) => y + LH * (j + 0.5)); y += LH * LANES.length; g.bot = y; y += GAP;
       return g;
     });
@@ -1906,7 +1871,7 @@ VIZ.aws = function (root) {
   }
 
   function tipHTML(h) {
-    const S = h.gi ? B : A, run = h.gi ? 'B · After' : 'A · Before';
+    const S = h.gi ? B : A, run = h.gi ? 'After' : 'Before';
     const row = (a, b) => `<div class="r"><span>${a}</span><span>${b}</span></div>`;
     if (h.kind === 'idx') {
       const end = S.phase === 'index' || S.phase === 'scan' ? S.t : S.idxEnd;
@@ -1942,48 +1907,18 @@ VIZ.aws = function (root) {
     tip.style.left = `${x}px`; tip.style.top = `${y}px`;
   }
 
-  /* ---------- dashboard text ---------- */
-  function live(S) {
-    const t = sec(S.phase === 'done' ? S.doneAt : S.t);
-    if (S.phase === 'done') return `<span class="good">✓ Report ready</span> · ${t} · ${fmtMB(S.mb)} MB pulled`;
-    if (S.phase === 'index') return `Querying the metadata index · ${t}`;
-    if (S.phase === 'scan') return `Scanning index rows · ${t}`;
-    if (S.phase === 'merge') return `Merging the report · ${t} · ${fmtMB(S.mb)} MB`;
-    const q = S.queue.length;
-    return `Fetching ${doneCount(S)}/${targets(S).length}${q ? ` · ${q} queued` : ''} · ${t} · ${fmtMB(S.mb)} MB`;
-  }
-  function narrate() {
-    if (finished) {
-      const r = A.doneAt / B.doneAt, cut = A.mb ? Math.round((1 - B.mb / A.mb) * 100) : 0, df = fetched(A) - fetched(B);
-      if (k === 0) return `${OK} Both runs finished. Nothing changed, so B skipped every fetch and carried the whole report forward: ${r.toFixed(1)}× faster with no data pulled.`;
-      if (r >= 1.05) return `${OK} Both runs finished. The optimized service delivered the report ${r.toFixed(1)}× faster, pulled ${cut}% less data and made ${df} fewer fetch${df === 1 ? '' : 'es'}.`;
-      if (r <= 0.95) return `Both runs finished. With all ${N} subsystems changed, B fetches everything A does, so its ${sec(B.idxEnd)} index scan is pure overhead. This is the one case where the old way is faster.`;
-      return `${OK} Both runs finished in about the same time${cut > 0 ? `, and B still pulled ${cut}% less data` : ''}.`;
-    }
-    const qa = A.queue.length;
-    const aState = A.phase === 'done' ? `A's report is ready at ${sec(A.doneAt)}`
-      : A.phase === 'merge' ? 'A is merging its report'
-      : `A has fetched ${doneCount(A)} of ${N}${qa ? `, with ${qa} still queued for a slot` : ''}`;
-    if (B.phase === 'index' || B.phase === 'scan') return `A is fetching all ${N} subsystems, ${SLOTS} at a time. B reads the metadata index first.`;
-    if (B.phase === 'fetch') return `B found ${k} changed and fetches only ${k === 1 ? 'that one' : 'those'}. ${aState}.`;
-    if (B.phase === 'merge') return `B is merging its report. ${aState}.`;
-    return `${OK} B's report is ready at ${sec(B.doneAt)}. ${aState}.`;
-  }
+  /* ---------- numbers under each panel, and the after-vs-before result ---------- */
   function dash() {
     const tA = A.phase === 'done' ? A.doneAt : A.t, tB = B.phase === 'done' ? B.doneAt : B.t;
     const tMax = Math.max(FA.doneAt, FB.doneAt), mMax = Math.max(1, FA.mb, FB.mb);
-    const fMax = Math.max(1, fetched(FA), fetched(FB)), wMax = Math.max(1, FA.waited, FB.waited);
-    const fA = fetched(A), fB = fetched(B), bReady = !(B.phase === 'index' || B.phase === 'scan');
+    const fA = fetched(A), fB = fetched(B);
     setBar('time-a', tA / tMax); setBar('time-b', tB / tMax);
-    setOut('time-a', sec(tA)); setOut('time-b', sec(tB));
+    setHTML('time-a', A.phase === 'done' ? `${OK} ${sec(tA)}` : sec(tA));
+    setHTML('time-b', B.phase === 'done' ? `${OK} ${sec(tB)}` : sec(tB));
     setBar('mb-a', A.mb / mMax); setBar('mb-b', B.mb / mMax);
     setOut('mb-a', `${fmtMB(A.mb)} MB`); setOut('mb-b', `${fmtMB(B.mb)} MB`);
-    setBar('req-a', fA / fMax); setBar('req-b', fB / fMax);
-    setOut('req-a', String(fA)); setOut('req-b', bReady ? `${fB} + index` : 'Scanning');
-    setBar('wait-a', A.waited / wMax); setBar('wait-b', bReady ? B.waited / wMax : 0);
-    setOut('wait-a', `${A.waited} of ${N}`); setOut('wait-b', bReady ? `${B.waited} of ${k}` : 'Scanning');
-    setHTML('a-live', live(A)); setHTML('b-live', live(B));
-    setHTML('summary', narrate());
+    setBar('req-a', fA / N); setBar('req-b', fB / N);
+    setOut('req-a', `${fA} of ${N}`); setOut('req-b', `${fB} of ${N}`);
   }
   function headlines() {
     const r = A.doneAt / B.doneAt;
@@ -1991,11 +1926,13 @@ VIZ.aws = function (root) {
     else if (r <= 0.95) setKV('k-time', `${(1 / r).toFixed(1)}×<small>slower</small>`, 'bad');
     else setKV('k-time', '≈1.0×<small>same speed</small>', '');
     const cut = A.mb ? 1 - B.mb / A.mb : 0;
-    setKV('k-mb', cut > 0.005 ? `${Math.round(cut * 100)}%<small>less data</small>` : 'Same<small>data pulled</small>', cut > 0.005 ? 'good' : '');
+    setKV('k-mb', cut > 0.005 ? `${Math.round(cut * 100)}%<small>less data</small>` : 'Same<small>data</small>', cut > 0.005 ? 'good' : '');
     const df = fetched(A) - fetched(B);
-    setKV('k-req', df > 0 ? `${df}<small>fewer fetches</small>` : 'Same<small>fetch count</small>', df > 0 ? 'good' : '');
-    const dw = A.waited - B.waited;
-    setKV('k-wait', dw > 0 ? `${dw}<small>fewer in queue</small>` : 'Same<small>queueing</small>', dw > 0 ? 'good' : '');
+    setKV('k-req', df > 0 ? `${df}<small>fewer fetches</small>` : 'Same<small>fetches</small>', df > 0 ? 'good' : '');
+    outs['k-mb'].hidden = outs['k-req'].hidden = false;
+    const note = k === 0 ? 'Nothing changed, so After skipped every fetch.'
+      : r <= 0.95 ? 'Everything changed, so the index check only adds time.' : '';
+    setOut('note', note); outs.note.hidden = !note;
   }
   function fillTable() {
     if (!tbody) return;
@@ -2015,7 +1952,6 @@ VIZ.aws = function (root) {
     k = +slider.value; outK.textContent = `${k} / ${N}`;
     pick(); reset();
   });
-  root.querySelector('[data-act="shuffle"]').addEventListener('click', () => { pick(); reset(); });
   runBtns.forEach(b => b.addEventListener('click', reset));
   sG.el.addEventListener('pointermove', onTip);
   sG.el.addEventListener('pointerdown', onTip);
@@ -3257,19 +3193,20 @@ VIZ.ping = function (root) {
 })();
 
 /* ============================================================
-   THE DEPLOYMENT GAP — business value against deployment progress.
-   Dashed: what the technology can do. Flat: where most projects
-   stall. Hatched between them: the gap. The solid line (with me
-   embedded) climbs from the flat line to the ceiling by production,
-   closing the gap as it draws; its end turns green once it lands.
+   THE AI DEPLOYMENT GAP — productivity gain against AI rollout.
+   Dashed: what AI models can do. Flat: where most AI projects stall.
+   Hatched between them: the gap. The solid line (with me embedded)
+   climbs from the flat line to the ceiling by production, closing
+   the gap as it draws; its end turns green once it lands.
+   Illustrative shape; the sourced numbers sit under the chart.
    ============================================================ */
 VIZ.gap = function (root) {
   const S = VK.canvas(root.querySelector('canvas'));
-  const { col, ok, text, line, tag, ease, clamp, lerp } = VK;
+  const { col, ok, text, line, tag, ease, lerp } = VK;
 
-  // Curves in unit space: x = deployment progress, y = business value (0 bottom, 1 top).
+  // Curves in unit space: x = rollout progress, y = productivity gain (0 bottom, 1 top).
   const cap = x => 0.2 + 0.68 * (1 - Math.exp(-3.4 * x));
-  const stall = x => 0.2 + 0.05 * x;
+  const stall = x => 0.2 + 0.03 * x;
   const sig = x => 1 / (1 + Math.exp(-11 * (x - 0.56)));
   const s0 = sig(0), s1 = sig(1);
   const lift = x => (sig(x) - s0) / (s1 - s0);
@@ -3285,7 +3222,7 @@ VIZ.gap = function (root) {
     g.strokeStyle = col(0.22); g.lineWidth = Math.max(1, S.dpr * 0.75);
     g.beginPath(); g.moveTo(0, n); g.lineTo(n, 0); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(n - 1, n + 1); g.lineTo(n + 1, n - 1); g.stroke();
     hatch = ctx.createPattern(c, 'repeat');
-    hatch.setTransform && hatch.setTransform(new DOMMatrix().scale(1 / S.dpr));
+    if (hatch.setTransform) hatch.setTransform(new DOMMatrix().scale(1 / S.dpr));
     hatchDpr = S.dpr;
     return hatch;
   }
@@ -3305,12 +3242,13 @@ VIZ.gap = function (root) {
     // axes
     line(ctx, L + 0.5, T - 8, L + 0.5, B, 0.35);
     line(ctx, L, B + 0.5, R, B + 0.5, 0.35);
-    text(ctx, 'BUSINESS VALUE ↑', L, T - 18, { size: 9, alpha: 0.55 });
-    text(ctx, 'DEMO', L, B + 16, { size: 9, alpha: 0.55 });
-    text(ctx, 'DEPLOYMENT PROGRESS →', (L + R) / 2, B + 16, { size: 9, alpha: 0.55, align: 'center' });
+    text(ctx, 'PRODUCTIVITY GAIN ↑', L, T - 18, { size: 9, alpha: 0.55 });
+    text(ctx, 'ILLUSTRATIVE', R, T - 18, { size: 9, alpha: 0.35, align: 'right' });
+    text(ctx, 'PILOT', L, B + 16, { size: 9, alpha: 0.55 });
+    if (!narrow) text(ctx, 'AI ROLLOUT →', (L + R) / 2, B + 16, { size: 9, alpha: 0.55, align: 'center' });
     text(ctx, 'PRODUCTION', R, B + 16, { size: 9, alpha: 0.55, align: 'right' });
 
-    // region helper: fill between top(x) and bottom(x) for x in [a, b]
+    // fill between top(x) and bot(x) for x in [a, b]
     const band = (a, b, top, bot, style) => {
       if (b <= a) return;
       ctx.beginPath();
@@ -3318,13 +3256,11 @@ VIZ.gap = function (root) {
       for (let i = N; i >= 0; i--) { const x = lerp(a, b, i / N); ctx.lineTo(X(x), Y(bot(x))); }
       ctx.closePath(); ctx.fillStyle = style; ctx.fill();
     };
-    // the open gap: above the drawn line where it exists, above the stall line elsewhere
-    band(0, p, cap, fde, pattern(ctx));
-    band(p, 1, cap, stall, pattern(ctx));
-    // value captured under the drawn line
-    band(0, p, fde, stall, col(0.07 * fadeA));
+    band(0, p, cap, fde, pattern(ctx));     // still open above the drawn line
+    band(p, 1, cap, stall, pattern(ctx));   // open everywhere the line hasn't reached
+    band(0, p, fde, stall, col(0.07 * fadeA)); // gain captured under the line
+    if (fadeA < 1 && p > 0) { ctx.globalAlpha = 1 - fadeA; band(0, p, fde, stall, pattern(ctx)); ctx.globalAlpha = 1; }
 
-    // ceiling (dashed) and stall line
     const curve = (fn, a, b, alpha, lw, dash) => {
       ctx.beginPath();
       for (let i = 0; i <= N; i++) { const x = lerp(a, b, i / N); ctx[i ? 'lineTo' : 'moveTo'](X(x), Y(fn(x))); }
@@ -3332,42 +3268,50 @@ VIZ.gap = function (root) {
     };
     curve(cap, 0, 1, 0.75, 1.2, [5, 5]);
     curve(stall, 0, 1, 0.45, 1.2);
-    text(ctx, 'WHAT THE TECH CAN DO', R, Y(cap(1)) - 12, { size: 9, alpha: 0.75, align: 'right' });
-    text(ctx, 'WHERE MOST PROJECTS STALL', R, Y(stall(1)) + 13, { size: 9, alpha: 0.55, align: 'right' });
+    text(ctx, 'WHAT AI MODELS CAN DO', R, Y(cap(1)) - 12, { size: 9, alpha: 0.75, align: 'right' });
+    text(ctx, 'WHERE MOST AI PROJECTS STALL', R, Y(stall(1)) + 13, { size: 9, alpha: 0.55, align: 'right' });
 
-    // gap bracket where it is widest and still open
+    // gap bracket where it is wide and still open
     const gx = 0.3, gTop = Y(cap(gx)), gBot = Y(p > gx ? fde(gx) : stall(gx));
     if (gBot - gTop > 26) {
       const bx = Math.round(X(gx)) + 0.5;
       line(ctx, bx, gTop + 3, bx, gBot - 3, 0.7);
       line(ctx, bx - 4, gTop + 3, bx + 4, gTop + 3, 0.7);
       line(ctx, bx - 4, gBot - 3, bx + 4, gBot - 3, 0.7);
-      const my = (gTop + gBot) / 2;
-      ctx.fillStyle = '#000';
-      VK.font(ctx, 9, 600); const tw = ctx.measureText('DEPLOYMENT GAP').width;
-      ctx.fillRect(bx + 8, my - 9, tw + 12, 18);
-      tag(ctx, 'DEPLOYMENT GAP', bx + 8, my, { size: 9, outline: true, alpha: 0.85 });
+      const my = (gTop + gBot) / 2, gl = narrow ? 'GAP' : 'DEPLOYMENT GAP'; // short form keeps clear of the rising line on phones
+      VK.font(ctx, 9, 600);
+      const tw = ctx.measureText(gl).width;
+      ctx.fillStyle = '#000'; ctx.fillRect(bx + 8, my - 9, tw + 10, 18);
+      tag(ctx, gl, bx + 8, my, { size: 9, outline: true, alpha: 0.85 });
     }
-
-    // as the loop resets, the gap re-opens under the fading line
-    if (fadeA < 1 && p > 0) { ctx.globalAlpha = 1 - fadeA; band(0, p, fde, stall, pattern(ctx)); ctx.globalAlpha = 1; }
 
     // the line that closes it
     if (p > 0) {
       ctx.globalAlpha = fadeA;
       curve(fde, 0, p, 1, 2);
       const hx = X(p), hy = Y(fde(p)), done = p >= 1;
+      // label sits just under the line, right of the head, and settles on the steep part. It fades in
+      // only once the line has lifted clear of the stall line, so it never covers that line's label.
+      const lx = Math.min(p, 0.6), ox = narrow ? 13 : 10, oy = narrow ? 19 : 16;
+      const la = VK.clamp((Y(stall(lx)) - Y(fde(lx)) - oy - 12) / 12, 0, 1);
+      if (la > 0) {
+        ctx.globalAlpha = fadeA * la;
+        tag(ctx, 'WITH ME EMBEDDED', X(lx) + ox, Y(fde(lx)) + oy, { size: 9, alpha: 1 });
+        ctx.globalAlpha = fadeA;
+      }
       ctx.beginPath(); ctx.arc(hx, hy, done ? 5 : 3.5, 0, Math.PI * 2);
       ctx.fillStyle = done ? ok(1) : col(1); ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
-      // label rides along the steep part, then settles beside it
-      const lx = clamp(p, 0.22, 0.6), ly = fde(lx);
-      if (p > 0.08) tag(ctx, 'WITH ME EMBEDDED', X(lx) - 10, Y(ly) - 14, { size: 9, align: 'right', alpha: 1 });
       if (done) {
         VK.font(ctx, 9, 600);
         const msg = 'GAP CLOSED', tw = ctx.measureText(msg).width;
-        text(ctx, '✓', hx - tw - 26, hy + 18, { size: 10, color: ok(1), weight: 600 });
-        text(ctx, msg, hx - 8, hy + 18, { size: 9, align: 'right', weight: 600, alpha: 0.95 });
+        // drop the label just far enough below the end point that the rising line passes above it
+        const left = VK.clamp((hx - tw - 30 - L) / (R - L), 0, 1);
+        const dy = Math.max(18, Math.ceil(Y(fde(left)) - hy + 10));
+        const cx = hx - tw - 21, cy = hy + dy; // green check, drawn so it stays crisp at small sizes
+        ctx.beginPath(); ctx.moveTo(cx - 4, cy); ctx.lineTo(cx - 1, cy + 3); ctx.lineTo(cx + 5, cy - 4);
+        ctx.strokeStyle = ok(1); ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+        text(ctx, msg, hx - 8, cy, { size: 9, align: 'right', weight: 600, alpha: 0.95 });
       }
       ctx.globalAlpha = 1;
     }
