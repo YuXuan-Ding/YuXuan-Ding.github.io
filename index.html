@@ -1,0 +1,3183 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robin Ding · Forward Deployed Engineering</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Forward deployed engineering: embedded with your team, shipped to production. Case studies: AWS, Wheel Depot, PingPong 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap">
+<style>
+/* Layout: one 1320px column on a 12-track grid, hairline rules, square corners, black ground with inverted white bands */
+:root {
+  --bg: #050505;
+  --fg: #f2f2f0;
+  --mute: #a3a3a0;
+  --dim: #66665f;
+  --line: #222220;
+  --line-2: #3a3a37;
+  --inv-bg: #f2f2f0;
+  --inv-fg: #0b0b0a;
+  --inv-mute: #5a5a55;
+  --inv-line: #cfcfca;
+  --ok: #4ade80;     /* status only: done, good */
+  --warn: #fab219;   /* status only: worse */
+  --display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --t-hero: clamp(42px, 7vw, 100px);
+  --t-h2: clamp(30px, 4.2vw, 58px);
+  --t-h3: clamp(20px, 1.8vw, 24px);
+  --t-body: 17px;
+  --t-small: 14px;
+  --t-label: 11px;
+  --max: 1320px;
+  --gut: max(20px, env(safe-area-inset-left, 0px));
+  --gut-r: max(20px, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--t-body)/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 60; background: var(--bg);
+}
+a { color: inherit; }
+::selection { background: var(--fg); color: var(--bg); }
+:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { max-width: var(--max); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); }
+.label {
+  font: 500 var(--t-label)/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- nav ---------- */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand-mark { width: 18px; height: 18px; border: 1.5px solid var(--fg); position: relative; flex: none; }
+.brand-mark::after { content: ""; position: absolute; inset: 4px; background: var(--fg); }
+.brand-name { font: 600 15px/1 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.brand-tag { color: var(--dim); white-space: nowrap; }
+.nav-links { display: flex; gap: 24px; margin-left: auto; }
+.nav-links a { font: 500 13px/1 var(--body); color: var(--mute); text-decoration: none; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--fg); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px;
+  font: 500 14px/1 var(--body); text-decoration: none; cursor: pointer;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--fg); border-radius: 0;
+  transition: background .2s, color .2s;
+}
+.btn:hover { background: transparent; color: var(--fg); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line-2); }
+.btn-ghost:hover { border-color: var(--fg); }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+.arrow { font-family: var(--mono); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,5,5,.15) 0%, rgba(5,5,5,0) 40%, rgba(5,5,5,.85) 100%);
+}
+.hero .wrap { position: relative; z-index: 2; padding-block: clamp(96px, 16vh, 168px) 56px; }
+.hero h1 { font-size: var(--t-hero); max-width: 13ch; }
+.hero-sub { margin-top: 28px; max-width: 54ch; font-size: clamp(17px, 1.5vw, 20px); color: var(--mute); }
+.hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-strip {
+  margin-top: clamp(64px, 10vh, 120px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line-2);
+}
+.hero-strip > div { padding: 16px 16px 0 0; display: grid; gap: 6px; }
+.hero-strip b { font: 500 15px/1.3 var(--display); letter-spacing: -0.01em; color: var(--fg); }
+
+/* ---------- sections ---------- */
+.section { padding-block: clamp(72px, 10vw, 140px); border-bottom: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; margin-bottom: 56px; }
+.sec-head .label { grid-column: 1 / span 3; align-self: start; padding-top: 10px; }
+.sec-head h2 { grid-column: 4 / span 9; font-size: var(--t-h2); }
+.statement { font: 400 clamp(26px, 3.1vw, 44px)/1.18 var(--display); letter-spacing: -0.025em; max-width: 26ch; text-wrap: balance; }
+.statement .mute { color: var(--dim); }
+.lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.55; color: var(--mute); max-width: 58ch; }
+
+.band-inv { background: var(--inv-bg); color: var(--inv-fg); border-bottom-color: var(--inv-line); }
+.band-inv .label { color: var(--inv-mute); }
+.band-inv ::selection { background: var(--inv-fg); color: var(--inv-bg); }
+
+/* work cards */
+.work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
+.card {
+  display: flex; flex-direction: column; text-decoration: none; min-width: 0;
+  border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2);
+  transition: background .3s;
+}
+.card:hover { background: #0c0c0b; }
+.card-fig { aspect-ratio: 4 / 3; max-width: 100%; border-bottom: 1px solid var(--line); position: relative; overflow: hidden; }
+.card-fig svg { width: 100%; height: 100%; display: block; }
+.card-body { padding: 24px; display: grid; gap: 12px; flex: 1; align-content: start; }
+.card-top { display: flex; justify-content: space-between; gap: 12px; }
+.card h3 { font-size: var(--t-h3); letter-spacing: -0.02em; line-height: 1.15; }
+.card p { color: var(--mute); font-size: 15px; line-height: 1.55; }
+.card-cta { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font: 500 13px/1 var(--body); }
+.card-cta .arrow { transition: transform .3s; }
+.card:hover .card-cta .arrow { transform: translateX(6px); }
+
+/* steps (a real sequence) */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--inv-fg); }
+.step { padding: 24px 24px 0 0; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.step-n { font: 500 12px/1 var(--mono); letter-spacing: .1em; }
+.step h3 { font-size: 26px; }
+.step p { color: var(--inv-mute); font-size: 15px; }
+.step-week { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--inv-mute); }
+
+/* capabilities */
+.caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+.cap { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 24px; padding: 28px 24px 28px 0; border-bottom: 1px solid var(--line); }
+.cap h3 { font-size: 22px; margin-bottom: 8px; }
+.cap p { color: var(--mute); font-size: 15px; }
+.cap .label { padding-top: 6px; }
+
+/* contact */
+.contact h2 { font-size: var(--t-hero); max-width: 14ch; }
+.contact-row { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.email { font: 500 clamp(18px, 2vw, 24px)/1 var(--mono); user-select: all; padding: 12px 0; border-bottom: 1px solid var(--line-2); margin-right: 12px; }
+
+.footer { padding-block: 32px; }
+.footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+
+/* ---------- case study views ---------- */
+.crumbs { display: flex; gap: 10px; align-items: center; padding-top: 28px; }
+.crumbs a { text-decoration: none; color: var(--mute); }
+.crumbs a:hover { color: var(--fg); }
+.case-hero { padding-block: 48px 64px; border-bottom: 1px solid var(--line); }
+.case-hero .idx { display: flex; gap: 16px; align-items: baseline; margin-bottom: 28px; }
+.case-hero h1 { font-size: clamp(38px, 6vw, 84px); max-width: 16ch; }
+.case-hero .lede { margin-top: 28px; }
+.meta { margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+.meta > div { padding: 16px 16px 0 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.meta dt { margin: 0; }
+.meta dd { margin: 0; font: 500 15px/1.4 var(--display); letter-spacing: -0.01em; }
+
+.prose-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+.prose-grid .label { grid-column: 1 / span 3; padding-top: 6px; }
+.prose-grid .prose { grid-column: 4 / span 7; display: grid; gap: 20px; min-width: 0; }
+.prose p { color: var(--mute); }
+.prose p strong { color: var(--fg); font-weight: 500; }
+
+/* figure frame shared by all three visualizations */
+.fig { position: relative; border: 1px solid var(--line-2); background: #000; }
+.fig::before, .fig::after {
+  content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
+  border-color: var(--fg); border-style: solid;
+}
+.fig::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.fig::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+.fig-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.fig-head .label:first-child { color: var(--fg); }
+.fig-head .spacer { flex: 1; }
+.fig-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.fig-foot .label { color: var(--dim); }
+.fig-key { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.fig-key > span { white-space: nowrap; }
+.fig-caption { margin-top: 16px; display: flex; gap: 16px; color: var(--mute); font-size: var(--t-small); }
+.fig-caption .label { flex: none; white-space: nowrap; padding-top: 2px; }
+@media (max-width: 600px) { .fig-caption { flex-direction: column; gap: 6px; } }
+
+/* controls */
+.ctrl {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; cursor: pointer;
+  font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  background: transparent; color: var(--fg); border: 1px solid var(--line-2); border-radius: 0;
+}
+.ctrl:hover { border-color: var(--fg); }
+.ctrl[aria-pressed="true"], .ctrl.on { background: var(--fg); color: #000; border-color: var(--fg); }
+.ctrl:disabled { opacity: .35; cursor: default; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 0 0 1px 1px; }
+.seg .ctrl { margin: 0 0 -1px -1px; }
+.seg .ctrl:hover, .seg .ctrl[aria-pressed="true"] { position: relative; z-index: 1; }
+.range .num { white-space: nowrap; }
+.range { display: inline-flex; align-items: center; gap: 10px; }
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; height: 24px; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--line-2); }
+input[type="range"]::-moz-range-track { height: 1px; background: var(--line-2); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -5px; background: var(--fg); border: 0; border-radius: 0; }
+input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: var(--fg); border: 0; border-radius: 0; }
+
+.readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.readout { padding: 14px 18px; display: grid; gap: 6px; border-right: 1px solid var(--line); min-width: 0; }
+.readout:last-child { border-right: 0; }
+.readout b { font: 500 clamp(18px, 2vw, 26px)/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.readout small { font: 400 12px/1.3 var(--mono); color: var(--dim); }
+
+/* results */
+.results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+.result { padding: 28px 24px 0 0; display: grid; gap: 10px; align-content: start; }
+.result b { font: 500 clamp(44px, 6vw, 80px)/0.95 var(--display); letter-spacing: -0.045em; }
+.result p { color: var(--mute); font-size: 15px; max-width: 30ch; }
+
+/* demo slot */
+.demo-slot {
+  position: relative; aspect-ratio: 16 / 9; max-width: 100%; border: 1px dashed var(--line-2);
+  display: grid; place-items: center; text-align: center; overflow: hidden; background: #000;
+}
+.demo-slot.filled { border-style: solid; }
+.demo-slot video, .demo-slot iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.demo-empty { display: grid; gap: 14px; justify-items: center; padding: 24px; }
+.demo-empty .plus { width: 44px; height: 44px; border: 1px solid var(--line-2); display: grid; place-items: center; font: 300 22px/1 var(--mono); color: var(--mute); }
+.demo-empty p { color: var(--dim); font-size: 14px; max-width: 44ch; }
+.demo-empty code { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+
+.next-case { display: flex; justify-content: space-between; align-items: center; gap: 24px; text-decoration: none; padding-block: 56px; }
+.next-case h2 { font-size: var(--t-h2); }
+.next-case .arrow { font-size: 32px; transition: transform .3s; }
+.next-case:hover .arrow { transform: translateX(8px); }
+
+/* case-study page blocks */
+.case-sec { padding-block: clamp(56px, 7vw, 96px); border-bottom: 1px solid var(--line); }
+.case-sec .sec-head { margin-bottom: 36px; }
+.case-sec .sec-head h2 { font-size: clamp(28px, 3.4vw, 46px); }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); margin-top: 8px; }
+.how > div { padding: 20px 24px 0 0; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.how h3 { font-size: 20px; letter-spacing: -0.02em; }
+.how p { color: var(--mute); font-size: 15px; }
+.demo-links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* AWS figure */
+.aws-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aws-panel { min-width: 0; display: flex; flex-direction: column; }
+.aws-panel + .aws-panel { border-left: 1px solid var(--line); }
+.aws-ph { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 16px 18px 0; }
+.aws-ph b { font: 500 19px/1.2 var(--display); letter-spacing: -0.015em; }
+.aws-panel canvas { display: block; width: 100%; height: 430px; }
+.aws-live { flex-basis: 100%; min-height: 17px; font: 400 12px/1.4 var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .aws-panels { grid-template-columns: minmax(0, 1fr); }
+  .aws-panel + .aws-panel { border-left: 0; border-top: 1px solid var(--line); }
+  .how { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* status text: green = done or better, amber = worse; always paired with a word or a check */
+.good { color: var(--ok); }
+.bad { color: var(--warn); }
+
+/* replay: a pulse ring once both runs finish */
+.btn.ready, .ctrl.ready { animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(242,242,240,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(242,242,240,0); } }
+@media (prefers-reduced-motion: reduce) { .btn.ready, .ctrl.ready { animation: none; outline: 1px solid var(--fg); outline-offset: 3px; } }
+
+/* AWS improvement dashboard */
+.aws-dash { border-top: 1px solid var(--line-2); }
+.aws-dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding: 20px 18px 18px; }
+.aws-dash-t { display: grid; gap: 8px; flex: 1 1 420px; min-width: 0; }
+.aws-state { min-height: 2.7em; max-width: 64ch; font: 500 clamp(17px, 1.5vw, 20px)/1.35 var(--display); letter-spacing: -0.01em; color: var(--fg); }
+.btn-replay { flex: none; }
+.aws-kpis { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.kpi { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 18px; border-right: 1px solid var(--line); min-width: 0; }
+.kpi:last-child { border-right: 0; }
+.kpi-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 1em; font: 500 34px/1 var(--display); letter-spacing: -0.035em; color: var(--fg); }
+.kpi-hero .kpi-v { font-size: clamp(48px, 4.6vw, 64px); letter-spacing: -0.045em; }
+.kpi-v small { font: 500 14px/1.2 var(--body); letter-spacing: 0; }
+.kpi-hero .kpi-v small { font-size: 16px; }
+.kpi-v.good small { color: var(--ok); }
+.kpi-v.bad small { color: var(--warn); }
+.kpi-v .wait { align-self: center; font: 400 12px/1.2 var(--mono); letter-spacing: .06em; color: var(--dim); }
+.kpi-cmp { display: grid; gap: 7px; margin-top: auto; }
+.kpi-cmp .r { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; font: 400 11px/1.2 var(--mono); color: var(--mute); }
+.kpi-cmp .trk { position: relative; height: 6px; background: var(--line); }
+.kpi-cmp .trk i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--dim); }
+.kpi-cmp .r.b .trk i { background: var(--fg); }
+.kpi-cmp .v { min-width: 9ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kpi-cmp .r.b .v { color: var(--fg); }
+.aws-gantt-wrap { display: grid; gap: 12px; padding: 16px 18px 12px; border-top: 1px solid var(--line); }
+.aws-gantt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.aws-gantt-head > .label { color: var(--fg); }
+.aws-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 11px/1.2 var(--mono); color: var(--mute); }
+.aws-legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.aws-legend i { display: inline-block; width: 14px; height: 8px; }
+.aws-legend .req { background: rgba(242,242,240,.28); }
+.aws-legend .tx { background: var(--fg); }
+.aws-legend .ok { background: var(--ok); }
+.aws-legend .svc { border: 1px solid var(--fg); }
+.aws-gantt { position: relative; }
+.aws-gantt canvas { display: block; width: 100%; height: 212px; cursor: crosshair; touch-action: pan-y; }
+.aws-tip { position: absolute; z-index: 3; min-width: 230px; padding: 10px 12px; pointer-events: none; background: #000; border: 1px solid var(--fg); font: 400 11.5px/1.55 var(--mono); color: var(--mute); }
+.aws-tip b { color: var(--fg); font-weight: 600; letter-spacing: .08em; }
+.aws-tip .sub { margin-bottom: 6px; color: var(--dim); }
+.aws-tip .r { display: flex; justify-content: space-between; gap: 18px; }
+.aws-tip .r span:last-child { color: var(--fg); font-variant-numeric: tabular-nums; }
+.aws-table { border-top: 1px solid var(--line); }
+.aws-table summary { display: flex; align-items: center; gap: 10px; padding: 12px 18px; cursor: pointer; list-style: none; }
+.aws-table summary::-webkit-details-marker { display: none; }
+.aws-table summary::before { content: "+"; width: 10px; font: 400 14px/1 var(--mono); color: var(--fg); }
+.aws-table[open] summary::before { content: "−"; }
+.aws-table summary:hover { color: var(--fg); }
+.aws-table .tw { overflow-x: auto; padding: 0 18px 16px; }
+.aws-table table { width: 100%; min-width: 660px; border-collapse: collapse; font: 400 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.aws-table th, .aws-table td { padding: 7px 10px; text-align: right; white-space: nowrap; color: var(--mute); border-bottom: 1px solid var(--line); }
+.aws-table th:first-child, .aws-table td:first-child { padding-left: 0; text-align: left; }
+.aws-table thead th { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.aws-table tbody th { font-weight: 500; color: var(--fg); }
+.aws-table .tot th, .aws-table .tot td { color: var(--fg); }
+.aws-table tr:last-child th, .aws-table tr:last-child td { border-bottom: 0; }
+.aws-table td.empty { text-align: left; color: var(--dim); }
+@media (max-width: 960px) {
+  .aws-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi-hero { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .aws-kpis { grid-template-columns: minmax(0, 1fr); }
+  .kpi { border-right: 0; border-bottom: 1px solid var(--line); }
+  .kpi:last-child { border-bottom: 0; }
+  .btn-replay { width: 100%; justify-content: center; }
+}
+
+/* Wheel Depot figure */
+.wd-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+.wd-map { position: relative; min-width: 0; }
+.wd-map canvas { display: block; width: 100%; height: 600px; cursor: crosshair; }
+.wd-side { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; height: 600px; }
+.wd-site { padding: 16px 18px; border-bottom: 1px solid var(--line); display: grid; gap: 12px; }
+.wd-site-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wd-site-head b { font: 500 18px/1.2 var(--display); letter-spacing: -0.01em; }
+.wd-rows { display: grid; gap: 7px; }
+.wd-row { display: grid; grid-template-columns: 112px 44px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font: 400 11px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.wd-row .nm { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-row .oh, .wd-row .cv { color: var(--mute); text-align: right; }
+.wd-row .cv.bad { color: var(--fg); }
+.wd-bar { position: relative; height: 8px; border: 1px solid var(--line-2); }
+.wd-bar i { position: absolute; inset: 0 auto 0 0; background: var(--fg); }
+.wd-bar s { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--mute); }
+.wd-bar.low i { background: repeating-linear-gradient(90deg, var(--fg) 0 2px, transparent 2px 4px); }
+.wd-pill { font: 600 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 4px 6px; border: 1px solid var(--line-2); color: var(--mute); }
+.wd-pill.crit { background: var(--fg); color: #000; border-color: var(--fg); }
+.wd-pill.low { color: var(--fg); border-color: var(--fg); }
+.wd-inbound { font: 400 11px/1.5 var(--mono); color: var(--mute); }
+.wd-agent { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.wd-agent-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.wd-agent-head .dot { width: 7px; height: 7px; background: var(--dim); }
+.wd-agent-head .dot.live { background: var(--fg); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.wd-log { flex: 1; overflow-y: auto; padding: 12px 18px; display: grid; gap: 8px; align-content: start; font: 400 12px/1.5 var(--mono); color: var(--mute); scrollbar-width: thin; }
+.wd-log .q { color: var(--fg); }
+.wd-log .q::before { content: "YOU › "; color: var(--dim); }
+.wd-log .ok { color: var(--fg); }
+/* A card is the agent's suggestion until someone acts on it: dashed while it waits, solid once approved, green once received. */
+.wd-rec { border: 1px dashed var(--dim); padding: 10px 12px; display: grid; gap: 6px; color: var(--mute); transition: border-color .2s, background .2s, opacity .2s; }
+/* AI mark: a four-point sparkle drawn as a shape, so it stays crisp at label sizes where the glyph turns into a dot */
+.spark { display: inline-block; width: max(9px, .85em); height: max(9px, .85em); margin-right: .55em; vertical-align: -.1em; background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.wd-rec .src { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 600 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.wd-rec .src .ai { color: var(--fg); border: 1px dashed var(--mute); padding: 3px 5px; }
+.wd-rec .top { display: flex; gap: 8px; align-items: center; color: var(--fg); }
+.wd-rec .top .t { font: 600 9px/1 var(--mono); letter-spacing: .12em; padding: 3px 5px; background: var(--fg); color: #000; }
+.wd-rec .top .t.po { background: transparent; color: var(--fg); border: 1px solid var(--fg); }
+.wd-rec .route { color: var(--fg); }
+.wd-rec .why { font-size: 11px; line-height: 1.5; }
+.wd-rec .why .k { display: block; font: 600 9px/1.7 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.wd-rec .acts { display: flex; gap: 6px; margin-top: 2px; }
+.wd-rec.done { border-style: solid; border-color: var(--line-2); }
+.wd-rec.done .src .ai { border-style: solid; border-color: var(--line-2); color: var(--mute); }
+.wd-rec.recv { border-color: rgba(74, 222, 128, .5); }
+.wd-rec.closed { opacity: .45; }
+.wd-rec:hover, .wd-rec.hl { border-color: var(--fg); }
+.wd-rec .state { font-size: 11px; color: var(--fg); }
+.wd-rec .state.good { color: var(--ok); }
+.wd-log .sugg { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); font: 600 9.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg); }
+.wd-log .sugg span + span { color: var(--dim); }
+.wd-ask { border-top: 1px solid var(--line); padding: 12px 18px 14px; display: grid; gap: 10px; }
+.wd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wd-chips .ctrl { height: 26px; padding: 0 8px; font-size: 10px; letter-spacing: .04em; text-transform: none; }
+.wd-form { display: flex; gap: 6px; }
+.wd-form input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; background: #000; color: var(--fg); border: 1px solid var(--line-2); border-radius: 0; font: 400 13px var(--body); }
+.wd-form input:focus { outline: none; border-color: var(--fg); }
+.wd-form input::placeholder { color: var(--dim); }
+@media (max-width: 1080px) {
+  .wd-body { grid-template-columns: minmax(0, 1fr); }
+  .wd-map canvas { height: 460px; }
+  .wd-side { border-left: 0; border-top: 1px solid var(--line); height: auto; }
+  .wd-log { max-height: 420px; }
+}
+@media (max-width: 600px) { .wd-agent-head .wide { display: none; } .wd-map canvas { height: 300px; } .wd-row { grid-template-columns: 92px 40px minmax(0, 1fr) 42px; } }
+
+/* PingPong 3D figure */
+.pp-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); border-bottom: 1px solid var(--line); }
+.pp-clip { border-right: 1px solid var(--line); padding: 12px 14px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.pp-clip canvas { display: block; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; }
+.pp-pipe { padding: 12px 18px 14px; display: grid; gap: 9px; align-content: start; min-width: 0; }
+.pp-step { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font: 400 11.5px/1.45 var(--mono); color: var(--mute); }
+.pp-step b { color: var(--fg); font-weight: 500; }
+.pp-step .ok { color: var(--ok); }
+.pp-stage { position: relative; }
+.pp-stage canvas { display: block; width: 100%; height: 540px; cursor: grab; touch-action: none; }
+.pp-stage canvas:active { cursor: grabbing; }
+.pp-now { display: flex; gap: 14px; align-items: baseline; padding: 10px 18px; border-top: 1px solid var(--line); min-height: 42px; }
+.pp-now .label { flex: none; color: var(--dim); }
+.pp-now p { margin: 0; font: 400 12.5px/1.5 var(--mono); color: var(--mute); }
+.pp-now p b { color: var(--fg); font-weight: 500; }
+.pp-time { border-top: 1px solid var(--line); padding: 10px 18px 12px; display: grid; gap: 4px; }
+.pp-time canvas { display: block; width: 100%; height: 96px; }
+.pp-time input[type="range"] { width: 100%; }
+.pp-metric b { font-size: clamp(16px, 1.7vw, 22px); }
+@media (max-width: 960px) {
+  .pp-inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pp-pipe { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+  .pp-clip:nth-child(2) { border-right: 0; }
+  .pp-stage canvas { height: 440px; }
+}
+@media (max-width: 600px) { .pp-stage canvas { height: 360px; } }
+
+/* reveal on scroll: visible at rest, only nudged */
+.rv { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+.js .rv:not(.in) { transform: translateY(14px); }
+
+/* card schematics */
+.art-line { fill: none; stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.art-dim { stroke-opacity: .28; }
+.art-faint { stroke-opacity: .14; }
+.art-dash { stroke-dasharray: 3 4; }
+.art-flow { stroke-dasharray: 4 6; animation: art-flow 1.1s linear infinite; }
+.art-fill { fill: var(--fg); stroke: none; }
+.art-txt { fill: var(--mute); font: 500 9px var(--mono); letter-spacing: .1em; }
+.art-pulse { transform-box: fill-box; transform-origin: center; animation: art-pulse 2s ease-out infinite; }
+@keyframes art-flow { to { stroke-dashoffset: -20; } }
+@keyframes art-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .art-flow, .art-pulse { animation: none; } }
+
+@media (max-width: 960px) {
+  .nav-links { display: none; }
+  .brand-tag { display: none; }
+  .work-grid { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .caps { grid-template-columns: minmax(0, 1fr); }
+  .sec-head .label, .sec-head h2, .prose-grid .label, .prose-grid .prose { grid-column: 1 / -1; }
+  .meta, .hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readout:nth-child(2) { border-right: 0; }
+  .readout:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .steps, .results { grid-template-columns: minmax(0, 1fr); }
+  .cap { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .nav .btn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rv, .js .rv:not(.in) { transition: none; transform: none; opacity: 1; }
+}
+</style>
+</head><body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" data-home>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Robin Ding</span>
+      <span class="label brand-tag">Forward deployed engineering</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#approach">Approach</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-sm" href="#contact">Start an engagement <span class="arrow">→</span></a>
+  </div>
+</header>
+
+<main data-view="home" id="top">
+
+  <section class="hero" aria-label="Introduction">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="label rv">Forward deployed engineering · Taking new engagements</p>
+      <h1 class="rv" style="margin-top:20px">Embedded with your team. Shipped to production.</h1>
+      <p class="hero-sub rv">I work inside your operation, next to the people making the calls, and ship production software against the problems that slow them down: data pipelines, decision tools, AI agents, and the last mile between them.</p>
+      <div class="hero-actions rv">
+        <a class="btn" href="#contact">Start an engagement <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="#work">See the work <span class="arrow">↓</span></a>
+      </div>
+      <div class="hero-strip rv">
+        <div><span class="label">Model</span><b>Embedded, on site or remote</b></div>
+        <div><span class="label">Output</span><b>Production software, not slideware</b></div>
+        <div><span class="label">Scope</span><b>Data → decisions → action</b></div>
+        <div><span class="label">Deployments</span><b>AWS · Wheel Depot · PingPong 3D</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Thesis">
+    <div class="wrap prose-grid">
+      <p class="label">The last mile</p>
+      <p class="statement rv" style="grid-column: 4 / span 9">Most software stalls where data meets the people who have to act on it. <span class="mute">That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="work" aria-label="Selected work">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Selected work · 3 deployments</p>
+        <h2 class="rv">Three deployments, each with a working demo.</h2>
+      </div>
+      <div class="work-grid">
+
+        <a class="card rv" href="#aws">
+          <div class="card-fig">
+            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: a service scans a metadata table and fetches only two of eight subsystems">
+              <rect class="art-line" x="34" y="126" width="76" height="48" fill="none"/>
+              <text class="art-txt" x="72" y="154" text-anchor="middle">IRS</text>
+              <rect class="art-line art-dim" x="170" y="40" width="80" height="220" fill="none"/>
+              <text class="art-txt" x="210" y="30" text-anchor="middle">META INDEX</text>
+              <g>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 52 170 52"/><path class="art-line art-dim" d="M110 150 C140 150 140 80 170 80"/>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 108 170 108"/><path class="art-line art-faint" d="M110 150 C140 150 140 136 170 136"/>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 164 170 164"/><path class="art-line art-dim" d="M110 150 C140 150 140 192 170 192"/>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 220 170 220"/><path class="art-line art-faint" d="M110 150 C140 150 140 248 170 248"/>
+              </g>
+              <g>
+                <line class="art-line art-faint" x1="180" y1="66" x2="240" y2="66"/><line class="art-line art-faint" x1="180" y1="94" x2="240" y2="94"/>
+                <line class="art-line art-faint" x1="180" y1="122" x2="240" y2="122"/><line class="art-line art-faint" x1="180" y1="150" x2="240" y2="150"/>
+                <line class="art-line art-faint" x1="180" y1="178" x2="240" y2="178"/><line class="art-line art-faint" x1="180" y1="206" x2="240" y2="206"/>
+                <line class="art-line art-faint" x1="180" y1="234" x2="240" y2="234"/>
+                <rect class="art-fill" x="232" y="76" width="8" height="8"/><rect class="art-fill" x="232" y="188" width="8" height="8"/>
+              </g>
+              <g>
+                <line class="art-line art-faint art-dash" x1="250" y1="52" x2="306" y2="52"/><line class="art-line art-flow" x1="250" y1="80" x2="306" y2="80"/>
+                <line class="art-line art-faint art-dash" x1="250" y1="108" x2="306" y2="108"/><line class="art-line art-faint art-dash" x1="250" y1="136" x2="306" y2="136"/>
+                <line class="art-line art-faint art-dash" x1="250" y1="164" x2="306" y2="164"/><line class="art-line art-flow" x1="250" y1="192" x2="306" y2="192"/>
+                <line class="art-line art-faint art-dash" x1="250" y1="220" x2="306" y2="220"/><line class="art-line art-faint art-dash" x1="250" y1="248" x2="306" y2="248"/>
+              </g>
+              <g>
+                <rect class="art-line art-faint" x="306" y="45" width="60" height="14" fill="none"/><rect class="art-line" x="306" y="73" width="60" height="14" fill="none"/>
+                <rect class="art-line art-faint" x="306" y="101" width="60" height="14" fill="none"/><rect class="art-line art-faint" x="306" y="129" width="60" height="14" fill="none"/>
+                <rect class="art-line art-faint" x="306" y="157" width="60" height="14" fill="none"/><rect class="art-line" x="306" y="185" width="60" height="14" fill="none"/>
+                <rect class="art-line art-faint" x="306" y="213" width="60" height="14" fill="none"/><rect class="art-line art-faint" x="306" y="241" width="60" height="14" fill="none"/>
+              </g>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="label">01 · AWS</span><span class="label">Distributed systems</span></div>
+            <h3>An integrity report service that only fetches what changed</h3>
+            <p>The service used to pull everything from every subsystem. Now it scans one metadata table first and decides what to fetch.</p>
+            <div class="card-cta"><span>View case study</span><span class="arrow">→</span></div>
+          </div>
+        </a>
+
+        <a class="card rv" href="#wheel-depot">
+          <div class="card-fig">
+            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: dot-matrix map with warehouses and a transfer route">
+              <defs>
+                <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="1.4" height="1.4" fill="#f2f2f0" fill-opacity=".32"/></pattern>
+                <clipPath id="usa"><path d="M44 84 L120 72 L200 80 L262 74 L300 62 L334 64 L350 92 L338 122 L322 150 L334 192 L314 236 L292 216 L252 206 L204 222 L172 252 L150 216 L110 206 L80 182 L52 150 L38 116 Z"/></clipPath>
+              </defs>
+              <rect x="0" y="0" width="400" height="300" fill="url(#dots)" clip-path="url(#usa)"/>
+              <path class="art-line art-faint" d="M44 84 L120 72 L200 80 L262 74 L300 62 L334 64 L350 92 L338 122 L322 150 L334 192 L314 236 L292 216 L252 206 L204 222 L172 252 L150 216 L110 206 L80 182 L52 150 L38 116 Z"/>
+              <path class="art-line art-flow" d="M182 196 Q 220 120 262 118"/>
+              <path class="art-line art-flow" d="M112 182 Q 140 120 172 128"/>
+              <rect class="art-fill" x="178" y="192" width="8" height="8"/>
+              <rect class="art-fill" x="108" y="178" width="8" height="8"/>
+              <rect class="art-line" x="258" y="114" width="8" height="8" fill="none"/>
+              <rect class="art-line art-pulse" x="258" y="114" width="8" height="8" fill="none"/>
+              <rect class="art-line" x="168" y="124" width="8" height="8" fill="none"/>
+              <rect class="art-line art-pulse" x="168" y="124" width="8" height="8" fill="none"/>
+              <rect class="art-line art-dim" x="300" y="98" width="8" height="8" fill="none"/>
+              <rect class="art-line art-dim" x="70" y="96" width="8" height="8" fill="none"/>
+              <rect class="art-line art-dim" x="270" y="186" width="8" height="8" fill="none"/>
+              <text class="art-txt" x="268" y="108">CHI 2.1d</text>
+              <text class="art-txt" x="190" y="214">DAL +61d</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="label">02 · Wheel Depot</span><span class="label">Operations + AI</span></div>
+            <h3>Every warehouse on one map, with an AI agent for replenishment</h3>
+            <p>Click any site to see what it holds. Ask the agent where stock should move, then approve its plan.</p>
+            <div class="card-cta"><span>View case study</span><span class="arrow">→</span></div>
+          </div>
+        </a>
+
+        <a class="card rv" href="#pingpong-3d">
+          <div class="card-fig">
+            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: two overlaid 3D skeletons with their paddle paths">
+              <line class="art-line art-faint" x1="40" y1="250" x2="360" y2="250"/>
+              <path class="art-line art-faint" d="M250 170 L370 150 L370 156 L250 176 Z"/>
+              <g class="art-line art-dash art-dim">
+                <circle class="art-line art-dash art-dim" cx="170" cy="72" r="11" fill="none"/>
+                <path class="art-line art-dash art-dim" d="M168 84 L160 150 M160 150 L136 200 L130 248 M160 150 L184 198 L196 248 M166 98 L206 120 L246 112 M166 98 L140 128 L150 150"/>
+                <path class="art-line art-dash art-dim" d="M150 210 C 180 196, 230 150, 262 96"/>
+              </g>
+              <circle class="art-line" cx="182" cy="66" r="11" fill="none"/>
+              <path class="art-line" d="M180 78 L176 148 M176 148 L160 200 L158 248 M176 148 L194 198 L200 248 M180 92 L210 112 L226 132 M180 92 L156 120 L164 144"/>
+              <path class="art-line" d="M190 178 C 210 166, 236 146, 250 118"/>
+              <circle class="art-fill" cx="226" cy="132" r="3"/>
+              <circle class="art-fill" cx="246" cy="112" r="3"/>
+              <line class="art-line art-flow" x1="226" y1="132" x2="246" y2="112"/>
+              <text class="art-txt" x="252" y="134">Δ 18 cm</text>
+              <text class="art-txt" x="40" y="40">YOU ——</text>
+              <text class="art-txt" x="40" y="54">PRO - - -</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><span class="label">03 · PingPong 3D</span><span class="label">Computer vision</span></div>
+            <h3>Your stroke and a pro's, reconstructed in 3D and overlaid</h3>
+            <p>Upload a clip of yourself and one of a pro. Both become 3D skeletons, aligned and laid over each other.</p>
+            <div class="card-cta"><span>View case study</span><span class="arrow">→</span></div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-inv" id="approach" aria-label="How an engagement runs">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">How an engagement runs</p>
+        <h2 class="rv">From first conversation to software your team owns.</h2>
+      </div>
+      <div class="steps">
+        <div class="step rv"><span class="step-n">01</span><h3>Embed</h3><p>I join your team where the work happens and learn the operation from the people who run it.</p><span class="step-week">On site with operators</span></div>
+        <div class="step rv"><span class="step-n">02</span><h3>Map</h3><p>We trace the decision that matters back to the systems and data behind it, and agree on what success looks like.</p><span class="step-week">Data + decision map</span></div>
+        <div class="step rv"><span class="step-n">03</span><h3>Build</h3><p>I ship working software early and change it every week against real usage, not a spec.</p><span class="step-week">Weekly releases</span></div>
+        <div class="step rv"><span class="step-n">04</span><h3>Hand off</h3><p>Your engineers inherit documented, tested code and the context behind every decision.</p><span class="step-week">Your team owns it</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities" aria-label="Capabilities">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Capabilities</p>
+        <h2 class="rv">What I bring into the room.</h2>
+      </div>
+      <div class="caps">
+        <div class="cap rv"><span class="label">Seen in · AWS</span><div><h3>Data systems &amp; performance</h3><p>Find the redundant work in data-heavy services and remove it: metadata indexes, selective fetching, caching, and the measurements that prove the gain.</p></div></div>
+        <div class="cap rv"><span class="label">Seen in · Wheel Depot</span><div><h3>Operational decision tools</h3><p>Maps, consoles and workflows that put live operational state in front of the people who act on it.</p></div></div>
+        <div class="cap rv"><span class="label">Seen in · Wheel Depot</span><div><h3>Applied AI agents</h3><p>Agents that read your data, propose actions with their reasoning, and wait for a person to approve.</p></div></div>
+        <div class="cap rv"><span class="label">Seen in · PingPong 3D</span><div><h3>Computer vision &amp; 3D</h3><p>Pose estimation, 3D reconstruction and motion comparison from ordinary phone video.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" aria-label="Contact">
+    <div class="wrap">
+      <p class="label">Contact</p>
+      <h2 class="rv" style="margin-top:24px">Bring me the problem that won't fit in a ticket.</h2>
+      <p class="lede" style="margin-top:28px">Tell me what your team is trying to decide and where the data lives. I'll reply within two working days with whether I can help and how I'd start.</p>
+      <div class="contact-row">
+        <span class="email" id="contact-email">robindingwa@gmail.com</span>
+        <button class="btn btn-ghost" type="button" id="copy-email">Copy address</button>
+        <a class="btn" href="mailto:robindingwa@gmail.com">Email me <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main data-view="aws" hidden>
+  <div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>01 · AWS</span></nav>
+  </div>
+
+  <section class="case-hero">
+    <div class="wrap">
+      <div class="idx"><span class="label">Case 01 / 03</span><span class="label">AWS · Integrity report service</span></div>
+      <h1>Integrity reports that only fetch what changed.</h1>
+      <p class="lede">The integrity report service pulled a full snapshot from every subsystem on every run. I rebuilt it around a metadata table: the service scans that one table first, decides which subsystems actually need fetching, and leaves the rest alone.</p>
+      <dl class="meta">
+        <div><dt class="label">Client</dt><dd>AWS</dd></div>
+        <div><dt class="label">Surface</dt><dd>Backend reporting service</dd></div>
+        <div><dt class="label">Pattern</dt><dd>Metadata-first selective fetch</dd></div>
+        <div hidden><dt class="label">Role</dt><dd>[Your role]</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="case-sec">
+    <div class="wrap prose-grid">
+      <p class="label">The problem</p>
+      <div class="prose">
+        <p><strong>Every report run fanned out to every subsystem and pulled everything back,</strong> whether or not anything had changed since the last report. With only three fetches allowed at once, most subsystems sat in a queue before they were even asked. Cost and run time grew with the number of subsystems, and most of what came back was identical to the previous run.</p>
+        <p>The fix was to stop asking the subsystems and start asking a table. Each subsystem's state is summarized in a metadata row. The service reads those rows, compares them with the last report, and only goes to the source for the rows that moved.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Interactive comparison">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Fig. 01 · Before and after</p>
+        <h2 class="rv">The same report run, two strategies, side by side.</h2>
+      </div>
+      <figure class="fig" data-viz="aws" style="margin:0">
+        <div class="fig-head">
+          <span class="label">Fig. 01 · Report run</span>
+          <span class="spacer"></span>
+          <label class="range label" for="aws-changed">Changed since last report
+            <input type="range" id="aws-changed" min="0" max="8" step="1" value="2">
+            <b class="num" data-out="changed" style="color:var(--fg)">2 / 8</b>
+          </label>
+          <button class="ctrl" type="button" data-act="shuffle">Shuffle</button>
+          <button class="ctrl on" type="button" data-act="run">↻ Replay</button>
+        </div>
+        <div class="aws-panels">
+          <div class="aws-panel">
+            <div class="aws-ph"><span class="label">A · Before</span><b>Fetch everything, every run</b><span class="aws-live" data-o="a-live">Waiting to start</span></div>
+            <canvas data-c="a" aria-label="Before: the service requests a full snapshot from all eight subsystems, three at a time"></canvas>
+          </div>
+          <div class="aws-panel">
+            <div class="aws-ph"><span class="label">B · After</span><b>Scan metadata, then fetch</b><span class="aws-live" data-o="b-live">Waiting to start</span></div>
+            <canvas data-c="b" aria-label="After: the service scans a metadata table and fetches only subsystems that changed"></canvas>
+          </div>
+        </div>
+        <div class="aws-dash">
+          <div class="aws-dash-head">
+            <div class="aws-dash-t">
+              <span class="label">Improvement · this run</span>
+              <p class="aws-state" data-o="summary">Running both strategies on the same report…</p>
+            </div>
+            <button class="btn btn-replay" type="button" data-act="run">↻ Replay both runs</button>
+          </div>
+          <div class="aws-kpis">
+            <div class="kpi kpi-hero">
+              <span class="label">Time to report</span>
+              <b class="kpi-v pending" data-o="k-time"><span class="wait">Measuring…</span></b>
+              <div class="kpi-cmp">
+                <div class="r a"><span>Before</span><span class="trk"><i data-bar="time-a"></i></span><span class="v" data-o="time-a">0.0 s</span></div>
+                <div class="r b"><span>After</span><span class="trk"><i data-bar="time-b"></i></span><span class="v" data-o="time-b">0.0 s</span></div>
+              </div>
+            </div>
+            <div class="kpi">
+              <span class="label">Data pulled</span>
+              <b class="kpi-v pending" data-o="k-mb"><span class="wait">Measuring…</span></b>
+              <div class="kpi-cmp">
+                <div class="r a"><span>Before</span><span class="trk"><i data-bar="mb-a"></i></span><span class="v" data-o="mb-a">0 MB</span></div>
+                <div class="r b"><span>After</span><span class="trk"><i data-bar="mb-b"></i></span><span class="v" data-o="mb-b">0 MB</span></div>
+              </div>
+            </div>
+            <div class="kpi">
+              <span class="label">Subsystem fetches</span>
+              <b class="kpi-v pending" data-o="k-req"><span class="wait">Measuring…</span></b>
+              <div class="kpi-cmp">
+                <div class="r a"><span>Before</span><span class="trk"><i data-bar="req-a"></i></span><span class="v" data-o="req-a">0</span></div>
+                <div class="r b"><span>After</span><span class="trk"><i data-bar="req-b"></i></span><span class="v" data-o="req-b">Scanning</span></div>
+              </div>
+            </div>
+            <div class="kpi">
+              <span class="label">Queued for a slot</span>
+              <b class="kpi-v pending" data-o="k-wait"><span class="wait">Measuring…</span></b>
+              <div class="kpi-cmp">
+                <div class="r a"><span>Before</span><span class="trk"><i data-bar="wait-a"></i></span><span class="v" data-o="wait-a">0 of 8</span></div>
+                <div class="r b"><span>After</span><span class="trk"><i data-bar="wait-b"></i></span><span class="v" data-o="wait-b">Scanning</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="aws-gantt-wrap">
+            <div class="aws-gantt-head">
+              <span class="label">Fetch timeline · 3 slots per run</span>
+              <span class="aws-legend">
+                <span><i class="req"></i>Request + build</span>
+                <span><i class="tx"></i>Transfer</span>
+                <span><i class="ok"></i>✓ Fetched</span>
+                <span><i class="svc"></i>Index scan · merge</span>
+              </span>
+            </div>
+            <div class="aws-gantt">
+              <canvas data-c="gantt" role="img" aria-label="Timeline of every fetch in both runs, one row per fetch slot. The table view below lists the same timings."></canvas>
+              <div class="aws-tip" aria-hidden="true" hidden></div>
+            </div>
+          </div>
+          <details class="aws-table">
+            <summary class="label">Table view · per-subsystem timings</summary>
+            <div class="tw">
+              <table>
+                <thead><tr><th scope="col">Subsystem</th><th scope="col">Size MB</th><th scope="col">Changed</th><th scope="col">Before · waited</th><th scope="col">Before · fetched by</th><th scope="col">After · waited</th><th scope="col">After · fetched by</th></tr></thead>
+                <tbody><tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+        <div class="fig-foot">
+          <span class="label">Hover or tap the timeline for per-fetch timings</span>
+          <span class="spacer" style="flex:1"></span>
+          <span class="label">Simulation · illustrative sizes and latencies, not production data</span>
+        </div>
+      </figure>
+      <p class="fig-caption"><span class="label">How to read it</span><span>Both runs start together and get the same 3 fetch slots, so the old service queues most of its 8 fetches while the optimized one usually needs no queue. A subsystem turns green once its data has arrived. Drag the slider to change how many subsystems moved since the last report. When all 8 changed, the index scan is pure overhead, and the dashboard shows that too.</span></p>
+    </div>
+  </section>
+
+  <section class="case-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">How it works</p>
+        <h2 class="rv">Three steps replace a full fan-out.</h2>
+      </div>
+      <div class="how">
+        <div><span class="label">01 · Index</span><h3>Summarize each subsystem</h3><p>Every subsystem keeps one metadata row current: a version or checksum and a last-modified time.</p></div>
+        <div><span class="label">02 · Decide</span><h3>Scan one table</h3><p>The report service reads the table and compares each row with the state recorded in the last report.</p></div>
+        <div><span class="label">03 · Fetch</span><h3>Pull only what moved</h3><p>Changed subsystems are queried, at most three at a time. Unchanged sections carry forward from the previous report.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Outcome</p>
+        <h2 class="rv">Results in production.</h2>
+      </div>
+      <div class="results">
+        <div class="result"><b>XX%</b><p>fewer subsystem calls per report run. Replace with your measured number.</p></div>
+        <div class="result"><b>X.X×</b><p>faster end-to-end report generation. Replace with your measured number.</p></div>
+        <div class="result"><b>XX%</b><p>less data transferred per run. Replace with your measured number.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Demo">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Demo</p>
+        <h2 class="rv">See it running.</h2>
+      </div>
+      <!-- DEMO: put an .mp4 path, YouTube link or Loom link in data-demo-src -->
+      <div class="demo-slot" data-demo-src="">
+        <div class="demo-empty">
+          <span class="plus">+</span>
+          <span class="label">Demo video goes here</span>
+          <p>Add a screen recording or walkthrough by setting <code>data-demo-src</code> on this block to an .mp4 file, a YouTube link or a Loom link.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><a class="next-case" href="#wheel-depot"><span><span class="label">Next · 02 / 03</span><h2 style="margin-top:12px">Wheel Depot</h2></span><span class="arrow">→</span></a></div>
+</main>
+
+<main data-view="wheel-depot" hidden>
+  <div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>02 · Wheel Depot</span></nav>
+  </div>
+
+  <section class="case-hero">
+    <div class="wrap">
+      <div class="idx"><span class="label">Case 02 / 03</span><span class="label">Wheel Depot · Inventory operations</span></div>
+      <h1>Every warehouse on one map. Replenishment on request.</h1>
+      <p class="lede">Wheel Depot's stock was spread across warehouses and spreadsheets. I built an operations map that shows what every site holds, and an AI agent that recommends where stock should move next. A planner reviews the plan and approves it in one click.</p>
+      <dl class="meta">
+        <div><dt class="label">Client</dt><dd>Wheel Depot</dd></div>
+        <div><dt class="label">Surface</dt><dd>Inventory and replenishment</dd></div>
+        <div><dt class="label">Pattern</dt><dd>Live map + agent, human approval</dd></div>
+        <div hidden><dt class="label">Role</dt><dd>[Your role]</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="case-sec">
+    <div class="wrap prose-grid">
+      <p class="label">The problem</p>
+      <div class="prose">
+        <p><strong>Nobody could see the whole network at once.</strong> Each warehouse knew its own counts, so a site could run out of a wheel that another site had sitting on the shelf for months.</p>
+        <p>Replenishment was a weekly spreadsheet exercise. By the time a planner noticed a gap, the fastest fix had usually passed. The goal was one live picture of stock, and a recommendation engine that turns it into moves a planner can approve.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Interactive operations map">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Fig. 02 · Operations map</p>
+        <h2 class="rv">Click a warehouse to see its stock. Ask the agent what to move.</h2>
+      </div>
+      <figure class="fig" data-viz="wheel" style="margin:0">
+        <div class="fig-head">
+          <span class="label">Fig. 02 · Network</span>
+          <div class="seg" role="group" aria-label="Filter by product">
+            <button class="ctrl" type="button" data-sku="ALL" aria-pressed="true">All</button>
+            <button class="ctrl" type="button" data-sku="A17" aria-pressed="false">17" alloy</button>
+            <button class="ctrl" type="button" data-sku="A18" aria-pressed="false">18" alloy</button>
+            <button class="ctrl" type="button" data-sku="F20" aria-pressed="false">20" forged</button>
+            <button class="ctrl" type="button" data-sku="W16" aria-pressed="false">Winter tire</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="label num" data-o="clock" style="color:var(--fg)">Day 0.0</span>
+          <button class="ctrl" type="button" data-act="reset">Reset</button>
+        </div>
+        <div class="wd-body">
+          <div class="wd-map">
+            <canvas aria-label="Map of eight warehouses. Square markers show stock health; click one to inspect it."></canvas>
+          </div>
+          <div class="wd-side">
+            <div class="wd-site" data-o="site"></div>
+            <div class="wd-agent">
+              <div class="wd-agent-head">
+                <span class="dot" data-o="agent-dot"></span>
+                <span class="label" style="color:var(--fg)"><i class="spark" aria-hidden="true"></i>AI agent<span class="wide"> · Replenishment</span></span>
+                <span class="spacer" style="flex:1"></span>
+                <span class="label" data-o="agent-state">Idle</span>
+              </div>
+              <div class="wd-log" data-o="log" aria-live="polite">
+                <div>Ask about stock, sites or products. The AI agent reads every position and suggests moves. Nothing ships until you approve it.</div>
+              </div>
+              <div class="wd-ask">
+                <div class="wd-chips">
+                  <button class="ctrl" type="button" data-q="Where will we stock out this week?">Stockout risk this week?</button>
+                  <button class="ctrl" type="button" data-q="Rebalance winter tires before the cold snap">Rebalance winter tires</button>
+                  <button class="ctrl" type="button" data-q="Draft a full replenishment plan">Full replenishment plan</button>
+                </div>
+                <form class="wd-form" data-o="form">
+                  <input id="wd-question" type="text" autocomplete="off" placeholder="Ask, e.g. what does Chicago need?" aria-label="Ask the agent">
+                  <button class="ctrl on" type="submit">Ask</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fig-foot">
+          <span class="label fig-key"><span>■ Surplus &gt;35 d</span><span>□ Healthy</span><span>◧ Low &lt;10 d</span><span>⧈ Critical &lt;5 d (pulsing)</span><span>┄ AI suggestion</span><span>━ Approved shipment</span></span>
+          <span class="spacer" style="flex:1"></span>
+          <span class="label">Illustrative data · scripted agent</span>
+        </div>
+      </figure>
+      <p class="fig-caption"><span class="label">How to read it</span><span>Days of cover means stock on hand divided by daily demand. Every card marked <i class="spark" aria-hidden="true"></i>AI suggestion, and every dashed route on the map, is a move the agent proposes. Nothing happens until you approve it: then the card turns solid, trucks move on the map, and it gets a green ✓ when the stock arrives.</span></p>
+    </div>
+  </section>
+
+  <section class="case-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">How it works</p>
+        <h2 class="rv">From scattered counts to approved moves.</h2>
+      </div>
+      <div class="how">
+        <div><span class="label">01 · Integrate</span><h3>One model of stock</h3><p>Warehouse counts, sales and inbound orders feed a single model of every product at every site.</p></div>
+        <div><span class="label">02 · See</span><h3>A map planners use</h3><p>Every site shows its days of cover, so the risks are visible before they turn into stockouts.</p></div>
+        <div><span class="label">03 · Decide</span><h3>Agent drafts, people approve</h3><p>The agent weighs transfers against purchase orders by arrival time and cost, explains each move, and waits for approval.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Outcome</p>
+        <h2 class="rv">Results in production.</h2>
+      </div>
+      <div class="results">
+        <div class="result"><b>XX%</b><p>fewer stockouts across the network. Replace with your measured number.</p></div>
+        <div class="result"><b>XX h</b><p>of planner time saved each week. Replace with your measured number.</p></div>
+        <div class="result"><b>$XXk</b><p>of idle stock moved to where it sells. Replace with your measured number.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Demo">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Demo</p>
+        <h2 class="rv">See it running.</h2>
+      </div>
+      <!-- DEMO: put an .mp4 path, YouTube link or Loom link in data-demo-src -->
+      <div class="demo-slot" data-demo-src="">
+        <div class="demo-empty">
+          <span class="plus">+</span>
+          <span class="label">Demo video goes here</span>
+          <p>Add a screen recording or walkthrough by setting <code>data-demo-src</code> on this block to an .mp4 file, a YouTube link or a Loom link.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><a class="next-case" href="#pingpong-3d"><span><span class="label">Next · 03 / 03</span><h2 style="margin-top:12px">PingPong 3D</h2></span><span class="arrow">→</span></a></div>
+</main>
+
+<main data-view="pingpong-3d" hidden>
+  <div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>03 · PingPong 3D</span></nav>
+  </div>
+
+  <section class="case-hero">
+    <div class="wrap">
+      <div class="idx"><span class="label">Case 03 / 03</span><span class="label">PingPong 3D · Computer vision</span></div>
+      <h1>Your forehand and a pro's, overlaid in 3D.</h1>
+      <p class="lede">PingPong 3D takes two ordinary videos, one of you and one of a professional, and rebuilds both players as 3D skeletons. It lines the two strokes up phase by phase and lays one over the other, so the difference shows up as geometry you can measure.</p>
+      <dl class="meta">
+        <div><dt class="label">Product</dt><dd>PingPong 3D</dd></div>
+        <div><dt class="label">Surface</dt><dd>Computer vision · 3D</dd></div>
+        <div><dt class="label">Pattern</dt><dd>Pose lift + time alignment</dd></div>
+        <div hidden><dt class="label">Role</dt><dd>[Your role]</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="case-sec">
+    <div class="wrap prose-grid">
+      <p class="label">The problem</p>
+      <div class="prose">
+        <p><strong>Players learn by copying pros, but video makes that comparison hard.</strong> Two clips shot from different angles, at different speeds and distances, can't be compared frame by frame by eye.</p>
+        <p>PingPong 3D removes the camera from the problem. It reconstructs each player in 3D, normalizes body size and position, and aligns the two strokes in time so every phase lines up: ready, backswing, contact, follow-through.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Interactive stroke comparison">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Fig. 03 · Stroke comparison</p>
+        <h2 class="rv">Two clips in. One 3D comparison out.</h2>
+      </div>
+      <figure class="fig" data-viz="ping" style="margin:0">
+        <div class="fig-head">
+          <span class="label">Fig. 03 · Forehand topspin</span>
+          <div class="seg" role="group" aria-label="View mode">
+            <button class="ctrl" type="button" data-mode="side" aria-pressed="true">Side by side</button>
+            <button class="ctrl" type="button" data-mode="overlay" aria-pressed="false">Overlay</button>
+          </div>
+          <span class="spacer"></span>
+          <button class="ctrl" type="button" data-act="play" aria-label="Pause">❚❚</button>
+          <div class="seg" role="group" aria-label="Playback speed">
+            <button class="ctrl" type="button" data-speed="0.25" aria-pressed="false">¼×</button>
+            <button class="ctrl" type="button" data-speed="0.5" aria-pressed="true">½×</button>
+            <button class="ctrl" type="button" data-speed="1" aria-pressed="false">1×</button>
+          </div>
+          <div class="seg" role="group" aria-label="Camera">
+            <button class="ctrl" type="button" data-cam="q" aria-pressed="true">3/4</button>
+            <button class="ctrl" type="button" data-cam="side" aria-pressed="false">Side</button>
+            <button class="ctrl" type="button" data-cam="behind" aria-pressed="false">Behind</button>
+            <button class="ctrl" type="button" data-cam="top" aria-pressed="false">Top</button>
+          </div>
+        </div>
+        <div class="pp-inputs">
+          <div class="pp-clip"><span class="label" style="color:var(--fg)">Clip A · You</span><canvas data-clip="you" aria-label="Input video A with detected 2D keypoints"></canvas></div>
+          <div class="pp-clip"><span class="label" style="color:var(--fg)">Clip B · Pro reference</span><canvas data-clip="pro" aria-label="Input video B with detected 2D keypoints"></canvas></div>
+          <div class="pp-pipe">
+            <span class="label" style="color:var(--fg)">Pipeline</span>
+            <div class="pp-step"><span>01</span><span><b>Detect</b> · 17 keypoints per frame in each clip</span><span class="ok">✓</span></div>
+            <div class="pp-step"><span>02</span><span><b>Lift</b> · 2D keypoints to a 3D skeleton</span><span class="ok">✓</span></div>
+            <div class="pp-step"><span>03</span><span><b>Align</b> · root, body scale, then time warp by stroke phase</span><span class="ok">✓</span></div>
+            <div class="pp-step"><span>04</span><span><b>Compare</b> · joint deviation and stroke metrics</span><span class="ok">✓</span></div>
+          </div>
+        </div>
+        <div class="pp-stage"><canvas aria-label="3D view of both players. It plays side by side, then slides the pro onto you. Drag to orbit the camera."></canvas></div>
+        <div class="pp-now"><span class="label">Now</span><p data-o="pp-now">Side by side.</p></div>
+        <div class="pp-time">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" id="pp-scrub" min="0" max="1000" value="0" aria-label="Stroke timeline">
+        </div>
+        <div class="readouts">
+          <div class="readout pp-metric"><span class="label">Elbow angle at contact</span><b data-m="elbow">—</b><small data-m="elbow-d"></small></div>
+          <div class="readout pp-metric"><span class="label">Shoulder turn, backswing</span><b data-m="turn">—</b><small data-m="turn-d"></small></div>
+          <div class="readout pp-metric"><span class="label">Contact ahead of hips</span><b data-m="ahead">—</b><small data-m="ahead-d"></small></div>
+          <div class="readout pp-metric"><span class="label">Knee bend at contact</span><b data-m="knee">—</b><small data-m="knee-d"></small></div>
+        </div>
+        <div class="fig-foot">
+          <span class="label">Plays side by side, then overlays · drag to orbit · scrub to step through phases</span>
+          <span class="spacer" style="flex:1"></span>
+          <span class="label">Synthetic motion data · illustrative</span>
+        </div>
+      </figure>
+      <p class="fig-caption"><span class="label">How to read it</span><span>The view plays both strokes side by side, then slides the pro onto you. In the overlay the pro is the gray body and you are the white line: green joints sit within 10 cm of the pro's, and a line runs from each other joint to where the pro's is. Click a view, the camera or the timeline to take over. The chart under the view shows how far apart the two bodies are at every moment. Values read You / Pro.</span></p>
+    </div>
+  </section>
+
+  <section class="case-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">How it works</p>
+        <h2 class="rv">From phone video to a measurable stroke.</h2>
+      </div>
+      <div class="how">
+        <div><span class="label">01 · Reconstruct</span><h3>Video to 3D skeleton</h3><p>A pose model finds keypoints in every frame, and a lifting model turns them into a 3D skeleton for each player.</p></div>
+        <div><span class="label">02 · Align</span><h3>Same size, same moment</h3><p>Both skeletons are centered and scaled to the same body, then time-warped so each stroke phase lines up.</p></div>
+        <div><span class="label">03 · Compare</span><h3>Differences you can act on</h3><p>Joint-by-joint deviation and stroke metrics point to the specific change to practice next.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Outcome</p>
+        <h2 class="rv">Results.</h2>
+      </div>
+      <div class="results">
+        <div class="result"><b>XX</b><p>players or sessions analyzed. Replace with your number.</p></div>
+        <div class="result"><b>XX fps</b><p>reconstruction speed on consumer hardware. Replace with your number.</p></div>
+        <div class="result"><b>XX mm</b><p>mean joint error against a reference capture. Replace with your number.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Demo">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Demo</p>
+        <h2 class="rv">See it running.</h2>
+      </div>
+      <!-- DEMO: put an .mp4 path, YouTube link or Loom link in data-demo-src -->
+      <div class="demo-slot" data-demo-src="">
+        <div class="demo-empty">
+          <span class="plus">+</span>
+          <span class="label">Demo video goes here</span>
+          <p>Add a screen recording or walkthrough by setting <code>data-demo-src</code> on this block to an .mp4 file, a YouTube link or a Loom link.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><a class="next-case" href="#aws"><span><span class="label">Next · 01 / 03</span><h2 style="margin-top:12px">AWS</h2></span><span class="arrow">→</span></a></div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="label">© 2026 Robin Ding · Forward deployed engineering</span>
+    <span class="label">
+      <a href="#work">Work</a> &nbsp;·&nbsp; <a href="#contact">Contact</a> &nbsp;·&nbsp;
+      <a href="https://github.com/YuXuan-Ding" target="_blank" rel="noopener">GitHub</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   VK — shared drawing kit. Every figure on the site draws with
+   these colors, type and marks so the three demos read as one system.
+   ============================================================ */
+const VK = (() => {
+  const FG = '242,242,240';
+  const col = (a = 1) => `rgba(${FG},${a})`;
+  // The one accent: green marks status that is done or good. Amber marks a result that got worse.
+  const ok = (a = 1) => `rgba(74,222,128,${a})`;
+  const warn = (a = 1) => `rgba(250,178,25,${a})`;
+  const paint = a => (typeof a === 'string' ? a : col(a)); // alpha number, or a ready color string
+  const MONO = '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace';
+  const SANS = '"Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = {
+    io: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    out: t => 1 - Math.pow(1 - t, 3),
+    in: t => t * t * t,
+  };
+
+  /* High-DPI canvas that tracks its CSS box. */
+  function canvas(el, onResize) {
+    const s = { el, ctx: el.getContext('2d'), w: 0, h: 0, dpr: 1 };
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      s.dpr = Math.min(2, window.devicePixelRatio || 1);
+      s.w = r.width; s.h = r.height;
+      el.width = Math.round(r.width * s.dpr);
+      el.height = Math.round(r.height * s.dpr);
+      s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+      if (onResize) onResize(s);
+    };
+    new ResizeObserver(fit).observe(el);
+    s.fit = fit;
+    return s;
+  }
+
+  /* rAF loop that only runs while `el` is on screen (and its view is shown). */
+  function loop(el, frame) {
+    let raf = 0, last = 0;
+    const tick = t => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
+      last = t;
+      frame(dt, t / 1000);
+      raf = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }, { rootMargin: '80px' }).observe(el);
+  }
+
+  function font(ctx, size = 10, weight = 500, family = MONO) {
+    ctx.font = `${weight} ${size}px ${family}`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = family === MONO ? `${(size * 0.08).toFixed(2)}px` : '0px';
+  }
+  function text(ctx, str, x, y, o = {}) {
+    font(ctx, o.size || 10, o.weight || 500, o.family || MONO);
+    ctx.fillStyle = o.color || col(o.alpha ?? 0.9);
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = o.base || 'middle';
+    ctx.fillText(str, x, y);
+  }
+  function line(ctx, x1, y1, x2, y2, a = 0.3, w = 1, dash) {
+    ctx.strokeStyle = paint(a); ctx.lineWidth = w;
+    ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function rect(ctx, x, y, w, h, a = 0.5, lw = 1, dash) {
+    ctx.strokeStyle = paint(a); ctx.lineWidth = lw;
+    ctx.setLineDash(dash || []);
+    ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w), Math.round(h));
+    ctx.setLineDash([]);
+  }
+  function fill(ctx, x, y, w, h, a = 1) {
+    ctx.fillStyle = paint(a); ctx.fillRect(x, y, w, h);
+  }
+  /* Registration marks at the corners of a box, like a technical drawing. */
+  function corners(ctx, x, y, w, h, s = 8, a = 0.7) {
+    ctx.strokeStyle = paint(a); ctx.lineWidth = 1; ctx.beginPath();
+    const X = Math.round(x) + 0.5, Y = Math.round(y) + 0.5, R = Math.round(x + w) - 0.5, B = Math.round(y + h) - 0.5;
+    ctx.moveTo(X, Y + s); ctx.lineTo(X, Y); ctx.lineTo(X + s, Y);
+    ctx.moveTo(R - s, Y); ctx.lineTo(R, Y); ctx.lineTo(R, Y + s);
+    ctx.moveTo(R, B - s); ctx.lineTo(R, B); ctx.lineTo(R - s, B);
+    ctx.moveTo(X + s, B); ctx.lineTo(X, B); ctx.lineTo(X, B - s);
+    ctx.stroke();
+  }
+  /* Faint dot grid used as the ground of every figure. */
+  function dotGrid(ctx, w, h, step = 24, a = 0.09) {
+    ctx.fillStyle = col(a);
+    for (let y = step / 2; y < h; y += step)
+      for (let x = step / 2; x < w; x += step) ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+  /* Small inverted tag: white block, black mono text. */
+  function tag(ctx, str, x, y, o = {}) {
+    font(ctx, o.size || 9, 600);
+    const pad = o.pad ?? 5, tw = ctx.measureText(str).width, h = (o.size || 9) + 7;
+    const bx = o.align === 'right' ? x - tw - pad * 2 : o.align === 'center' ? x - tw / 2 - pad : x;
+    if (o.outline) rect(ctx, bx, y - h / 2, tw + pad * 2, h, o.alpha ?? 0.6, 1, o.dash);
+    else fill(ctx, bx, y - h / 2, tw + pad * 2, h, o.alpha ?? 1);
+    ctx.fillStyle = o.outline ? paint(o.alpha ?? 0.8) : '#000';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(str, bx + pad, y + 0.5);
+    return tw + pad * 2;
+  }
+  /* Seeded random so every visit shows the same example data. */
+  function rng(seed = 7) {
+    let s = seed >>> 0;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  return { col, ok, warn, paint, MONO, SANS, reduce, clamp, lerp, ease, canvas, loop, font, text, line, rect, fill, corners, dotGrid, tag, rng };
+})();
+window.VIZ = window.VIZ || {};
+
+/* ============================================================
+   HERO — a dot-matrix terrain scanned from far to near. Three
+   "deployment sites" ride the terrain and light up as the scan passes.
+   ============================================================ */
+VIZ.hero = function (el) {
+  const s = VK.canvas(el, () => { if (VK.reduce) draw(0, 4.2); });
+
+  // value noise + fbm
+  const rnd = VK.rng(11), P = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; }
+  const perm = new Uint8Array(512);
+  for (let i = 0; i < 512; i++) perm[i] = P[i & 255];
+  const g = h => (h / 255) * 2 - 1;
+  function noise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const X = xi & 255, Y = yi & 255;
+    const a = perm[X + perm[Y]], b = perm[((X + 1) & 255) + perm[Y]];
+    const c = perm[X + perm[(Y + 1) & 255]], d = perm[((X + 1) & 255) + perm[(Y + 1) & 255]];
+    return VK.lerp(VK.lerp(g(a), g(b), u), VK.lerp(g(c), g(d), u), v);
+  }
+  const fbm = (x, y) => noise(x, y) * 0.62 + noise(x * 2.1 + 5.2, y * 2.1 + 1.3) * 0.26 + noise(x * 4.3 + 9.1, y * 4.3 + 3.7) * 0.12;
+
+  const COLS = 96, ROWS = 64, X0 = -16, X1 = 16, Z0 = 2.2, Z1 = 42, EYE = 3.1, PITCH = 0.13;
+  const cp = Math.cos(PITCH), sp = Math.sin(PITCH);
+  const sites = [
+    { x: 5.2, z: 9.5, a: '01 · AWS', b: 'INTEGRITY REPORTS', lit: -9 },
+    { x: 9.6, z: 19, a: '02 · WHEEL DEPOT', b: 'OPERATIONS MAP', lit: -9 },
+    { x: 6.6, z: 31, a: '03 · PINGPONG 3D', b: 'MOTION ANALYSIS', lit: -9 },
+  ];
+  let camX = 0, mx = 0;
+  window.addEventListener('pointermove', e => { mx = (e.clientX / window.innerWidth - 0.5) * 2; }, { passive: true });
+
+  const height = (x, z, off) => {
+    const n = fbm(x * 0.11, (z + off) * 0.11);
+    return n * 3.4 + Math.abs(noise(x * 0.05 + 3, (z + off) * 0.05)) * 1.4 - 1.2;
+  };
+
+  function project(x, y, z) {
+    const dx = x - camX, dy = y - EYE;
+    const yz = dy * cp + z * sp, zz = -dy * sp + z * cp;
+    if (zz < 0.5) return null;
+    const f = Math.max(s.w, 700) * 0.56;
+    return { x: s.w * 0.5 + (dx / zz) * f, y: s.h * 0.56 - (yz / zz) * f, z: zz };
+  }
+
+  function draw(dt, t) {
+    const { ctx, w, h } = s;
+    if (!w) return;
+    camX += (mx * 1.2 - camX) * Math.min(1, dt * 2);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, w, h);
+    const off = t * 1.1;
+    const cycle = Z1 + 14, scanZ = Z1 - ((t * 7) % cycle);
+
+    for (let r = ROWS - 1; r >= 0; r--) {
+      const z = Z0 + (r / (ROWS - 1)) * (Z1 - Z0);
+      const fade = Math.pow(1 - (z - Z0) / (Z1 - Z0), 1.15);
+      const glow = Math.max(0, 1 - Math.abs(z - scanZ) / 0.9);
+      for (let c = 0; c < COLS; c++) {
+        const x = X0 + (c / (COLS - 1)) * (X1 - X0);
+        const p = project(x, height(x, z, off), z);
+        if (!p || p.x < -4 || p.x > w + 4 || p.y > h + 4) continue;
+        const a = Math.min(0.95, fade * 0.55 + glow * 0.75);
+        if (a < 0.03) continue;
+        const sz = p.z < 8 ? 2 : 1.4;
+        ctx.fillStyle = `rgba(242,242,240,${a.toFixed(3)})`;
+        ctx.fillRect(p.x, p.y, sz, sz);
+      }
+    }
+
+    const showLabels = w > 820;
+    for (const st of sites) {
+      if (Math.abs(st.z - scanZ) < 0.6) st.lit = t;
+      const p = project(st.x, height(st.x, st.z, off), st.z);
+      if (!p) continue;
+      const k = Math.max(0, 1 - (t - st.lit) / 5);
+      const a = 0.4 + 0.6 * k;
+      VK.rect(ctx, p.x - 4, p.y - 4, 8, 8, a);
+      if (k > 0.7) VK.fill(ctx, p.x - 2, p.y - 2, 4, 4, a);
+      if (k > 0) {
+        const rr = 4 + (1 - k) * 18;
+        VK.rect(ctx, p.x - rr, p.y - rr, rr * 2, rr * 2, k * 0.35);
+      }
+      if (!showLabels) continue;
+      const top = p.y - 64;
+      VK.line(ctx, p.x + 0.5, p.y - 5, p.x + 0.5, top, a * 0.6);
+      VK.line(ctx, p.x, top + 0.5, p.x + 14, top + 0.5, a * 0.6);
+      VK.text(ctx, st.a, p.x + 20, top - 6, { size: 10, alpha: a });
+      VK.text(ctx, st.b, p.x + 20, top + 8, { size: 9, alpha: a * 0.6 });
+    }
+
+    VK.text(ctx, `SCAN Z ${Math.max(0, scanZ).toFixed(1).padStart(5, '0')}`, w - 24, h - 28, { size: 9, align: 'right', alpha: 0.35 });
+  }
+
+  if (VK.reduce) return;
+  VK.loop(el, draw);
+};
+
+/* ============================================================
+   FIG. 01 — AWS integrity report service.
+   A: fan out to all 8 subsystems and pull full snapshots.
+   B: query the metadata index, scan rows, fetch only changed ones.
+   Both runs get the same 3 fetch slots and the same simulated
+   bandwidth, so extra fetches show up as queueing and payload
+   volume shows up as time. The sim steps at a fixed rate, so a
+   headless forecast gives the exact finish times that scale the
+   dashboard before the live run ends.
+   ============================================================ */
+VIZ.aws = function (root) {
+  const NAMES = ['IDENTITY', 'BILLING', 'INVENTORY', 'STORAGE', 'NETWORK', 'COMPUTE', 'AUDIT LOG', 'CONFIG'];
+  const N = NAMES.length;
+  const SLOTS = 3;      // fetches the service may run at once
+  const CAP = 360;      // MB/s shared by all transfers in one run
+  const PER = 170;      // MB/s ceiling for a single transfer
+  const BLOCK = 8;      // MB per drawn block
+  const REQ_T = 0.24, IDX_T = 0.2, ROW_T = 0.08, BLOCK_T = 0.35;
+  const STEP = 1 / 120;
+  const rnd = VK.rng(42);
+  const hex = () => Math.floor(rnd() * 0xffff).toString(16).padStart(4, '0');
+  const SUB = NAMES.map(name => ({
+    name, mb: Math.round(90 + rnd() * 160), lat: 0.4 + rnd() * 0.5,
+    h0: hex(), h1: hex(), ageNew: `${2 + Math.floor(rnd() * 50)}m`, ageOld: `${2 + Math.floor(rnd() * 19)}d`,
+  }));
+  const ACTIVE = new Set(['req', 'proc', 'send', 'land']);
+
+  const sA = VK.canvas(root.querySelector('[data-c="a"]'));
+  const sB = VK.canvas(root.querySelector('[data-c="b"]'));
+  const sG = VK.canvas(root.querySelector('[data-c="gantt"]'));
+  const tip = root.querySelector('.aws-tip');
+  const tbody = root.querySelector('.aws-table tbody');
+  const slider = root.querySelector('#aws-changed');
+  const outK = root.querySelector('[data-out="changed"]');
+  const runBtns = [...root.querySelectorAll('[data-act="run"]')];
+  const outs = {}, bars = {};
+  root.querySelectorAll('[data-o]').forEach(el => (outs[el.dataset.o] = el));
+  root.querySelectorAll('[data-bar]').forEach(el => (bars[el.dataset.bar] = el));
+  const setOut = (key, v) => { const el = outs[key]; if (el && el.textContent !== v) el.textContent = v; };
+  const setHTML = (key, v) => { const el = outs[key]; if (el && el._h !== v) { el.innerHTML = v; el._h = v; } };
+  const setKV = (key, html, cls) => {
+    setHTML(key, html);
+    const el = outs[key], c = `kpi-v${cls ? ` ${cls}` : ''}`;
+    if (el && el.className !== c) el.className = c;
+  };
+  const setBar = (key, f) => {
+    const el = bars[key], w = `${(VK.clamp(f, 0, 1) * 100).toFixed(1)}%`;
+    if (el && el.style.width !== w) el.style.width = w;
+  };
+  const fmtMB = v => Math.round(v).toLocaleString('en-US');
+  const sec = v => `${v.toFixed(1)} s`;
+  const OK = '<span class="good">✓</span>';
+
+  let k = 2, changed = new Set([1, 6]); // BILLING + AUDIT LOG: a pair of about average size
+  function pick() {
+    const idx = [...Array(N).keys()];
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    changed = new Set(idx.slice(0, k));
+  }
+
+  /* ---------- simulation ---------- */
+  function sim(opt) {
+    return {
+      opt, t: 0, phase: opt ? 'index' : 'fetch', mb: 0, doneAt: 0,
+      scan: -1, scanT: 0, decided: new Array(N).fill(null), idxEnd: 0,
+      mergeT: 0, mergeT0: 0, mergeDur: 0.25,
+      queue: [], slots: new Array(SLOTS).fill(-1), waited: 0,
+      subs: SUB.map(() => ({ st: 'idle', t: 0, sent: 0, emitted: 0, slot: -1, tq: -1, t0: -1, tSend: -1, t1: -1 })),
+      blocks: [],
+    };
+  }
+  const targets = S => (S.opt ? [...changed].sort((a, b) => a - b) : [...Array(N).keys()]);
+  const fetched = S => S.subs.reduce((n, u) => n + (u.t0 >= 0 ? 1 : 0), 0);
+  const doneCount = S => S.subs.reduce((n, u) => n + (u.st === 'done' ? 1 : 0), 0);
+
+  function fillSlots(S) {
+    for (let s = 0; s < SLOTS && S.queue.length; s++) {
+      if (S.slots[s] !== -1) continue;
+      const i = S.queue.shift(), u = S.subs[i];
+      S.slots[s] = i; u.slot = s; u.st = 'req'; u.t = 0; u.t0 = S.t;
+    }
+  }
+  function startFetch(S) {
+    S.phase = 'fetch'; S.idxEnd = S.t;
+    S.queue = targets(S);
+    S.waited = Math.max(0, S.queue.length - SLOTS);
+    for (const i of S.queue) { S.subs[i].st = 'queued'; S.subs[i].tq = S.t; }
+    fillSlots(S);
+  }
+
+  function step(S, dt) {
+    if (S.phase === 'done') return;
+    S.t += dt;
+    if (S.phase === 'index') {
+      if (S.t >= IDX_T) { S.phase = 'scan'; S.scanT = 0; }
+    } else if (S.phase === 'scan') {
+      S.scanT += dt;
+      const r = Math.floor(S.scanT / ROW_T);
+      for (let i = 0; i <= Math.min(r, N - 1); i++) if (!S.decided[i]) S.decided[i] = changed.has(i) ? 'FETCH' : 'SKIP';
+      S.scan = Math.min(r, N - 1);
+      if (r >= N) { S.scan = -1; startFetch(S); }
+    } else if (S.phase === 'fetch') {
+      const sending = S.subs.filter(u => u.st === 'send').length;
+      const rate = Math.min(PER, CAP / Math.max(1, sending));
+      S.subs.forEach((u, i) => {
+        if (u.st === 'req') { u.t += dt; if (u.t >= REQ_T) { u.st = 'proc'; u.t = 0; } }
+        else if (u.st === 'proc') { u.t += dt; if (u.t >= SUB[i].lat) { u.st = 'send'; u.t = 0; u.tSend = S.t; } }
+        else if (u.st === 'send') {
+          const d = Math.min(rate * dt, SUB[i].mb - u.sent);
+          u.sent += d; S.mb += d;
+          while (u.emitted * BLOCK < u.sent) { S.blocks.push({ i, p: 1 }); u.emitted++; }
+          if (u.sent >= SUB[i].mb - 1e-6) u.st = 'land'; // last blocks still in flight
+        }
+      });
+    } else if (S.phase === 'merge') {
+      S.mergeT += dt;
+      if (S.mergeT >= S.mergeDur) { S.phase = 'done'; S.doneAt = S.t; }
+    }
+    for (const b of S.blocks) b.p -= dt / BLOCK_T;
+    S.blocks = S.blocks.filter(b => b.p > 0);
+    if (S.phase === 'fetch') {
+      // a fetch is finished when its last block lands; that frees its slot for the next one in the queue
+      S.subs.forEach((u, i) => {
+        if (u.st === 'land' && !S.blocks.some(b => b.i === i)) { u.st = 'done'; u.t1 = S.t; S.slots[u.slot] = -1; }
+      });
+      fillSlots(S);
+      if (!S.queue.length && S.slots.every(x => x === -1)) {
+        S.phase = 'merge'; S.mergeT = 0; S.mergeT0 = S.t; S.mergeDur = 0.25 + S.mb * 0.0005;
+      }
+    }
+  }
+  function forecast(opt) {
+    const S = sim(opt);
+    if (!opt) startFetch(S);
+    for (let n = 0; S.phase !== 'done' && n < 50000; n++) step(S, STEP);
+    return S;
+  }
+
+  let A, B, FA, FB, T = 10, acc = 0, finished = false, hover = null, hits = [];
+  function reset() {
+    A = sim(false); B = sim(true); startFetch(A);
+    FA = forecast(false); FB = forecast(true);
+    T = Math.max(2, Math.ceil(Math.max(FA.doneAt, FB.doneAt) + 0.3));
+    acc = 0; finished = false;
+    runBtns.forEach(b => b.classList.remove('ready'));
+    ['k-time', 'k-mb', 'k-req', 'k-wait'].forEach(key => setKV(key, '<span class="wait">Measuring…</span>', 'pending'));
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr>';
+    hover = null; if (tip) tip.hidden = true;
+  }
+
+  /* ---------- run panels ---------- */
+  function layout(s) {
+    const W = s.w, H = s.h, pad = 16, top = 40;
+    const rowH = Math.min(42, (H - top - 24) / N);
+    const y0 = top + (H - top - 16 - rowH * N) / 2;
+    const ys = SUB.map((_, i) => y0 + rowH * (i + 0.5));
+    const sw = VK.clamp(W * 0.19, 84, 120), sh = 76, sx = pad, sy = H / 2 - sh / 2;
+    const bw = VK.clamp(W * 0.24, 100, 146), bx = W - pad - bw, bh = Math.min(28, rowH - 10);
+    const tx0 = sx + sw + VK.clamp(W * 0.08, 22, 56), tx1 = bx - VK.clamp(W * 0.05, 14, 34);
+    return { W, H, top, rowH, ys, sw, sh, sx, sy, bw, bx, bh, tx0, tx1, ax: sx + sw, ay: sy + sh / 2, ty: ys[0] - rowH / 2 };
+  }
+  // position along the path service -> subsystem i, u in [0,1]
+  function pt(L, i, u) {
+    const f1 = 0.45;
+    if (u < f1) {
+      const t = u / f1, mt = 1 - t, cx = (L.ax + L.tx0) / 2, y3 = L.ys[i];
+      const x = mt * mt * mt * L.ax + 3 * mt * mt * t * cx + 3 * mt * t * t * cx + t * t * t * L.tx0;
+      const y = (mt * mt * mt + 3 * mt * mt * t) * L.ay + (3 * mt * t * t + t * t * t) * y3;
+      return [x, y];
+    }
+    return [VK.lerp(L.tx0, L.bx, (u - f1) / (1 - f1)), L.ys[i]];
+  }
+
+  function draw(S, s) {
+    const { ctx } = s;
+    if (!s.w) return;
+    const L = layout(s);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, L.W, L.H);
+    VK.dotGrid(ctx, L.W, L.H, 24, 0.07);
+
+    // column headers
+    const hy = L.ty - 14;
+    VK.text(ctx, 'SERVICE', L.sx, hy, { size: 9, alpha: 0.4 });
+    VK.text(ctx, `SUBSYSTEMS · ${N}`, L.bx, hy, { size: 9, alpha: 0.4 });
+    if (S.opt) {
+      VK.font(ctx, 9);
+      const lab = ['METADATA INDEX', 'INDEX'].find(x => L.tx0 + ctx.measureText(x).width <= L.bx - 12);
+      VK.text(ctx, lab || 'INDEX', L.tx0, hy, { size: 9, alpha: 0.75 });
+    } else {
+      VK.font(ctx, 9);
+      const left = L.sx + ctx.measureText('SERVICE').width + 10, right = L.bx - 10, cx = (L.tx0 + L.tx1) / 2;
+      const lab = ['NO INDEX · FETCH ALL', 'NO INDEX'].find(x => { const hw = ctx.measureText(x).width / 2; return cx - hw > left && cx + hw < right; });
+      if (lab) VK.text(ctx, lab, cx, hy, { size: 9, alpha: 0.3, align: 'center' });
+    }
+
+    // paths: white while a fetch is in flight, green once its data has landed
+    const cx = (L.ax + L.tx0) / 2;
+    for (let i = 0; i < N; i++) {
+      const st = S.subs[i].st, skip = S.opt && S.decided[i] === 'SKIP';
+      const c = skip ? VK.col(0.1) : st === 'done' ? VK.ok(0.5) : ACTIVE.has(st) ? VK.col(0.75) : VK.col(st === 'queued' ? 0.22 : 0.15);
+      ctx.strokeStyle = c; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L.ax, L.ay); ctx.bezierCurveTo(cx, L.ay, cx, L.ys[i], L.tx0, L.ys[i]); ctx.stroke();
+      const xs = S.opt ? L.tx1 : L.tx0, y = Math.round(L.ys[i]) + 0.5;
+      if (skip) VK.line(ctx, xs, y, L.bx, y, 0.16, 1, [2, 4]);
+      else VK.line(ctx, xs, y, L.bx, y, c);
+    }
+
+    // metadata table (B only)
+    if (S.opt) {
+      const tw = L.tx1 - L.tx0, th = L.rowH * N;
+      ctx.fillStyle = '#000'; ctx.fillRect(L.tx0, L.ty, tw, th);
+      VK.rect(ctx, L.tx0, L.ty, tw, th, S.phase === 'index' ? 0.95 : 0.5);
+      for (let i = 1; i < N; i++) VK.line(ctx, L.tx0, Math.round(L.ty + i * L.rowH) + 0.5, L.tx1, Math.round(L.ty + i * L.rowH) + 0.5, 0.1);
+      const showAge = tw >= 168, compact = tw < 118;
+      for (let i = 0; i < N; i++) {
+        const y = L.ys[i], d = S.decided[i], ch = changed.has(i);
+        const scanning = S.phase === 'scan' && S.scan === i;
+        if (scanning) VK.fill(ctx, L.tx0 + 1, y - L.rowH / 2 + 1, tw - 1, L.rowH - 1, 0.95);
+        const color = scanning ? '#000' : null, alpha = d ? 0.9 : 0.35;
+        const hash = compact ? (ch ? 'Δ' : '=') : ch ? `${SUB[i].h0}→${SUB[i].h1}` : `${SUB[i].h0}=${SUB[i].h0}`;
+        VK.text(ctx, hash, L.tx0 + 8, y, { size: 9, alpha, color });
+        if (showAge) VK.text(ctx, ch ? SUB[i].ageNew : SUB[i].ageOld, L.tx0 + 8 + 70, y, { size: 9, alpha: alpha * 0.7, color });
+        if (d && !scanning) {
+          const got = S.subs[i].st === 'done';
+          if (d === 'FETCH') VK.tag(ctx, got ? '✓ FETCH' : 'FETCH', L.tx1 - 6, y, { align: 'right', size: 8, alpha: got ? VK.ok(1) : 1 });
+          else VK.tag(ctx, 'SKIP', L.tx1 - 6, y, { align: 'right', size: 8, outline: true, alpha: 0.4 });
+        }
+      }
+    }
+
+    // subsystem boxes. Whether a status word shows is decided against the widest name,
+    // so every box in the column follows the same rule.
+    VK.font(ctx, 9);
+    const nameMax = Math.max(...SUB.map(x => ctx.measureText(x.name).width));
+    const fits = str => nameMax + ctx.measureText(str).width + 22 <= L.bw;
+    const longQ = fits('QUEUED #0');
+    for (let i = 0; i < N; i++) {
+      const u = S.subs[i], st = u.st, y = L.ys[i], by = y - L.bh / 2;
+      const skip = S.opt && S.decided[i] === 'SKIP';
+      const done = st === 'done', queued = st === 'queued';
+      const a = skip ? 0.25 : ACTIVE.has(st) ? 0.95 : done ? 0.9 : queued ? 0.5 : 0.4;
+      ctx.fillStyle = '#000'; ctx.fillRect(L.bx, by, L.bw, L.bh);
+      if (done) VK.fill(ctx, L.bx, by, L.bw, L.bh, VK.ok(0.1));
+      VK.rect(ctx, L.bx, by, L.bw, L.bh, done ? VK.ok(0.9) : a, 1, skip ? [2, 3] : null);
+      VK.text(ctx, SUB[i].name, L.bx + 8, y, { size: 9, alpha: skip ? 0.35 : done ? 0.95 : a });
+      let stx = '', probe = '';
+      if (skip) stx = 'SKIP';
+      else if (queued) { const n = S.queue.indexOf(i) + 1; stx = longQ ? `QUEUED #${n}` : `#${n}`; } // place in line
+      else if (st === 'req') stx = '···';
+      else if (st === 'proc') stx = 'BUILD';
+      else if (st === 'send') { stx = `${Math.round(u.sent)}MB`; probe = '000MB'; }
+      else if (st === 'land' || done) { stx = `${SUB[i].mb}MB`; probe = done ? '✓ 000MB' : '000MB'; }
+      VK.font(ctx, 9);
+      const stW = ctx.measureText(stx).width, xr = L.bx + L.bw - 7;
+      if (stx && fits(probe || stx)) {
+        VK.text(ctx, stx, xr, y, { size: 9, align: 'right', alpha: skip ? 0.3 : queued ? 0.65 : done ? 0.8 : a * 0.75 });
+        if (done) VK.text(ctx, '✓', xr - stW - 5, y, { size: 9, align: 'right', color: VK.ok(1) });
+      } else if (done) VK.text(ctx, '✓', xr, y, { size: 9, align: 'right', color: VK.ok(1) });
+      if (st === 'send') VK.fill(ctx, L.bx, by + L.bh - 2, L.bw * (u.sent / SUB[i].mb), 2, 0.9);
+      if (st === 'land') VK.fill(ctx, L.bx, by + L.bh - 2, L.bw, 2, 0.9);
+      if (st === 'proc') VK.fill(ctx, L.bx + 1 + (L.bw - 14) * ((S.t * 2.2) % 1), by + L.bh - 2, 12, 2, 0.6);
+    }
+
+    // packets
+    if (S.phase === 'index') {
+      const x = VK.lerp(L.ax, L.tx0, S.t / IDX_T);
+      VK.fill(ctx, x - 2, L.ay - 2, 4, 4, 1);
+    }
+    for (let i = 0; i < N; i++) {
+      const u = S.subs[i];
+      if (u.st === 'req') { const [x, y] = pt(L, i, u.t / REQ_T); VK.fill(ctx, x - 2, y - 2, 4, 4, 1); }
+    }
+    for (const b of S.blocks) { const [x, y] = pt(L, b.i, b.p); VK.fill(ctx, x - 1.5, y - 1.5, 3, 3, 0.9); }
+
+    // fetch slots: filled = busy, outline = free, then how many are waiting
+    const qy = L.sy - 13;
+    VK.text(ctx, 'SLOTS', L.sx, qy, { size: 8, alpha: 0.5 });
+    VK.font(ctx, 8);
+    let qx = L.sx + ctx.measureText('SLOTS').width + 8;
+    for (let j = 0; j < SLOTS; j++) {
+      if (S.slots[j] !== -1) VK.fill(ctx, qx, qy - 4, 7, 7, 0.95);
+      else VK.rect(ctx, qx, qy - 4, 6, 6, 0.4);
+      qx += 11;
+    }
+    if (S.queue.length) {
+      const n = S.queue.length;
+      const q = [`+${n} QUEUED`, `+${n}`].find(x => qx + 3 + ctx.measureText(x).width <= L.sx + L.sw + 20);
+      if (q) VK.text(ctx, q, qx + 3, qy, { size: 8, alpha: 0.8 });
+    }
+
+    // service box
+    const done = S.phase === 'done';
+    ctx.fillStyle = '#000'; ctx.fillRect(L.sx, L.sy, L.sw, L.sh);
+    if (done) VK.fill(ctx, L.sx, L.sy, L.sw, L.sh, VK.ok(0.08));
+    VK.rect(ctx, L.sx, L.sy, L.sw, L.sh, done ? VK.ok(0.95) : 0.95);
+    VK.corners(ctx, L.sx - 4, L.sy - 4, L.sw + 8, L.sh + 8, 5, done ? VK.ok(0.6) : 0.5);
+    VK.text(ctx, 'INTEGRITY', L.sx + 10, L.sy + 18, { size: 10, alpha: 1 });
+    VK.text(ctx, 'REPORT SVC', L.sx + 10, L.sy + 32, { size: 10, alpha: 1 });
+    const tg = targets(S);
+    let line = 'QUERY INDEX';
+    if (S.phase === 'scan') line = `SCAN ${Math.max(0, S.scan) + 1}/${N}`;
+    if (S.phase === 'fetch') line = `FETCH ${tg.filter(i => S.subs[i].st === 'done').length}/${tg.length}`;
+    if (S.phase === 'merge') line = `MERGE ${Math.round((S.mergeT / S.mergeDur) * 100)}%`;
+    if (done) VK.text(ctx, '✓ READY', L.sx + 10, L.sy + L.sh - 16, { size: 9, color: VK.ok(1) });
+    else VK.text(ctx, line, L.sx + 10, L.sy + L.sh - 16, { size: 9, alpha: 0.65 });
+    if (S.phase === 'merge') VK.fill(ctx, L.sx, L.sy + L.sh - 3, L.sw * (S.mergeT / S.mergeDur), 3, 0.95);
+    if (done) {
+      VK.fill(ctx, L.sx, L.sy + L.sh - 3, L.sw, 3, VK.ok(0.95));
+      VK.tag(ctx, `REPORT · ${S.doneAt.toFixed(1)}s`, L.sx, L.sy + L.sh + 18, { size: 9, alpha: VK.ok(1) });
+    }
+  }
+
+  /* ---------- fetch timeline (Gantt) ---------- */
+  const LANES = ['SERVICE', 'SLOT 1', 'SLOT 2', 'SLOT 3'];
+  function drawGantt(s) {
+    const { ctx } = s;
+    if (!s.w) return;
+    const W = s.w;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, s.h);
+    const gx = W < 560 ? 76 : 104, px1 = W - 10, pw = px1 - gx;
+    const X = t => gx + (VK.clamp(t, 0, T) / T) * pw;
+    const LH = 17, HEAD = 20, GAP = 10, BH = 11;
+    const now = Math.max(A.t, B.t);
+    let y = 2;
+    const G = [A, B].map((S, gi) => {
+      const g = { S, gi, name: gi ? 'B · AFTER' : 'A · BEFORE', top: y, head: y + HEAD / 2 };
+      y += HEAD; g.lanes = LANES.map((_, j) => y + LH * (j + 0.5)); y += LH * LANES.length; g.bot = y; y += GAP;
+      return g;
+    });
+    const axisY = G[1].bot + 12;
+
+    // lane tracks and labels
+    for (const g of G) {
+      VK.text(ctx, g.name, 10, g.head, { size: 9, alpha: 0.9 });
+      g.lanes.forEach((ly, j) => {
+        VK.text(ctx, LANES[j], 10, ly, { size: 8.5, alpha: 0.4 });
+        VK.fill(ctx, gx, ly - BH / 2 - 1, pw, BH + 2, 0.035);
+      });
+    }
+    // gridlines and axis (labels give way to the "now" tag)
+    let nowX = 0, nowW = 0;
+    if (!finished) {
+      VK.font(ctx, 8.5, 600);
+      nowW = ctx.measureText(`${now.toFixed(1)}s`).width + 10;
+      nowX = VK.clamp(X(now), nowW / 2 + 2, W - nowW / 2 - 2);
+    }
+    const tick = [1, 2, 5, 10].find(v => (v * pw) / T >= 40) || 10;
+    for (let t = 0; t <= T + 1e-6; t += tick) {
+      const x = Math.round(X(t)) + 0.5;
+      VK.line(ctx, x, G[0].lanes[0] - LH / 2, x, G[1].bot, 0.08);
+      if (!finished && Math.abs(X(t) - nowX) < nowW / 2 + 12) continue;
+      VK.text(ctx, `${t}s`, X(t), axisY, { size: 8.5, alpha: 0.4, align: 'center' });
+    }
+
+    hits = [];
+    const isHover = (gi, kind, i) => hover && hover.gi === gi && hover.kind === kind && (kind !== 'sub' || hover.i === i);
+    for (const g of G) {
+      const S = g.S, tNow = S.phase === 'done' ? S.doneAt : S.t;
+      // service work: index scan (B) and merge (both)
+      const sy = g.lanes[0], stop = sy - BH / 2;
+      const svc = (kind, label, t0, t1) => {
+        const x0 = X(t0) + 1, x1 = X(t1) - 1;
+        if (x1 - x0 < 1) return;
+        VK.rect(ctx, x0, stop, x1 - x0, BH, 0.8);
+        VK.font(ctx, 8.5, 600);
+        if (ctx.measureText(label).width + 10 <= x1 - x0) VK.text(ctx, label, x0 + 5, sy + 0.5, { size: 8.5, weight: 600, alpha: 0.9 });
+        hits.push({ gi: g.gi, kind, x0: x0 - 2, x1: x1 + 2, y0: stop - 3, y1: stop + BH + 3 });
+        if (isHover(g.gi, kind)) VK.rect(ctx, x0 - 2, stop - 2, x1 - x0 + 4, BH + 4, 1);
+      };
+      if (S.opt) svc('idx', 'INDEX SCAN', 0, S.phase === 'index' || S.phase === 'scan' ? tNow : S.idxEnd);
+      if (S.phase === 'merge' || S.phase === 'done') svc('merge', 'MERGE', S.mergeT0, tNow);
+
+      // fetches: request + build in gray, then transfer, green with a check once fetched
+      S.subs.forEach((u, i) => {
+        if (u.t0 < 0) return;
+        const ly = g.lanes[1 + u.slot], top = ly - BH / 2, done = u.st === 'done';
+        const x0 = X(u.t0) + 1, x1 = X(u.t1 >= 0 ? u.t1 : tNow) - 1;
+        const xs = u.tSend >= 0 ? X(u.tSend) : x1 + 1;
+        if (xs - 1 > x0) VK.fill(ctx, x0, top, xs - 1 - x0, BH, 0.28);
+        if (u.tSend >= 0 && x1 > xs + 1) VK.fill(ctx, xs + 1, top, x1 - xs - 1, BH, done ? VK.ok(0.9) : 0.92);
+        VK.font(ctx, 8.5, 600);
+        const nm = SUB[i].name, fit = (str, w) => str && ctx.measureText(str).width + 9 <= w;
+        const tw = u.tSend >= 0 ? x1 - xs - 1 : 0, rw = xs - 1 - x0;
+        const inT = [done ? `✓ ${nm}` : null, nm, done ? '✓' : null].find(str => fit(str, tw));
+        if (inT) VK.text(ctx, inT, xs + 5, ly + 0.5, { size: 8.5, weight: 600, color: '#000' });
+        else if (fit(nm, rw)) VK.text(ctx, nm, x0 + 4, ly + 0.5, { size: 8.5, weight: 600, alpha: 0.9 });
+        hits.push({ gi: g.gi, kind: 'sub', i, x0: x0 - 2, x1: x1 + 2, y0: top - 3, y1: top + BH + 3 });
+        if (isHover(g.gi, 'sub', i)) VK.rect(ctx, x0 - 2, top - 2, x1 - x0 + 4, BH + 4, 1);
+      });
+
+      // how many fetches are waiting for a slot right now
+      if (S.phase === 'fetch' && S.queue.length) {
+        const n = S.queue.length, x = X(tNow);
+        VK.font(ctx, 8.5);
+        const opts = [`${n} QUEUED FOR A SLOT`, `${n} QUEUED`];
+        let str = opts.find(o => x + 8 + ctx.measureText(o).width <= px1), left = false;
+        if (!str) { str = opts.find(o => x - 8 - ctx.measureText(o).width >= gx); left = true; }
+        if (str) VK.text(ctx, str, left ? x - 8 : x + 8, g.head, { size: 8.5, alpha: 0.8, align: left ? 'right' : 'left' });
+      }
+      // finish marker
+      if (S.phase === 'done') {
+        const x = Math.round(X(S.doneAt)) + 0.5, str = `✓ READY ${S.doneAt.toFixed(1)}s`;
+        VK.line(ctx, x, g.top + 3, x, g.bot, VK.ok(0.95));
+        VK.font(ctx, 8.5, 600);
+        const right = x + 4 + ctx.measureText(str).width + 10 <= px1;
+        VK.tag(ctx, str, right ? x + 4 : x - 4, g.head, { size: 8.5, align: right ? 'left' : 'right', alpha: VK.ok(1) });
+      }
+    }
+    if (!finished) {
+      const x = Math.round(X(now)) + 0.5;
+      VK.line(ctx, x, G[0].top + 3, x, G[1].bot + 3, 0.6);
+      VK.tag(ctx, `${now.toFixed(1)}s`, nowX, axisY, { size: 8.5, align: 'center' });
+    }
+  }
+
+  function tipHTML(h) {
+    const S = h.gi ? B : A, run = h.gi ? 'B · After' : 'A · Before';
+    const row = (a, b) => `<div class="r"><span>${a}</span><span>${b}</span></div>`;
+    if (h.kind === 'idx') {
+      const end = S.phase === 'index' || S.phase === 'scan' ? S.t : S.idxEnd;
+      return `<b>INDEX SCAN</b><div class="sub">${run} · service</div>${row('Rows read', `${N}`)}${row('Decision', `fetch ${k} · skip ${N - k}`)}${row('Took', sec(end))}`;
+    }
+    if (h.kind === 'merge') {
+      const end = S.phase === 'done' ? S.doneAt : S.t;
+      const parts = S.opt ? `${k} fetched · ${N - k} carried` : `${N} fetched`;
+      return `<b>MERGE</b><div class="sub">${run} · service</div>${row('Sections', parts)}${row('Took', sec(end - S.mergeT0))}${S.phase === 'done' ? row('Report ready', `<span class="good">✓ ${sec(S.doneAt)}</span>`) : ''}`;
+    }
+    const u = S.subs[h.i], now = S.t;
+    if (!u || u.t0 < 0) return '';
+    const wait = u.t0 - u.tq, build = (u.tSend >= 0 ? u.tSend : now) - u.t0;
+    const xfer = u.tSend >= 0 ? (u.t1 >= 0 ? u.t1 : now) - u.tSend : 0;
+    return `<b>${SUB[h.i].name}</b><div class="sub">${run} · slot ${u.slot + 1}</div>`
+      + row('Waited for a slot', wait > 0.005 ? sec(wait) : 'No wait')
+      + row('Request + build', sec(build))
+      + row('Transfer', u.tSend < 0 ? 'Not started' : `${sec(xfer)} · ${fmtMB(u.sent)} MB`)
+      + row('Fetched by', u.st === 'done' ? `<span class="good">✓ ${sec(u.t1)}</span>` : 'In progress');
+  }
+  function tipFill() { const html = tipHTML(hover); if (tip._h !== html) { tip.innerHTML = html; tip._h = html; } }
+  function onTip(e) {
+    const r = sG.el.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let h = null;
+    for (let j = hits.length - 1; j >= 0 && !h; j--) { const b = hits[j]; if (mx >= b.x0 && mx <= b.x1 && my >= b.y0 && my <= b.y1) h = b; }
+    hover = h ? { gi: h.gi, kind: h.kind, i: h.i } : null;
+    tip.hidden = !h;
+    if (!h) return;
+    tipFill();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = mx + 14; if (x + tw > r.width) x = Math.max(0, mx - 14 - tw);
+    let y = my + 16; if (y + th > r.height) y = my - 16 - th;
+    tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+  }
+
+  /* ---------- dashboard text ---------- */
+  function live(S) {
+    const t = sec(S.phase === 'done' ? S.doneAt : S.t);
+    if (S.phase === 'done') return `<span class="good">✓ Report ready</span> · ${t} · ${fmtMB(S.mb)} MB pulled`;
+    if (S.phase === 'index') return `Querying the metadata index · ${t}`;
+    if (S.phase === 'scan') return `Scanning index rows · ${t}`;
+    if (S.phase === 'merge') return `Merging the report · ${t} · ${fmtMB(S.mb)} MB`;
+    const q = S.queue.length;
+    return `Fetching ${doneCount(S)}/${targets(S).length}${q ? ` · ${q} queued` : ''} · ${t} · ${fmtMB(S.mb)} MB`;
+  }
+  function narrate() {
+    if (finished) {
+      const r = A.doneAt / B.doneAt, cut = A.mb ? Math.round((1 - B.mb / A.mb) * 100) : 0, df = fetched(A) - fetched(B);
+      if (k === 0) return `${OK} Both runs finished. Nothing changed, so B skipped every fetch and carried the whole report forward: ${r.toFixed(1)}× faster with no data pulled.`;
+      if (r >= 1.05) return `${OK} Both runs finished. The optimized service delivered the report ${r.toFixed(1)}× faster, pulled ${cut}% less data and made ${df} fewer fetch${df === 1 ? '' : 'es'}.`;
+      if (r <= 0.95) return `Both runs finished. With all ${N} subsystems changed, B fetches everything A does, so its ${sec(B.idxEnd)} index scan is pure overhead. This is the one case where the old way is faster.`;
+      return `${OK} Both runs finished in about the same time${cut > 0 ? `, and B still pulled ${cut}% less data` : ''}.`;
+    }
+    const qa = A.queue.length;
+    const aState = A.phase === 'done' ? `A's report is ready at ${sec(A.doneAt)}`
+      : A.phase === 'merge' ? 'A is merging its report'
+      : `A has fetched ${doneCount(A)} of ${N}${qa ? `, with ${qa} still queued for a slot` : ''}`;
+    if (B.phase === 'index' || B.phase === 'scan') return `A is fetching all ${N} subsystems, ${SLOTS} at a time. B reads the metadata index first.`;
+    if (B.phase === 'fetch') return `B found ${k} changed and fetches only ${k === 1 ? 'that one' : 'those'}. ${aState}.`;
+    if (B.phase === 'merge') return `B is merging its report. ${aState}.`;
+    return `${OK} B's report is ready at ${sec(B.doneAt)}. ${aState}.`;
+  }
+  function dash() {
+    const tA = A.phase === 'done' ? A.doneAt : A.t, tB = B.phase === 'done' ? B.doneAt : B.t;
+    const tMax = Math.max(FA.doneAt, FB.doneAt), mMax = Math.max(1, FA.mb, FB.mb);
+    const fMax = Math.max(1, fetched(FA), fetched(FB)), wMax = Math.max(1, FA.waited, FB.waited);
+    const fA = fetched(A), fB = fetched(B), bReady = !(B.phase === 'index' || B.phase === 'scan');
+    setBar('time-a', tA / tMax); setBar('time-b', tB / tMax);
+    setOut('time-a', sec(tA)); setOut('time-b', sec(tB));
+    setBar('mb-a', A.mb / mMax); setBar('mb-b', B.mb / mMax);
+    setOut('mb-a', `${fmtMB(A.mb)} MB`); setOut('mb-b', `${fmtMB(B.mb)} MB`);
+    setBar('req-a', fA / fMax); setBar('req-b', fB / fMax);
+    setOut('req-a', String(fA)); setOut('req-b', bReady ? `${fB} + index` : 'Scanning');
+    setBar('wait-a', A.waited / wMax); setBar('wait-b', bReady ? B.waited / wMax : 0);
+    setOut('wait-a', `${A.waited} of ${N}`); setOut('wait-b', bReady ? `${B.waited} of ${k}` : 'Scanning');
+    setHTML('a-live', live(A)); setHTML('b-live', live(B));
+    setHTML('summary', narrate());
+  }
+  function headlines() {
+    const r = A.doneAt / B.doneAt;
+    if (r >= 1.05) setKV('k-time', `${r.toFixed(1)}×<small>faster</small>`, 'good');
+    else if (r <= 0.95) setKV('k-time', `${(1 / r).toFixed(1)}×<small>slower</small>`, 'bad');
+    else setKV('k-time', '≈1.0×<small>same speed</small>', '');
+    const cut = A.mb ? 1 - B.mb / A.mb : 0;
+    setKV('k-mb', cut > 0.005 ? `${Math.round(cut * 100)}%<small>less data</small>` : 'Same<small>data pulled</small>', cut > 0.005 ? 'good' : '');
+    const df = fetched(A) - fetched(B);
+    setKV('k-req', df > 0 ? `${df}<small>fewer fetches</small>` : 'Same<small>fetch count</small>', df > 0 ? 'good' : '');
+    const dw = A.waited - B.waited;
+    setKV('k-wait', dw > 0 ? `${dw}<small>fewer in queue</small>` : 'Same<small>queueing</small>', dw > 0 ? 'good' : '');
+  }
+  function fillTable() {
+    if (!tbody) return;
+    const w = u => (u.t0 < 0 ? '—' : sec(Math.max(0, u.t0 - u.tq)));
+    const d = u => (u.t1 < 0 ? 'Skipped' : sec(u.t1));
+    tbody.innerHTML = SUB.map((s, i) => `<tr><th scope="row">${s.name}</th><td>${s.mb}</td><td>${changed.has(i) ? 'Yes' : 'No'}</td><td>${w(A.subs[i])}</td><td>${d(A.subs[i])}</td><td>${w(B.subs[i])}</td><td>${d(B.subs[i])}</td></tr>`).join('')
+      + `<tr class="tot"><th scope="row">Data pulled</th><td></td><td></td><td></td><td>${fmtMB(A.mb)} MB</td><td></td><td>${fmtMB(B.mb)} MB</td></tr>`
+      + `<tr class="tot"><th scope="row">Report ready</th><td></td><td>${k} of ${N}</td><td></td><td>${sec(A.doneAt)}</td><td></td><td>${sec(B.doneAt)}</td></tr>`;
+  }
+  function finish() {
+    finished = true;
+    runBtns.forEach(b => b.classList.add('ready'));
+    headlines(); fillTable();
+  }
+
+  slider.addEventListener('input', () => {
+    k = +slider.value; outK.textContent = `${k} / ${N}`;
+    pick(); reset();
+  });
+  root.querySelector('[data-act="shuffle"]').addEventListener('click', () => { pick(); reset(); });
+  runBtns.forEach(b => b.addEventListener('click', reset));
+  sG.el.addEventListener('pointermove', onTip);
+  sG.el.addEventListener('pointerdown', onTip);
+  sG.el.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; });
+
+  reset();
+  // The run starts when the figure scrolls into view (the loop only ticks while visible) and plays once.
+  VK.loop(root, dt => {
+    if (!finished) {
+      acc += dt;
+      while (acc >= STEP) { step(A, STEP); step(B, STEP); acc -= STEP; }
+      if (A.phase === 'done' && B.phase === 'done') finish();
+    }
+    draw(A, sA); draw(B, sB); drawGantt(sG); dash();
+    if (hover) {
+      const still = hits.some(h => h.gi === hover.gi && h.kind === hover.kind && (h.kind !== 'sub' || h.i === hover.i));
+      if (still) tipFill(); else { hover = null; tip.hidden = true; }
+    }
+  });
+};
+
+/* ============================================================
+   FIG. 02 — Wheel Depot operations map.
+   Dot-matrix US map (Albers equal-area), 8 warehouses, stock health
+   per product, shipments that move on approval. The agent lives in
+   wheel-agent.js and talks to this file through `api`.
+   ============================================================ */
+VIZ.wheel = function (root) {
+  const SKUS = [
+    { id: 'A17', name: '17" alloy', unit: 120, lead: 7 },
+    { id: 'A18', name: '18" alloy', unit: 145, lead: 7 },
+    { id: 'F20', name: '20" forged', unit: 410, lead: 14 },
+    { id: 'W16', name: 'Winter 215/60R16', unit: 68, lead: 6 },
+  ];
+  // per product: [units on hand, units sold per day]
+  const BASE = [
+    { id: 'SEA-01', city: 'Seattle, WA', lon: -122.33, lat: 47.61, s: { A17: [420, 14], A18: [260, 10], F20: [95, 3], W16: [150, 26] } },
+    { id: 'LAX-01', city: 'Los Angeles, CA', lon: -118.24, lat: 34.05, s: { A17: [900, 30], A18: [610, 24], F20: [40, 9], W16: [480, 2] } },
+    { id: 'PHX-01', city: 'Phoenix, AZ', lon: -112.07, lat: 33.45, s: { A17: [410, 12], A18: [520, 9], F20: [120, 3], W16: [700, 2] } },
+    { id: 'DEN-01', city: 'Denver, CO', lon: -104.99, lat: 39.74, s: { A17: [310, 10], A18: [210, 8], F20: [60, 2], W16: [90, 34] } },
+    { id: 'DAL-01', city: 'Dallas, TX', lon: -96.8, lat: 32.78, s: { A17: [640, 22], A18: [980, 18], F20: [150, 6], W16: [1100, 4] } },
+    { id: 'CHI-01', city: 'Chicago, IL', lon: -87.63, lat: 41.88, s: { A17: [540, 20], A18: [410, 16], F20: [130, 5], W16: [100, 48] } },
+    { id: 'ATL-01', city: 'Atlanta, GA', lon: -84.39, lat: 33.75, s: { A17: [500, 18], A18: [120, 20], F20: [140, 5], W16: [260, 6] } },
+    { id: 'EWR-01', city: 'Newark, NJ', lon: -74.17, lat: 40.73, s: { A17: [700, 24], A18: [500, 19], F20: [400, 8], W16: [280, 40] } },
+  ];
+  const SITES = BASE.map(({ id, city, lon, lat }) => ({ id, city, lon, lat }));
+  const SUPPLIER = { id: 'SUPPLIER', city: 'Supplier DC, Memphis', lon: -90.05, lat: 35.15 };
+  const DAY_RATE = 1.15; // simulated days per second while shipments move
+
+  // Lower-48 outline, lon/lat pairs, clockwise from Cape Flattery.
+  const US = [-124.7,48.4,-123.3,49,-95.15,49,-95.15,49.38,-94.8,49.3,-94.6,48.7,-93.2,48.6,-92,48.4,-90.8,48.2,-89.6,48,-88.4,48.3,-86,47.6,-84.8,46.9,-84.4,46.5,-83.6,46.1,-82.5,45.3,-82.1,43.6,-82.4,43,-82.5,42.6,-83.1,42.05,-82.5,41.7,-81,42.2,-79.8,42.5,-78.9,42.9,-79.05,43.3,-77.5,43.6,-76.3,43.6,-76.2,44.2,-75.3,44.9,-74.7,45,-71.5,45,-71.1,45.3,-70.3,45.9,-70,46.7,-69.2,47.45,-68.3,47.35,-67.8,47.07,-67.8,45.7,-67.4,45.15,-67,44.8,-68.2,44.3,-69.8,43.8,-70.7,43.1,-70.6,42.65,-71,42.3,-70.5,41.8,-70,42.05,-69.95,41.65,-70.6,41.5,-71.4,41.45,-72.9,41.25,-73.6,41,-74,40.55,-74,40.45,-74.1,39.75,-74.9,38.95,-75.05,38.45,-75.24,38.03,-75.6,37.5,-75.95,37.1,-75.98,36.9,-75.75,36.2,-75.5,35.6,-75.52,35.23,-76,35,-76.53,34.6,-77.4,34.5,-77.95,33.85,-78.9,33.6,-79.2,33.2,-79.9,32.7,-80.7,32.25,-81.1,31.85,-81.3,31.2,-81.45,30.4,-81.2,29.6,-80.6,28.4,-80.4,27.6,-80.05,26.7,-80.15,25.8,-80.4,25.2,-80.9,25.1,-81.15,25.35,-81.75,26.05,-81.9,26.6,-82.6,27.4,-82.75,27.95,-82.65,28.6,-82.75,29.05,-83.6,29.9,-84.3,30.05,-85,29.65,-85.4,29.68,-86,30.2,-86.5,30.4,-87.5,30.3,-88.05,30.3,-88.5,30.35,-89.4,30.25,-89.6,30.18,-89.7,29.9,-89.4,29.25,-89.15,29,-89.6,29.35,-90.2,29.1,-90.8,29.05,-91.4,29.3,-92.3,29.55,-93.3,29.75,-93.85,29.7,-94.7,29.35,-95.1,29.1,-95.6,28.75,-96.4,28.4,-96.8,28.1,-97.2,27.7,-97.35,27.2,-97.4,26.5,-97.15,25.95,-98.2,26.05,-99.1,26.45,-99.5,27.5,-100.3,28.25,-100.9,29.35,-101.4,29.77,-102.4,29.77,-102.7,29.7,-103.1,28.98,-103.4,29.05,-104,29.35,-104.5,29.65,-104.7,30.2,-105,30.7,-106.4,31.75,-106.53,31.78,-108.21,31.78,-108.21,31.33,-111.07,31.33,-114.82,32.5,-114.72,32.72,-117.12,32.53,-117.25,32.85,-117.4,33.2,-117.9,33.6,-118.3,33.72,-118.5,34,-118.9,34.03,-119.5,34.4,-120,34.45,-120.62,34.57,-120.65,35.1,-121,35.5,-121.9,36.3,-121.95,36.6,-122,36.95,-122.4,37.2,-122.5,37.75,-123,38,-123,38.3,-123.7,38.95,-123.8,39.6,-124.35,40.4,-124.1,41,-124.2,41.75,-124.5,42.8,-124.15,43.7,-124,44.6,-123.95,45.5,-123.95,46.2,-124.05,46.6,-124.15,47,-124.4,47.7];
+
+  // Albers equal-area conic for the contiguous US
+  const D = Math.PI / 180, F1 = 29.5 * D, F2 = 45.5 * D, F0 = 37.5 * D, L0 = -96 * D;
+  const NN = (Math.sin(F1) + Math.sin(F2)) / 2, CC = Math.cos(F1) ** 2 + 2 * NN * Math.sin(F1);
+  const R0 = Math.sqrt(CC - 2 * NN * Math.sin(F0)) / NN;
+  const alb = (lon, lat) => { const r = Math.sqrt(CC - 2 * NN * Math.sin(lat * D)) / NN, th = NN * (lon * D - L0); return [r * Math.sin(th), R0 - r * Math.cos(th)]; };
+  const unalb = (x, y) => { const dy = R0 - y, r = Math.hypot(x, dy), th = Math.atan2(x, dy); return [(L0 + th / NN) / D, Math.asin(VK.clamp((CC - (r * NN) ** 2) / (2 * NN), -1, 1)) / D]; };
+  const OUT = []; for (let i = 0; i < US.length; i += 2) OUT.push(alb(US[i], US[i + 1]));
+  const bx0 = Math.min(...OUT.map(p => p[0])), bx1 = Math.max(...OUT.map(p => p[0]));
+  const by0 = Math.min(...OUT.map(p => p[1])), by1 = Math.max(...OUT.map(p => p[1]));
+
+  const haversine = (a, b) => {
+    const dl = (b.lat - a.lat) * D, dn = (b.lon - a.lon) * D;
+    const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * D) * Math.cos(b.lat * D) * Math.sin(dn / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  };
+  const siteById = id => (id === 'SUPPLIER' ? SUPPLIER : SITES.find(s => s.id === id));
+  const skuById = id => SKUS.find(k => k.id === id);
+  const dist = (a, b) => haversine(siteById(a), siteById(b));
+
+  // ---- state ----
+  let inv = {};
+  const state = { sku: 'ALL', sel: 'CHI-01', hover: null, day: 0, recs: [], hoverRec: null, shipments: [], mouse: null };
+  function loadInventory() {
+    inv = {};
+    for (const b of BASE) { inv[b.id] = {}; for (const k of SKUS) inv[b.id][k.id] = { oh: b.s[k.id][0], d: b.s[k.id][1] }; }
+  }
+  loadInventory();
+  const cover = (id, sku) => inv[id][sku].oh / inv[id][sku].d;
+  const STATUS = c => (c < 5 ? 'crit' : c < 10 ? 'low' : c > 35 ? 'surplus' : 'ok');
+  const worstSku = id => SKUS.reduce((w, k) => (cover(id, k.id) < cover(id, w.id) ? k : w), SKUS[0]);
+  const viewCover = id => cover(id, state.sku === 'ALL' ? worstSku(id).id : state.sku);
+
+  // ---- canvas + projection fit ----
+  const canvas = root.querySelector('.wd-map canvas');
+  const bg = document.createElement('canvas');
+  let M = null;
+  const s = VK.canvas(canvas, () => { fit(); paintBackground(); });
+  function fit() {
+    const padX = 26, padT = 44, padB = 52;
+    const k = Math.min((s.w - padX * 2) / (bx1 - bx0), (s.h - padT - padB) / (by1 - by0));
+    const ox = (s.w - (bx1 - bx0) * k) / 2 - bx0 * k;
+    const oy = padT + ((s.h - padT - padB) - (by1 - by0) * k) / 2 + by1 * k;
+    const P = (lon, lat) => { const [x, y] = alb(lon, lat); return [ox + x * k, oy - y * k]; };
+    const poly = OUT.map(([x, y]) => [ox + x * k, oy - y * k]);
+    const pos = {}; for (const st of SITES) pos[st.id] = P(st.lon, st.lat); pos.SUPPLIER = P(SUPPLIER.lon, SUPPLIER.lat);
+    const step = s.w < 640 ? 6 : 8, dots = [];
+    for (let y = step / 2; y < s.h; y += step)
+      for (let x = step / 2; x < s.w; x += step) if (inside(x, y, poly)) dots.push(x, y);
+    M = { k, ox, oy, poly, pos, dots, step, pxPerKm: k / 6371 };
+  }
+  function inside(x, y, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  // Dot field, brightened by demand around each site for the selected product.
+  function paintBackground() {
+    if (!M) return;
+    bg.width = canvas.width; bg.height = canvas.height;
+    const g = bg.getContext('2d');
+    g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    g.fillStyle = '#000'; g.fillRect(0, 0, s.w, s.h);
+    const sig2 = (s.w * 0.075) ** 2;
+    const dem = SITES.map(st => (state.sku === 'ALL' ? SKUS.reduce((a, k) => a + inv[st.id][k.id].d, 0) : inv[st.id][state.sku].d));
+    const maxD = Math.max(...dem);
+    const sz = M.step <= 6 ? 1.2 : 1.5;
+    for (let i = 0; i < M.dots.length; i += 2) {
+      const x = M.dots[i], y = M.dots[i + 1];
+      let h = 0;
+      SITES.forEach((st, j) => { const p = M.pos[st.id], d2 = (p[0] - x) ** 2 + (p[1] - y) ** 2; h += (dem[j] / maxD) * Math.exp(-d2 / sig2); });
+      g.fillStyle = VK.col(0.13 + Math.min(1, h) * 0.42);
+      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    g.strokeStyle = VK.col(0.22); g.lineWidth = 1; g.beginPath();
+    M.poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke();
+  }
+
+  // ---- lanes + shipments ----
+  function ctrlPt(a, b) {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
+    return [mx + nx * L * 0.2, my + ny * L * 0.2];
+  }
+  const qpt = (a, c, b, t) => { const m = 1 - t; return [m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]]; };
+  function drawLane(ctx, from, to, alpha, dash, offset = 0) {
+    const a = M.pos[from], b = M.pos[to], c = ctrlPt(a, b);
+    ctx.strokeStyle = VK.col(alpha); ctx.lineWidth = 1; ctx.setLineDash(dash || []); ctx.lineDashOffset = offset;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+
+  // The AI mark: a four-point sparkle, the same shape the agent's cards use.
+  function spark(ctx, x, y, r, a) {
+    const k = r * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + k, y - k); ctx.lineTo(x + r, y); ctx.lineTo(x + k, y + k);
+    ctx.lineTo(x, y + r); ctx.lineTo(x - k, y + k); ctx.lineTo(x - r, y); ctx.lineTo(x - k, y - k);
+    ctx.closePath(); ctx.fillStyle = VK.col(a); ctx.fill();
+  }
+  // Dashed tag on a suggested route: dashed means not approved yet, like the card it belongs to.
+  function aiTag(ctx, str, x, y, a) {
+    VK.font(ctx, 8, 600);
+    const w = Math.round(ctx.measureText(str).width + 22), h = 15, x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
+    VK.fill(ctx, x0, y0, w, h, '#000');
+    VK.rect(ctx, x0, y0, w, h, a, 1, [2, 2]);
+    spark(ctx, x0 + 8.5, y0 + h / 2 + 0.5, 4.5, a);
+    ctx.fillStyle = VK.col(a); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(str, x0 + 16, y0 + h / 2 + 0.5);
+  }
+
+  function marker(ctx, x, y, st, t, big) {
+    const z = big ? 12 : 10, h = z / 2;
+    ctx.fillStyle = '#000'; ctx.fillRect(x - h, y - h, z, z);
+    if (st === 'surplus') VK.fill(ctx, x - h, y - h, z, z, 1);
+    else {
+      VK.rect(ctx, x - h, y - h, z, z, 1);
+      if (st === 'low' || st === 'crit') VK.fill(ctx, x - h, y, z, h, 1);
+    }
+    if (st === 'crit') { const p = (t * 0.7) % 1, r = h + 2 + p * 18; VK.rect(ctx, x - r, y - r, r * 2, r * 2, (1 - p) * 0.7); }
+  }
+
+  function draw(t) {
+    const { ctx, w, h } = s;
+    if (!w || !M) return;
+    ctx.drawImage(bg, 0, 0, w, h);
+
+    // selection crosshair
+    const sp = M.pos[state.sel];
+    VK.line(ctx, 0, Math.round(sp[1]) + 0.5, w, Math.round(sp[1]) + 0.5, 0.07);
+    VK.line(ctx, Math.round(sp[0]) + 0.5, 0, Math.round(sp[0]) + 0.5, h, 0.07);
+
+    // proposed lanes: the agent's suggestions, dashed until a person approves them
+    for (const r of state.recs) {
+      if (r.status !== 'proposed') continue;
+      const hl = state.hoverRec === r;
+      drawLane(ctx, r.from, r.to, hl ? 0.95 : 0.45, [4, 5], -t * 14);
+    }
+    // supplier node
+    const pp = M.pos.SUPPLIER;
+    ctx.save(); ctx.translate(pp[0], pp[1]); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#000'; ctx.fillRect(-4, -4, 8, 8); VK.rect(ctx, -4, -4, 8, 8, 0.6); ctx.restore();
+
+    // shipments in flight
+    for (const sh of state.shipments) {
+      const a = M.pos[sh.rec.from], b = M.pos[sh.rec.to], c = ctrlPt(a, b);
+      drawLane(ctx, sh.rec.from, sh.rec.to, 0.75);
+      const p = VK.clamp((state.day - sh.t0) / (sh.t1 - sh.t0), 0, 1);
+      const [x, y] = qpt(a, c, b, p);
+      VK.fill(ctx, x - 3, y - 3, 6, 6, 1);
+      VK.text(ctx, `${sh.rec.qty} ${sh.rec.sku}`, x + 7, y - 7, { size: 9, alpha: 0.85 });
+    }
+
+    // sites: markers first, then labels placed where they don't collide (matters on phones)
+    for (const st of SITES) {
+      const [x, y] = M.pos[st.id];
+      const status = STATUS(viewCover(st.id)), on = state.hover === st.id || state.sel === st.id;
+      marker(ctx, x, y, status, t, on);
+      if (state.sel === st.id) VK.corners(ctx, x - 11, y - 11, 22, 22, 5, 0.95);
+    }
+    const boxes = SITES.map(st => [M.pos[st.id][0] - 9, M.pos[st.id][1] - 9, 18, 18]);
+    boxes.push([pp[0] - 7, pp[1] - 7, 14, 14]);
+    // each suggested route carries an "AI" tag at its midpoint; labels keep clear of the short form
+    const aiTags = [];
+    VK.font(ctx, 8, 600);
+    for (const r of state.recs) {
+      if (r.status !== 'proposed') continue;
+      const a = M.pos[r.from], b = M.pos[r.to], [x, y] = qpt(a, ctrlPt(a, b), b, 0.5);
+      const hl = state.hoverRec === r;
+      aiTags.push({ x, y, hl, str: hl ? `AI SUGGESTION · ${r.qty} ${r.sku}` : 'AI' });
+      const tw = ctx.measureText('AI').width + 22;
+      boxes.push([x - tw / 2, y - 8, tw, 16]);
+    }
+    const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+    const inside = b => b[0] >= 4 && b[0] + b[2] <= w - 4 && b[1] >= 30 && b[1] + b[3] <= h - 30;
+    const place = (x, y, bw, bh, gap = 12) => {
+      const k = [
+        { b: [x + gap, y - bh / 2, bw, bh], tx: x + gap, al: 'left' },
+        { b: [x - gap - bw, y - bh / 2, bw, bh], tx: x - gap, al: 'right' },
+        { b: [x - bw / 2, y + gap, bw, bh], tx: x, al: 'center' },
+        { b: [x - bw / 2, y - gap - bh, bw, bh], tx: x, al: 'center' },
+      ].find(c => inside(c.b) && !boxes.some(o => hit(o, c.b)));
+      if (k) boxes.push(k.b);
+      return k;
+    };
+    const first = st => (st.id === state.sel ? 2 : 0) + (st.id === state.hover ? 1 : 0);
+    for (const st of [...SITES].sort((a, b) => first(b) - first(a))) {
+      const [x, y] = M.pos[st.id];
+      const c = viewCover(st.id), status = STATUS(c), on = state.hover === st.id || state.sel === st.id;
+      const sku = state.sku === 'ALL' ? worstSku(st.id).id : state.sku;
+      const l2 = `${sku} ${c.toFixed(1)}d`;
+      VK.font(ctx, 10); const w1 = ctx.measureText(st.id).width;
+      VK.font(ctx, 9); const w2 = ctx.measureText(l2).width;
+      const L = place(x, y, Math.max(w1, w2), 26);
+      if (L) {
+        VK.text(ctx, st.id, L.tx, L.b[1] + 6, { size: 10, align: L.al, alpha: on ? 1 : 0.8 });
+        VK.text(ctx, l2, L.tx, L.b[1] + 19, { size: 9, align: L.al, alpha: status === 'crit' || status === 'low' ? 0.95 : 0.5 });
+      } else {
+        const L1 = place(x, y, w1, 12); // no room for two lines: keep the site code
+        if (L1) VK.text(ctx, st.id, L1.tx, L1.b[1] + 6, { size: 10, align: L1.al, alpha: on ? 1 : 0.8 });
+      }
+    }
+    VK.font(ctx, 8);
+    const SL = place(pp[0], pp[1], ctx.measureText('SUPPLIER DC').width, 10, 9);
+    if (SL) VK.text(ctx, 'SUPPLIER DC', SL.tx, SL.b[1] + 5, { size: 8, align: SL.al, alpha: 0.45 });
+    for (const g of aiTags.sort((a, b) => a.hl - b.hl)) aiTag(ctx, g.str, g.x, g.y, g.hl ? 1 : 0.75); // hovered tag last, on top
+
+    // chrome: title, scale bar, cursor position
+    VK.text(ctx, `8 SITES · 4 PRODUCTS · ${state.sku === 'ALL' ? 'WORST PRODUCT PER SITE' : skuById(state.sku).name.toUpperCase()}`, 16, 20, { size: 9, alpha: 0.5 });
+    const km = 500, px = km * M.pxPerKm;
+    VK.line(ctx, 16, h - 20.5, 16 + px, h - 20.5, 0.6);
+    VK.line(ctx, 16.5, h - 24, 16.5, h - 17, 0.6); VK.line(ctx, 16 + px + 0.5, h - 24, 16 + px + 0.5, h - 17, 0.6);
+    VK.text(ctx, `${km} KM`, 22 + px, h - 20, { size: 9, alpha: 0.5 });
+    if (state.mouse) {
+      const [lon, lat] = unalb((state.mouse[0] - M.ox) / M.k, (M.oy - state.mouse[1]) / M.k);
+      VK.text(ctx, `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}  ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`, w - 16, h - 20, { size: 9, align: 'right', alpha: 0.6 });
+    }
+  }
+
+  // ---- shipments clock ----
+  function tick(dt) {
+    if (!state.shipments.length) return;
+    const dd = dt * DAY_RATE;
+    state.day += dd;
+    for (const id in inv) for (const k in inv[id]) inv[id][k].oh = Math.max(0, inv[id][k].oh - inv[id][k].d * dd);
+    const arrived = state.shipments.filter(sh => state.day >= sh.t1);
+    for (const sh of arrived) {
+      inv[sh.rec.to][sh.rec.sku].oh += sh.rec.qty;
+      sh.rec.status = 'arrived';
+      if (api.onArrive) api.onArrive(sh.rec);
+    }
+    if (arrived.length) {
+      state.shipments = state.shipments.filter(sh => !arrived.includes(sh));
+      renderSite();
+      if (!state.shipments.length && api.onIdle) api.onIdle();
+    }
+  }
+
+  // ---- site panel ----
+  const siteEl = root.querySelector('[data-o="site"]');
+  const clockEl = root.querySelector('[data-o="clock"]');
+  const PILL = { crit: 'Critical', low: 'Low', ok: 'Healthy', surplus: 'Surplus' };
+  function renderSite() {
+    const st = siteById(state.sel);
+    const status = STATUS(Math.min(...SKUS.map(k => cover(st.id, k.id))));
+    const rows = SKUS.map(k => {
+      const p = inv[st.id][k.id], c = p.oh / p.d, wPct = Math.min(100, (c / 60) * 100);
+      return `<div class="wd-row"><span class="nm">${k.name}</span><span class="oh">${Math.round(p.oh)}</span>` +
+        `<span class="wd-bar ${c < 10 ? 'low' : ''}"><i style="width:${wPct.toFixed(1)}%"></i><s style="left:${(10 / 60) * 100}%"></s></span>` +
+        `<span class="cv ${c < 10 ? 'bad' : ''}">${c.toFixed(1)} d</span></div>`;
+    }).join('');
+    const inbound = state.shipments.filter(sh => sh.rec.to === st.id)
+      .map(sh => `↓ ${sh.rec.qty} ${skuById(sh.rec.sku).name} from ${sh.rec.from === 'SUPPLIER' ? 'supplier' : sh.rec.from} · day ${sh.t1.toFixed(1)}`)
+      .concat(state.shipments.filter(sh => sh.rec.from === st.id).map(sh => `↑ ${sh.rec.qty} ${skuById(sh.rec.sku).name} to ${sh.rec.to}`));
+    siteEl.innerHTML =
+      `<div class="wd-site-head"><b>${st.id} · ${st.city}</b><span class="wd-pill ${status}">${PILL[status]}</span></div>` +
+      `<div class="wd-rows"><div class="wd-row label" style="font-size:9px"><span>Product</span><span style="text-align:right">Units</span><span>Days of cover · 0–60</span><span style="text-align:right">Cover</span></div>${rows}</div>` +
+      (inbound.length ? `<div class="wd-inbound">${inbound.join('<br>')}</div>` : '');
+  }
+
+  // ---- interaction ----
+  function siteAt(x, y) {
+    let best = null, bd = 16;
+    for (const st of SITES) { const p = M.pos[st.id], d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = st.id; } }
+    return best;
+  }
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    state.mouse = [x, y]; state.hover = M ? siteAt(x, y) : null;
+    canvas.style.cursor = state.hover ? 'pointer' : 'crosshair';
+  });
+  canvas.addEventListener('pointerleave', () => { state.mouse = null; state.hover = null; });
+  canvas.addEventListener('click', e => {
+    const r = canvas.getBoundingClientRect(), id = M && siteAt(e.clientX - r.left, e.clientY - r.top);
+    if (id) { state.sel = id; renderSite(); }
+  });
+  root.querySelectorAll('[data-sku]').forEach(btn => btn.addEventListener('click', () => {
+    state.sku = btn.dataset.sku;
+    root.querySelectorAll('[data-sku]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    paintBackground();
+  }));
+
+  // ---- api for the agent ----
+  const api = {
+    SKUS, SITES, SUPPLIER, state, cover, dist, siteById, skuById, STATUS,
+    get inv() { return inv; },
+    select(id) { state.sel = id; renderSite(); },
+    setRecs(recs) { state.recs = recs; },
+    setHover(rec) { state.hoverRec = rec; },
+    dispatch(rec) {
+      if (rec.status !== 'proposed') return;
+      rec.status = 'moving';
+      if (rec.from !== 'SUPPLIER') inv[rec.from][rec.sku].oh -= rec.qty;
+      state.shipments.push({ rec, t0: state.day, t1: state.day + rec.days });
+      renderSite();
+    },
+    risks(limit = 10) {
+      const out = [];
+      for (const st of SITES) for (const k of SKUS) { const c = cover(st.id, k.id); if (c < limit) out.push({ site: st.id, sku: k.id, cover: c }); }
+      return out.sort((a, b) => a.cover - b.cover);
+    },
+    onArrive: null, onIdle: null, onReset: null,
+  };
+  root.querySelector('[data-act="reset"]').addEventListener('click', () => {
+    loadInventory();
+    Object.assign(state, { day: 0, recs: [], hoverRec: null, shipments: [], sel: 'CHI-01' });
+    paintBackground(); renderSite();
+    if (api.onReset) api.onReset();
+  });
+  if (VIZ.wheelAgent) VIZ.wheelAgent(root, api);
+
+  renderSite();
+  let panelT = 0;
+  VK.loop(root, (dt, t) => {
+    tick(dt);
+    draw(t);
+    panelT += dt;
+    if (panelT > 0.25) {
+      panelT = 0;
+      const txt = `Day ${state.day.toFixed(1)}`;
+      if (clockEl.textContent !== txt) clockEl.textContent = txt;
+      if (state.shipments.length) renderSite();
+    }
+  });
+};
+
+/* ============================================================
+   FIG. 02 — replenishment agent (scripted, runs in the page).
+   Reads every position, finds anything under 10 days of cover, and
+   drafts transfers from sites holding more than 35 days, falling back
+   to purchase orders when no transfer beats supplier lead time.
+   ============================================================ */
+VIZ.wheelAgent = function (root, api) {
+  const log = root.querySelector('[data-o="log"]');
+  const dot = root.querySelector('[data-o="agent-dot"]');
+  const stateEl = root.querySelector('[data-o="agent-state"]');
+  const form = root.querySelector('[data-o="form"]');
+  const input = root.querySelector('#wd-question');
+  const intro = log.innerHTML;
+  let runId = 0, cards = [];
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const setState = (txt, live) => { stateEl.textContent = txt; dot.classList.toggle('live', !!live); };
+  function add(cls) {
+    const d = document.createElement('div');
+    if (cls) d.className = cls;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  async function say(text, id, cls) {
+    const d = add(cls);
+    for (let i = 0; i <= text.length; i += 3) {
+      if (id !== runId) return null;
+      d.textContent = text.slice(0, i);
+      log.scrollTop = log.scrollHeight;
+      await sleep(14);
+    }
+    d.textContent = text;
+    return d;
+  }
+
+  const ALIAS = {
+    'SEA-01': 'seattle|sea|washington', 'LAX-01': 'los angeles|lax|la|california', 'PHX-01': 'phoenix|phx|arizona',
+    'DEN-01': 'denver|den|colorado', 'DAL-01': 'dallas|dal|texas', 'CHI-01': 'chicago|chi|illinois',
+    'ATL-01': 'atlanta|atl|georgia', 'EWR-01': 'newark|ewr|new york|nyc|new jersey',
+  };
+  function intent(q) {
+    const s = q.toLowerCase(), f = { sku: null, site: null, mode: 'plan' };
+    if (/stock ?outs?|run out|risk|short|this week|danger/.test(s)) f.mode = 'risk';
+    if (/winter|tire|tyre|snow|cold|w16/.test(s)) f.sku = 'W16';
+    else if (/forged|20"|20 ?inch|20-inch|f20/.test(s)) f.sku = 'F20';
+    else if (/18"|18 ?inch|18-inch|a18/.test(s)) f.sku = 'A18';
+    else if (/17"|17 ?inch|17-inch|a17/.test(s)) f.sku = 'A17';
+    for (const [id, words] of Object.entries(ALIAS)) if (new RegExp(`\\b(${words})\\b`).test(s)) f.site = id;
+    return f;
+  }
+
+  function plan(f) {
+    const inv = api.inv;
+    const inbound = (site, sku) => api.state.shipments.filter(x => x.rec.to === site && x.rec.sku === sku).reduce((a, x) => a + x.rec.qty, 0);
+    const spare = {};
+    for (const st of api.SITES) {
+      spare[st.id] = {};
+      for (const k of api.SKUS) {
+        const p = inv[st.id][k.id];
+        spare[st.id][k.id] = api.cover(st.id, k.id) > 35 ? Math.max(0, Math.floor((p.oh - 28 * p.d) / 10) * 10) : 0;
+      }
+    }
+    const risks = api.risks(10)
+      .filter(r => (inv[r.site][r.sku].oh + inbound(r.site, r.sku)) / inv[r.site][r.sku].d < 10)
+      .filter(r => (!f.sku || r.sku === f.sku) && (!f.site || r.site === f.site));
+    const recs = [];
+    for (const r of risks) {
+      const p = inv[r.site][r.sku], sku = api.skuById(r.sku);
+      let need = Math.ceil((21 * p.d - p.oh - inbound(r.site, r.sku)) / 10) * 10;
+      if (need <= 0) continue;
+      const donor = api.SITES
+        .filter(st => st.id !== r.site && spare[st.id][r.sku] >= need * 0.5)
+        .map(st => ({ id: st.id, km: api.dist(st.id, r.site) }))
+        .sort((a, b) => a.km - b.km)[0];
+      if (donor) {
+        const days = 0.8 + donor.km / 900;
+        if (days < sku.lead - 1) {
+          const qty = Math.min(need, spare[donor.id][r.sku]);
+          spare[donor.id][r.sku] -= qty; need -= qty;
+          recs.push({ kind: 'transfer', from: donor.id, to: r.site, sku: r.sku, qty, km: donor.km, days,
+            cost: Math.round(qty * (0.9 + donor.km * 0.0016)), cover: r.cover, donorCover: api.cover(donor.id, r.sku), status: 'proposed' });
+        }
+      }
+      if (need > 3 * p.d) {
+        recs.push({ kind: 'po', from: 'SUPPLIER', to: r.site, sku: r.sku, qty: need, km: api.dist('SUPPLIER', r.site),
+          days: sku.lead, cost: need * sku.unit, cover: r.cover, status: 'proposed' });
+      }
+    }
+    return { risks, recs };
+  }
+
+  /* Each recommendation is a card that says where it came from: a dashed "AI suggestion" until a
+     person approves it (solid border), then a green check once the stock has arrived. */
+  function card(r, i, n) {
+    const sku = api.skuById(r.sku), el = add('wd-rec');
+    const head = r.kind === 'po' ? '<span class="t po">PURCHASE ORDER</span>' : '<span class="t">TRANSFER</span>';
+    const route = r.kind === 'po'
+      ? `Supplier DC → ${r.to} · lead time ${r.days} d · $${fmt(r.cost)}`
+      : `${r.from} → ${r.to} · ${fmt(r.km)} km · ETA ${r.days.toFixed(1)} d · freight $${fmt(r.cost)}`;
+    const why = r.kind === 'po'
+      ? `${r.to} has ${r.cover.toFixed(1)} days of cover and no site holds enough spare ${sku.name} within reach. Ordering ${fmt(r.qty)} brings it to 21 days.`
+      : `${r.to} has ${r.cover.toFixed(1)} days of cover. ${r.from} holds ${Math.round(r.donorCover)} days and keeps 28+ after this move. Arrives ${(sku.lead - r.days).toFixed(1)} d sooner than a supplier order.`;
+    el.innerHTML = `<div class="src"><span class="ai"><i class="spark" aria-hidden="true"></i>AI suggestion</span><span>${i + 1} of ${n}</span></div>` +
+      `<div class="top">${head}<span>${fmt(r.qty)} × ${sku.name}</span></div><div class="route">${route}</div>` +
+      `<div class="why"><span class="k">Why the agent suggests this</span>${why}</div>` +
+      `<div class="acts"><button class="ctrl on" type="button" data-a="ok">Approve</button><button class="ctrl" type="button" data-a="skip">Dismiss</button></div><div class="state" hidden></div>`;
+    r.el = el;
+    el.addEventListener('pointerenter', () => api.setHover(r));
+    el.addEventListener('pointerleave', () => api.setHover(null));
+    el.querySelector('[data-a="ok"]').addEventListener('click', () => approve(r));
+    el.querySelector('[data-a="skip"]').addEventListener('click', () => {
+      r.status = 'skipped'; setCardState(r, 'Dismissed by you · nothing was sent', 'closed');
+    });
+    cards.push(r);
+    return el;
+  }
+  // kind: 'approved' (solid border), 'received' (green check), 'closed' (dismissed or replaced, faded)
+  function setCardState(r, text, kind) {
+    if (!r.el) return;
+    const acts = r.el.querySelector('.acts'), st = r.el.querySelector('.state');
+    if (acts) acts.hidden = true;
+    st.hidden = false; st.textContent = text;
+    st.classList.toggle('good', kind === 'received');
+    r.el.classList.toggle('done', kind !== 'closed');
+    r.el.classList.toggle('recv', kind === 'received');
+    r.el.classList.toggle('closed', kind === 'closed');
+  }
+  function approve(r) {
+    if (r.status !== 'proposed') return;
+    api.dispatch(r);
+    setCardState(r, `Approved by you · in transit, arrives day ${(api.state.day + r.days).toFixed(1)}`, 'approved');
+    setState('Executing', true);
+  }
+
+  async function ask(q) {
+    const id = ++runId;
+    for (const r of cards) if (r.status === 'proposed') { r.status = 'expired'; setCardState(r, 'Replaced by a newer suggestion', 'closed'); }
+    api.setRecs([]);
+    add('q').textContent = q;
+    setState('Thinking', true);
+    const f = intent(q);
+    const scope = [f.sku && api.skuById(f.sku).name, f.site].filter(Boolean).join(' · ');
+    if (!(await say(`› Reading positions · ${api.SITES.length} sites × ${api.SKUS.length} products`, id))) return;
+    await sleep(220);
+    if (!(await say('› Projecting demand from trailing 28-day sales', id))) return;
+    await sleep(220);
+    const { risks, recs } = plan(f);
+    const n = risks.length;
+    if (!(await say(`› ${n} position${n === 1 ? '' : 's'} under 10 days of cover${scope ? ` (${scope})` : ''}`, id))) return;
+
+    if (f.mode === 'risk') {
+      for (const r of risks) {
+        const p = api.inv[r.site][r.sku];
+        if (!(await say(`   ${r.site} · ${api.skuById(r.sku).name} · ${r.cover.toFixed(1)} d left at ${p.d}/day`, id, r.cover < 5 ? 'ok' : ''))) return;
+      }
+      if (n) {
+        const b = add(); b.innerHTML = '<button class="ctrl on" type="button">Draft a plan for these</button>';
+        b.querySelector('button').addEventListener('click', () => ask(`Draft a replenishment plan${f.sku ? ' for ' + api.skuById(f.sku).name : ''}${f.site ? ' at ' + f.site : ''}`));
+      }
+      setState('Ready'); return;
+    }
+    if (!recs.length) {
+      await say(n ? '› Those positions are already covered by shipments in flight.' : '› No moves needed. Every position in scope has at least 10 days of cover.', id, 'ok');
+      setState(api.state.shipments.length ? 'Executing' : 'Idle', !!api.state.shipments.length); return;
+    }
+    if (!(await say('› Checking sites with more than 35 days of spare stock', id))) return;
+    await sleep(160);
+    if (!(await say('› Comparing transfer arrival and freight against supplier lead times', id))) return;
+    await sleep(260);
+    api.setRecs(recs);
+    const hd = add('sugg');
+    hd.innerHTML = `<span><i class="spark" aria-hidden="true"></i>${recs.length} AI suggestion${recs.length === 1 ? '' : 's'}</span><span>Nothing moves until you approve</span>`;
+    for (const [i, r] of recs.entries()) {
+      if (id !== runId) return;
+      card(r, i, recs.length);
+      await sleep(240);
+    }
+    const t = recs.filter(r => r.kind === 'transfer').length, po = recs.length - t;
+    const freight = recs.filter(r => r.kind === 'transfer').reduce((a, r) => a + r.cost, 0);
+    await say(`Suggested plan: ${t} transfer${t === 1 ? '' : 's'}, ${po} purchase order${po === 1 ? '' : 's'} · covers ${n} of ${n} risks · freight $${fmt(freight)}`, id, 'ok');
+    const b = add();
+    b.innerHTML = '<button class="ctrl on" type="button">Approve all suggestions</button>';
+    b.querySelector('button').addEventListener('click', () => { recs.forEach(approve); b.remove(); });
+    setState('Awaiting approval');
+  }
+
+  api.onArrive = r => setCardState(r, `✓ Approved by you · received day ${api.state.day.toFixed(1)}`, 'received');
+  api.onIdle = () => {
+    const left = api.risks(10).length;
+    const d = add('good'); // green: every approved move has landed
+    d.textContent = `✓ All approved shipments received by day ${api.state.day.toFixed(1)} · ${left} position${left === 1 ? '' : 's'} under 10 days of cover`;
+    setState('Idle');
+  };
+  api.onReset = () => { runId++; cards = []; log.innerHTML = intro; setState('Idle'); };
+
+  root.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => ask(b.dataset.q)));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    ask(q);
+  });
+
+  // First time the map is on screen, run the full plan so visitors see the agent work.
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    setTimeout(() => { if (!cards.length && runId === 0) ask('Draft a full replenishment plan'); }, 700);
+  }, { threshold: 0.35 });
+  io.observe(root.querySelector('.wd-map'));
+};
+
+/* ============================================================
+   FIG. 03 — PingPong 3D rig. Synthetic forehand topspin for two
+   players, built with forward kinematics (torso) and two-bone IK
+   (arms, legs) so bone lengths stay constant.
+   World: x = player's right, y = up, z = toward the table (meters).
+   ============================================================ */
+const PP = (() => {
+  const D = Math.PI / 180;
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const norm = a => mul(a, 1 / (len(a) || 1));
+  const rotY = (v, a) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
+  const rotX = (v, a) => [v[0], v[1] * Math.cos(a) - v[2] * Math.sin(a), v[1] * Math.sin(a) + v[2] * Math.cos(a)];
+  const angle = (a, b, c) => Math.acos(Math.max(-1, Math.min(1, dot(norm(sub(a, b)), norm(sub(c, b)))))) / D;
+
+  // Stroke phases (normalized time).
+  const T = [0, 0.3, 0.55, 0.78, 1];
+  const PHASES = [{ t: 0, name: 'Ready' }, { t: 0.3, name: 'Backswing' }, { t: 0.55, name: 'Contact' }, { t: 0.78, name: 'Follow-through' }];
+  const T_CONTACT = 0.55;
+  const BASE = [0, 0, -0.8]; // feet center, 0.8 m behind the table's end line
+
+  // Catmull-Rom through keyframes at T
+  function interp(keys, t) {
+    let i = 0;
+    while (i < T.length - 2 && t > T[i + 1]) i++;
+    const u = Math.max(0, Math.min(1, (t - T[i]) / (T[i + 1] - T[i])));
+    const n = keys.length;
+    const p0 = keys[Math.max(0, i - 1)], p1 = keys[i], p2 = keys[i + 1], p3 = keys[Math.min(n - 1, i + 2)];
+    const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+    if (typeof p1 === 'number') return f(p0, p1, p2, p3);
+    return [0, 1, 2].map(j => f(p0[j], p1[j], p2[j], p3[j]));
+  }
+
+  // Two-bone IK: returns [middle joint, reachable end]
+  function ik(a, c, l1, l2, pole) {
+    const d = sub(c, a), dl = len(d) || 1e-6;
+    const dist = Math.max(Math.abs(l1 - l2) * 1.001, Math.min((l1 + l2) * 0.999, dl));
+    const dir = mul(d, 1 / dl);
+    const x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+    const p = norm(sub(pole, mul(dir, dot(pole, dir))));
+    return [add(add(a, mul(dir, x)), mul(p, h)), add(a, mul(dir, dist))];
+  }
+
+  // Keyframes: pelvis offset, yaw/pitch in degrees, hand targets relative to BASE.
+  const PROFILES = {
+    pro: {
+      stance: 0.66, footBack: 0.18,
+      pelvis: [[0, 0.83, 0], [0.07, 0.79, -0.05], [0, 0.85, 0.06], [-0.06, 0.87, 0.09], [0, 0.83, 0]],
+      pelvisYaw: [6, 38, -6, -32, 6], torsoYaw: [0, 22, -6, -16, 0], pitch: [20, 24, 17, 12, 20],
+      hand: [[0.26, 0.98, 0.34], [0.64, 0.64, -0.14], [0.42, 1.0, 0.58], [-0.08, 1.56, 0.42], [0.26, 0.98, 0.34]],
+      lhand: [[-0.3, 1.02, 0.3], [-0.14, 1.08, 0.38], [-0.36, 0.98, 0.2], [-0.38, 0.94, -0.02], [-0.3, 1.02, 0.3]],
+      face: [10, 28, 24, 30, 10],
+    },
+    you: {
+      stance: 0.44, footBack: 0.04,
+      pelvis: [[0, 0.93, 0], [0.02, 0.92, -0.01], [0, 0.93, 0.01], [-0.01, 0.94, 0.02], [0, 0.93, 0]],
+      pelvisYaw: [2, 10, 2, -8, 2], torsoYaw: [0, 6, 0, -5, 0], pitch: [8, 9, 7, 6, 8],
+      hand: [[0.22, 1.02, 0.3], [0.46, 0.88, 0.1], [0.34, 1.06, 0.3], [0.1, 1.36, 0.38], [0.22, 1.02, 0.3]],
+      lhand: [[-0.24, 1.0, 0.22], [-0.22, 1.0, 0.24], [-0.26, 0.98, 0.2], [-0.26, 0.98, 0.16], [-0.24, 1.0, 0.22]],
+      face: [5, 8, 6, 10, 5],
+    },
+  };
+
+  const JOINTS = ['head', 'neck', 'lsh', 'rsh', 'lelb', 'relb', 'lhand', 'rhand', 'pel', 'lhip', 'rhip', 'lknee', 'rknee', 'lank', 'rank', 'blade'];
+  const JOINT_NAMES = { head: 'Head', neck: 'Neck', lsh: 'L. shoulder', rsh: 'R. shoulder', lelb: 'L. elbow', relb: 'R. elbow', lhand: 'L. hand', rhand: 'R. hand', pel: 'Pelvis', lhip: 'L. hip', rhip: 'R. hip', lknee: 'L. knee', rknee: 'R. knee', lank: 'L. ankle', rank: 'R. ankle', blade: 'Paddle' };
+  const BONES = [['neck', 'head'], ['lsh', 'rsh'], ['neck', 'pel'], ['lhip', 'rhip'], ['lsh', 'lelb'], ['lelb', 'lhand'], ['rsh', 'relb'], ['relb', 'rhand'], ['lhip', 'lknee'], ['lknee', 'lank'], ['rhip', 'rknee'], ['rknee', 'rank'], ['lank', 'ltoe'], ['rank', 'rtoe']];
+
+  function pose(name, t) {
+    const P = PROFILES[name];
+    const pel = add(BASE, interp(P.pelvis, t));
+    const yaw = interp(P.pelvisYaw, t) * D, tyaw = yaw + interp(P.torsoYaw, t) * D, pitch = interp(P.pitch, t) * D;
+    const Bp = v => rotY(v, yaw), Bt = v => rotY(rotX(v, pitch), tyaw);
+    const J = { pel };
+    J.lhip = add(pel, Bp([-0.1, 0, 0])); J.rhip = add(pel, Bp([0.1, 0, 0]));
+    J.neck = add(pel, Bt([0, 0.5, 0]));
+    J.lsh = add(J.neck, Bt([-0.19, -0.03, 0])); J.rsh = add(J.neck, Bt([0.19, -0.03, 0]));
+    J.head = add(J.neck, Bt([0, 0.19, 0.03]));
+    [J.relb, J.rhand] = ik(J.rsh, add(BASE, interp(P.hand, t)), 0.3, 0.27, Bt([0.55, -1, -0.45]));
+    [J.lelb, J.lhand] = ik(J.lsh, add(BASE, interp(P.lhand, t)), 0.3, 0.27, Bt([-0.6, -1, -0.3]));
+    const lank = add(BASE, [-P.stance / 2, 0.08, 0.06]), rank = add(BASE, [P.stance / 2, 0.08, -P.footBack]);
+    [J.lknee, J.lank] = ik(J.lhip, lank, 0.45, 0.44, Bp([-0.15, 0.1, 1]));
+    [J.rknee, J.rank] = ik(J.rhip, rank, 0.45, 0.44, Bp([0.2, 0.1, 1]));
+    J.ltoe = add(J.lank, [-0.03, -0.07, 0.15]); J.rtoe = add(J.rank, [0.06, -0.07, 0.13]);
+    // paddle: continues the forearm with some wrist lift; face closes by `face` degrees
+    const fore = norm(sub(J.rhand, J.relb));
+    const u = norm(add(fore, [0, 0.35, 0.1]));
+    const fa = interp(P.face, t) * D;
+    let n = rotY([0, -Math.sin(fa), Math.cos(fa)], tyaw * 0.5);
+    n = norm(sub(n, mul(u, dot(n, u))));
+    const v = cross(n, u);
+    J.blade = add(J.rhand, mul(u, 0.17));
+    J.paddle = { grip: J.rhand, neck: add(J.rhand, mul(u, 0.08)), c: J.blade, u, v };
+    return J;
+  }
+
+  // Ball path for a player, anchored to that player's contact point.
+  function ballPath(name) {
+    const c = pose(name, T_CONTACT).blade;
+    const keys = [
+      { t: 0.1, p: [c[0] + 0.3, 0.96, 2.5] },
+      { t: 0.42, p: [c[0] + 0.12, 0.78, 0.5], h: 0.24 },
+      { t: T_CONTACT, p: c, h: 0.1 },
+      { t: 0.8, p: [c[0] - 0.25, 0.78, 2.15], h: 0.22 },
+      { t: 0.96, p: [c[0] - 0.35, 1.02, 3.3], h: 0.16 },
+    ];
+    return t => {
+      if (t < keys[0].t || t > keys[keys.length - 1].t) return null;
+      let i = 0;
+      while (t > keys[i + 1].t) i++;
+      const a = keys[i], b = keys[i + 1], s = (t - a.t) / (b.t - a.t);
+      return [a.p[0] + (b.p[0] - a.p[0]) * s, a.p[1] + (b.p[1] - a.p[1]) * s + 4 * b.h * s * (1 - s), a.p[2] + (b.p[2] - a.p[2]) * s];
+    };
+  }
+
+  // Precomputed samples, deviation curve and metrics.
+  const N = 160;
+  const samples = { you: [], pro: [] };
+  for (let i = 0; i <= N; i++) { samples.you.push(pose('you', i / N)); samples.pro.push(pose('pro', i / N)); }
+  const deviation = samples.you.map((J, i) => {
+    const K = samples.pro[i];
+    return (JOINTS.reduce((a, j) => a + len(sub(J[j], K[j])), 0) / JOINTS.length) * 100; // cm
+  });
+  function metrics(name) {
+    const J = pose(name, T_CONTACT), P = PROFILES[name];
+    return {
+      elbow: angle(J.rsh, J.relb, J.rhand),
+      turn: interp(P.pelvisYaw, 0.3) + interp(P.torsoYaw, 0.3),
+      ahead: (J.blade[2] - J.pel[2]) * 100,
+      knee: 180 - (angle(J.lhip, J.lknee, J.lank) + angle(J.rhip, J.rknee, J.rank)) / 2,
+    };
+  }
+
+  return { add, sub, mul, len, norm, cross, dot, T, PHASES, T_CONTACT, JOINTS, JOINT_NAMES, BONES, pose, ballPath, samples, deviation, N, metrics };
+})();
+
+/* ============================================================
+   FIG. 03 — PingPong 3D rendering: input clips with 2D keypoints,
+   a 3D stage (side by side ↔ overlay), deviation timeline, metrics.
+   ============================================================ */
+VIZ.ping = function (root) {
+  const D = Math.PI / 180;
+  // The pro's ghost body is drawn opaque offscreen, then laid down once at low alpha so overlaps don't stack.
+  const G = { el: document.createElement('canvas') };
+  G.ctx = G.el.getContext('2d');
+  const S = VK.canvas(root.querySelector('.pp-stage canvas'), s => { G.el.width = s.el.width; G.el.height = s.el.height; });
+  const TL = VK.canvas(root.querySelector('.pp-time canvas'));
+  const scrub = root.querySelector('#pp-scrub');
+  const playBtn = root.querySelector('[data-act="play"]');
+  const nowEl = root.querySelector('[data-o="pp-now"]');
+  const CAMS = { q: [58, 12, 3.7], side: [90, 5, 3.4], behind: [16, 15, 3.9], top: [90, 76, 4.6] };
+  const TARGET = [0.08, 0.88, -0.5];
+  const CYCLE = 1.7;
+  const NEAR = 0.1;   // m: one of your joints within this distance of the pro's same joint counts as overlapping
+  const SLIDE = 0.75; // side by side ↔ overlay, in transitions per second
+  const TOUR = { side: 1, overlay: 2 }; // strokes shown in each view before the tour switches
+  const st = {
+    t: VK.reduce ? PP.T_CONTACT : 0, playing: !VK.reduce, speed: 0.5, hold: 0,
+    mode: VK.reduce ? 'overlay' : 'side', m: VK.reduce ? 1 : 0, cam: { az: 58 * D, el: 12 * D, r: 3.7 }, camT: null, drag: null,
+    tour: !VK.reduce, strokes: 0, switchIn: 0, // the tour plays side by side, overlays, then splits again until you take over
+  };
+  const balls = { you: PP.ballPath('you'), pro: PP.ballPath('pro') };
+  const contact = { you: PP.pose('you', PP.T_CONTACT).blade, pro: PP.pose('pro', PP.T_CONTACT).blade };
+
+  // ---------- projection ----------
+  function camera(c, vw, vh, cx, cy) {
+    const eye = [TARGET[0] + c.r * Math.sin(c.az) * Math.cos(c.el), TARGET[1] + c.r * Math.sin(c.el), TARGET[2] - c.r * Math.cos(c.az) * Math.cos(c.el)];
+    const f = PP.norm(PP.sub(TARGET, eye));
+    let right = PP.cross([0, 1, 0], f);
+    right = PP.len(right) < 1e-4 ? [1, 0, 0] : PP.norm(right);
+    const up = PP.cross(f, right);
+    const foc = Math.min(vh * 1.18, vw * 1.3);
+    const proj = p => {
+      const d = PP.sub(p, eye), z = PP.dot(d, f);
+      if (z < 0.1) return null;
+      return [cx + (PP.dot(d, right) / z) * foc, cy - (PP.dot(d, up) / z) * foc, z];
+    };
+    proj.foc = foc;
+    return proj;
+  }
+  function seg(ctx, proj, a, b) {
+    const p = proj(a), q = proj(b);
+    if (!p || !q) return;
+    ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+  }
+
+  // ---------- scene pieces ----------
+  function drawScene(ctx, proj, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.strokeStyle = VK.col(0.07 * alpha); ctx.beginPath();
+    for (let z = -2.2; z <= 0.61; z += 0.2) seg(ctx, proj, [-1.4, 0, z], [1.6, 0, z]);
+    for (let x = -1.4; x <= 1.61; x += 0.2) seg(ctx, proj, [x, 0, -2.2], [x, 0, 0.6]);
+    ctx.stroke();
+    const y = 0.76, hw = 0.7625, L = 2.74;
+    ctx.strokeStyle = VK.col(0.4 * alpha); ctx.beginPath();
+    seg(ctx, proj, [-hw, y, 0], [hw, y, 0]); seg(ctx, proj, [hw, y, 0], [hw, y, L]);
+    seg(ctx, proj, [hw, y, L], [-hw, y, L]); seg(ctx, proj, [-hw, y, L], [-hw, y, 0]);
+    ctx.stroke();
+    ctx.strokeStyle = VK.col(0.18 * alpha); ctx.beginPath();
+    seg(ctx, proj, [0, y, 0], [0, y, L]);
+    for (const [x, z] of [[-0.65, 0.3], [0.65, 0.3], [-0.65, 2.44], [0.65, 2.44]]) seg(ctx, proj, [x, y, z], [x, 0, z]);
+    ctx.stroke();
+    ctx.strokeStyle = VK.col(0.3 * alpha); ctx.beginPath();
+    const nz = L / 2, nt = y + 0.1525;
+    seg(ctx, proj, [-0.915, y, nz], [-0.915, nt, nz]); seg(ctx, proj, [-0.915, nt, nz], [0.915, nt, nz]); seg(ctx, proj, [0.915, nt, nz], [0.915, y, nz]);
+    ctx.stroke();
+  }
+
+  function drawSkeleton(ctx, proj, J, s) {
+    ctx.strokeStyle = VK.col(s.alpha); ctx.lineWidth = s.lw; ctx.setLineDash(s.dash || []);
+    ctx.beginPath();
+    for (const [a, b] of PP.BONES) seg(ctx, proj, J[a], J[b]);
+    ctx.stroke();
+    // torso outline, fainter
+    ctx.strokeStyle = VK.col(s.alpha * 0.35); ctx.beginPath();
+    seg(ctx, proj, J.lsh, J.lhip); seg(ctx, proj, J.rsh, J.rhip);
+    ctx.stroke();
+    const h = proj(J.head);
+    if (h) {
+      ctx.strokeStyle = VK.col(s.alpha); ctx.beginPath();
+      ctx.arc(h[0], h[1], (0.1 / h[2]) * proj.foc, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    if (s.joints) {
+      ctx.fillStyle = VK.col(s.alpha);
+      for (const j of PP.JOINTS) { if (j === 'head' || j === 'blade') continue; const p = proj(J[j]); if (p) ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); }
+    }
+    // paddle
+    const P = J.paddle;
+    ctx.strokeStyle = VK.col(s.alpha); ctx.lineWidth = s.lw + 0.6; ctx.setLineDash(s.dash || []);
+    ctx.beginPath(); seg(ctx, proj, P.grip, P.neck); ctx.stroke();
+    ctx.lineWidth = s.lw; ctx.beginPath();
+    for (let i = 0; i <= 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const p = proj(PP.add(P.c, PP.add(PP.mul(P.u, 0.085 * Math.cos(a)), PP.mul(P.v, 0.078 * Math.sin(a)))));
+      if (!p) continue;
+      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+    }
+    ctx.closePath();
+    if (!s.dash) { ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fill(); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  /* The pro as a soft gray body: thick limbs, filled torso and head. Your white line skeleton sits on
+     top of it in the overlay, so the places where you leave the gray are the places you differ. */
+  function drawGhost(ctx, proj, J, alpha) {
+    const g = G.ctx, pz = proj(J.pel);
+    if (!pz || !G.el.width) return;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, G.el.width, G.el.height);
+    g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+    g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+    g.lineWidth = (0.1 / pz[2]) * proj.foc; // limbs about 10 cm thick at the body's depth
+    g.beginPath();
+    for (const [a, b] of PP.BONES) seg(g, proj, J[a], J[b]);
+    seg(g, proj, J.lsh, J.lhip); seg(g, proj, J.rsh, J.rhip);
+    g.stroke();
+    const q = [J.lsh, J.rsh, J.rhip, J.lhip].map(proj);
+    if (q.every(Boolean)) { g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); }
+    const h = proj(J.head);
+    if (h) { g.beginPath(); g.arc(h[0], h[1], (0.11 / h[2]) * proj.foc, 0, Math.PI * 2); g.fill(); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(G.el, 0, 0); ctx.restore();
+  }
+
+  function drawTrail(ctx, proj, name, t, alpha, dash) {
+    const pts = PP.samples[name].map(J => proj(J.blade));
+    ctx.lineWidth = 1; ctx.setLineDash(dash || []);
+    ctx.strokeStyle = VK.col(0.16 * alpha); ctx.beginPath();
+    pts.forEach((p, i) => p && (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.stroke();
+    const end = Math.round(t * PP.N), start = Math.max(0, end - 26);
+    for (let i = start + 1; i <= end; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (!a || !b) continue;
+      ctx.strokeStyle = VK.col(alpha * 0.9 * ((i - start) / (end - start + 1)));
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  function drawBall(ctx, proj, name, t, alpha) {
+    if (alpha <= 0.01) return;
+    const b = balls[name](t);
+    if (!b) return;
+    const p = proj(b);
+    if (!p) return;
+    const r = Math.max(2.5, (0.02 / p[2]) * proj.foc);
+    ctx.fillStyle = VK.col(alpha); ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
+    const sh = proj([b[0], b[1] > 0.76 && Math.abs(b[0]) < 0.76 && b[2] > 0 && b[2] < 2.74 ? 0.76 : 0, b[2]]);
+    if (sh) { ctx.fillStyle = VK.col(alpha * 0.25); ctx.fillRect(sh[0] - 3, sh[1] - 0.5, 6, 1); }
+  }
+
+  function cross(ctx, p, s, a) {
+    VK.line(ctx, p[0] - s, p[1], p[0] + s, p[1], a); VK.line(ctx, p[0], p[1] - s, p[0], p[1] + s, a);
+  }
+
+  // Green dot with a black ring, so it stays readable on top of white lines.
+  function dot(ctx, x, y, a, r = 4) {
+    ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, Math.PI * 2); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = VK.ok(a); ctx.fill();
+  }
+  // Overlay legend. Items are measured and laid out left to right so they never collide.
+  function legend(ctx, a) {
+    const y = 22;
+    let x = 16;
+    const item = (glyph, label) => {
+      glyph(x);
+      VK.text(ctx, label, x + 30, y, { size: 10, alpha: 0.9 * a });
+      VK.font(ctx, 10);
+      x += 30 + ctx.measureText(label).width + 18;
+    };
+    item(x0 => VK.line(ctx, x0, y + 0.5, x0 + 22, y + 0.5, a, 1.6), 'YOU');
+    item(x0 => { VK.fill(ctx, x0, y - 4, 22, 9, VK.col(0.2 * a)); VK.line(ctx, x0, y + 0.5, x0 + 22, y + 0.5, 0.6 * a, 1.1); }, 'PRO');
+    item(x0 => dot(ctx, x0 + 11, y + 0.5, a), `OVERLAP ≤ ${Math.round(NEAR * 100)} CM`);
+  }
+  // One segment per joint, overlapping joints first, so the bar fills as your stroke matches the pro's.
+  function meter(ctx, n, a, W) {
+    const y = 42, sw = W < 720 ? 6 : 8, total = PP.JOINTS.length;
+    for (let i = 0; i < total; i++) {
+      const x = 16 + i * (sw + 2);
+      if (i < n) VK.fill(ctx, x, y - 4, sw, 8, VK.ok(a));
+      else VK.rect(ctx, x, y - 4, sw - 1, 7, 0.35 * a);
+    }
+    VK.text(ctx, `${n}/${total} JOINTS OVERLAP`, 16 + total * (sw + 2) + 8, y, { size: 9, alpha: 0.85 * a });
+  }
+
+  // Timeline markers are key poses; name a moment by the nearest one.
+  const EVENTS = [...PP.PHASES, { t: 1, name: 'Ready' }];
+  const phaseAt = t => EVENTS.reduce((best, p) => (Math.abs(t - p.t) < Math.abs(t - best.t) ? p : best)).name;
+
+  // ---------- main stage ----------
+  function drawStage() {
+    const { ctx, w: W, h: H } = S;
+    if (!W) return;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    VK.dotGrid(ctx, W, H, 24, 0.06);
+    const e = VK.ease.io(st.m);
+    const vw = VK.lerp(W / 2, W, e), cy = H * 0.56;
+    const cam = { az: st.cam.az, el: st.cam.el, r: st.cam.r * VK.lerp(1, 0.8, e) }; // move in once the two bodies share one view
+    const projA = camera(cam, vw, H, VK.lerp(W * 0.25, W * 0.5, e), cy);
+    const projB = camera(cam, vw, H, VK.lerp(W * 0.75, W * 0.5, e), cy);
+    const fi = Math.round(st.t * PP.N);
+    const Jy = PP.pose('you', st.t), Jp = PP.pose('pro', st.t);
+    const split = VK.lerp(W / 2, W, e), splitB = VK.lerp(W / 2, 0, e);
+
+    // B · pro: the same gray body in both views, so it reads as the same figure as it slides over
+    ctx.save(); ctx.beginPath(); ctx.rect(splitB, 0, W - splitB, H); ctx.clip();
+    drawScene(ctx, projB, 1 - e);
+    drawTrail(ctx, projB, 'pro', st.t, VK.lerp(1, 0.6, e), e > 0.5 ? [3, 3] : null);
+    drawBall(ctx, projB, 'pro', st.t, 1 - e);
+    drawGhost(ctx, projB, Jp, 0.17);
+    drawSkeleton(ctx, projB, Jp, { alpha: VK.lerp(0.7, 0.55, e), lw: 1.1, joints: true });
+    ctx.restore();
+
+    // A · you: crisp white line, drawn last so it sits on top of the pro
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, split, H); ctx.clip();
+    drawScene(ctx, projA, 1);
+    drawTrail(ctx, projA, 'you', st.t, 1);
+    drawBall(ctx, projA, 'you', st.t, 1);
+    drawSkeleton(ctx, projA, Jy, { alpha: 1, lw: 1.6, joints: true });
+    ctx.restore();
+
+    // overlay analysis: joints that overlap the pro's turn green, the rest get a line to where the pro's is
+    let nNear = 0;
+    for (const j of PP.JOINTS) if (PP.len(PP.sub(Jy[j], Jp[j])) <= NEAR) nNear++;
+    if (e > 0.75) {
+      const a = (e - 0.75) / 0.25;
+      let worst = null, wd = 0;
+      const near = [];
+      for (const j of PP.JOINTS) {
+        const p = projA(Jy[j]), q = projB(Jp[j]);
+        if (!p || !q) continue;
+        const d = PP.len(PP.sub(Jy[j], Jp[j]));
+        if (d <= NEAR) near.push(p);
+        else VK.line(ctx, p[0], p[1], q[0], q[1], 0.6 * a);
+        if (d > wd) { wd = d; worst = { j, p, q }; }
+      }
+      near.forEach(p => dot(ctx, p[0], p[1], a, 3.5));
+      if (worst) {
+        // the biggest gap: a full-strength line ending in a ring where the pro's joint is
+        VK.line(ctx, worst.p[0], worst.p[1], worst.q[0], worst.q[1], a, 1.2);
+        ctx.beginPath(); ctx.arc(worst.q[0], worst.q[1], 4, 0, Math.PI * 2); ctx.strokeStyle = VK.col(a); ctx.lineWidth = 1.2; ctx.stroke();
+        VK.rect(ctx, worst.p[0] - 6, worst.p[1] - 6, 12, 12, a);
+        VK.tag(ctx, `${PP.JOINT_NAMES[worst.j].toUpperCase()} Δ ${Math.round(wd * 100)} CM`, worst.p[0] + 12, worst.p[1] - 12, { size: 9, alpha: a });
+      }
+      const cy1 = projA(contact.you), cp1 = projB(contact.pro);
+      if (cy1 && cp1) {
+        cross(ctx, cy1, 6, a); cross(ctx, cp1, 6, a * 0.6);
+        VK.line(ctx, cy1[0], cy1[1], cp1[0], cp1[1], a * 0.8, 1, [2, 3]);
+        const gap = PP.len(PP.sub(contact.you, contact.pro)) * 100;
+        VK.text(ctx, `CONTACT POINT Δ ${Math.round(gap)} CM`, cy1[0], Math.max(cy1[1], cp1[1]) + 24, { size: 9, align: 'center', alpha: a * 0.85 });
+      }
+    }
+
+    // divider + panel labels fade out first, then the overlay legend fades in on the same row
+    if (e < 0.5) {
+      const la = 1 - e / 0.5;
+      VK.line(ctx, Math.round(W / 2) + 0.5, 0, Math.round(W / 2) + 0.5, H, 0.25 * la);
+      VK.text(ctx, 'A · YOU', 16, 22, { size: 10, alpha: la });
+      VK.text(ctx, W < 720 ? 'B · PRO' : 'B · PRO REFERENCE', W / 2 + 16, 22, { size: 10, alpha: la });
+    }
+    if (e > 0.5) legend(ctx, VK.clamp((e - 0.5) / 0.3, 0, 1));
+    if (e > 0.75) meter(ctx, nNear, (e - 0.75) / 0.25, W);
+    // while the two bodies slide together, say what is happening
+    if (st.mode === 'overlay' && st.m < 1 && e < 0.6) {
+      VK.tag(ctx, 'OVERLAYING PRO ON YOU', W / 2, Math.max(64, H * 0.13), { size: 9, align: 'center', alpha: VK.clamp((0.6 - e) / 0.2, 0, 1) });
+    }
+
+    // HUD
+    // On narrow screens the panel labels take the top row, so the HUD moves to the bottom.
+    const hy = W < 720 ? H - 36 : 22;
+    VK.text(ctx, `${phaseAt(st.t).toUpperCase()} · T ${st.t.toFixed(2)}`, W - 16, hy, { size: 10, align: 'right', alpha: 0.9 });
+    VK.text(ctx, `FRM ${String(fi).padStart(3, '0')}/${PP.N} · ${st.speed}×`, W - 16, hy + 16, { size: 9, align: 'right', alpha: 0.45 });
+    if (W >= 720) VK.text(ctx, 'DRAG TO ORBIT', 16, H - 18, { size: 9, alpha: 0.35 });
+  }
+
+  // ---------- deviation timeline ----------
+  const maxDev = Math.max(...PP.deviation);
+  const peakPhase = phaseAt(PP.deviation.indexOf(maxDev) / PP.N).toUpperCase();
+  function drawTimeline() {
+    const { ctx, w: W, h: H } = TL;
+    if (!W) return;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const x0 = 5.5, x1 = W - 5.5, top = 20, bot = H - 20;
+    const X = t => x0 + (x1 - x0) * t, Y = v => bot - (v / (maxDev * 1.1)) * (bot - top);
+    ctx.beginPath(); ctx.moveTo(X(0), bot);
+    PP.deviation.forEach((v, i) => ctx.lineTo(X(i / PP.N), Y(v)));
+    ctx.lineTo(X(1), bot); ctx.closePath();
+    ctx.fillStyle = VK.col(0.1); ctx.fill();
+    ctx.beginPath(); PP.deviation.forEach((v, i) => (i ? ctx.lineTo(X(i / PP.N), Y(v)) : ctx.moveTo(X(0), Y(v))));
+    ctx.strokeStyle = VK.col(0.75); ctx.lineWidth = 1; ctx.stroke();
+    for (const p of PP.PHASES) {
+      VK.line(ctx, Math.round(X(p.t)) + 0.5, top - 4, Math.round(X(p.t)) + 0.5, bot, 0.25, 1, [2, 3]);
+      const name = (W < 560 ? p.name.split('-')[0] : p.name).toUpperCase(); // FOLLOW-THROUGH → FOLLOW on phones
+      VK.font(ctx, 9);
+      const fits = X(p.t) + 5 + ctx.measureText(name).width <= x1;
+      VK.text(ctx, name, fits ? X(p.t) + 5 : x1, 8, { size: 9, alpha: 0.5, align: fits ? 'left' : 'right' });
+    }
+    VK.line(ctx, x0, bot + 0.5, x1, bot + 0.5, 0.25);
+    const wide = W >= 560;
+    VK.text(ctx, wide ? 'MEAN JOINT DEVIATION · YOU VS PRO' : 'JOINT DEVIATION', x0, H - 7, { size: 9, alpha: 0.5 });
+    VK.text(ctx, `PEAK ${Math.round(maxDev)} CM${wide ? ' · ' + peakPhase : ''}`, x1, H - 7, { size: 9, align: 'right', alpha: 0.5 });
+    const cx = X(st.t), v = PP.deviation[Math.round(st.t * PP.N)];
+    VK.line(ctx, Math.round(cx) + 0.5, top - 4, Math.round(cx) + 0.5, bot, 0.9);
+    VK.fill(ctx, cx - 3, Y(v) - 3, 6, 6, 1);
+    VK.text(ctx, `${Math.round(v)} CM`, cx + (st.t > 0.85 ? -8 : 8), Y(v) - 8, { size: 9, alpha: 0.9, align: st.t > 0.85 ? 'right' : 'left' });
+  }
+
+  // ---------- input clips: grainy frame + detected 2D keypoints ----------
+  const clips = [...root.querySelectorAll('[data-clip]')].map(el => {
+    const c = { name: el.dataset.clip, grain: [] };
+    c.s = VK.canvas(el, () => {
+      c.grain = [0, 1].map(k => {
+        const g = document.createElement('canvas'); g.width = el.width; g.height = el.height;
+        const x = g.getContext('2d'), r = VK.rng(k + 3 + (c.name === 'pro' ? 10 : 0));
+        x.fillStyle = '#0a0a0a'; x.fillRect(0, 0, g.width, g.height);
+        for (let i = 0; i < (g.width * g.height) / 60; i++) { x.fillStyle = `rgba(242,242,240,${(0.03 + r() * 0.09).toFixed(3)})`; x.fillRect(r() * g.width, r() * g.height, 1.2, 1.2); }
+        return g;
+      });
+    });
+    return c;
+  });
+  // Different camera per clip: a phone on the side for you, a high broadcast angle for the pro.
+  const CLIP_CAM = { you: { az: 112 * D, el: 4 * D, r: 3.4 }, pro: { az: -24 * D, el: 20 * D, r: 5.4 } };
+  function drawClip(c, time) {
+    const { ctx, w, h } = c.s;
+    if (!w || !c.grain.length) return;
+    ctx.drawImage(c.grain[Math.floor(time * 12) % 2], 0, 0, w, h);
+    const proj = camera(CLIP_CAM[c.name], w, h, w * 0.5, h * 0.6);
+    drawScene(ctx, proj, 0.6);
+    const J = PP.pose(c.name, st.t);
+    ctx.strokeStyle = VK.col(0.55); ctx.lineWidth = 1; ctx.beginPath();
+    for (const [a, b] of PP.BONES) seg(ctx, proj, J[a], J[b]);
+    ctx.stroke();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ctx.fillStyle = VK.col(1);
+    for (const j of PP.JOINTS) {
+      const p = proj(J[j]); if (!p) continue;
+      ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3);
+      x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]);
+    }
+    const hd = proj(J.head); if (hd) y0 = Math.min(y0, hd[1] - 8);
+    VK.rect(ctx, x0 - 8, y0 - 6, x1 - x0 + 16, y1 - y0 + 14, 0.55);
+    VK.tag(ctx, c.name === 'you' ? 'PERSON 0.97' : 'PERSON 0.99', x0 - 8, Math.max(9, y0 - 14), { size: 8 });
+    if (Math.floor(time * 2) % 2 === 0) VK.fill(ctx, 10, 9, 5, 5, 0.9);
+    VK.text(ctx, 'REC', 20, 12, { size: 8, alpha: 0.7 });
+    if (w < 280) return; // small clips keep only the detection
+    VK.text(ctx, c.name === 'you' ? 'PHONE · 1080P · 120 FPS' : 'BROADCAST · 50 FPS', 10, h - 10, { size: 8, alpha: 0.55 });
+    VK.text(ctx, `FRM ${String(Math.round(st.t * PP.N)).padStart(3, '0')}`, w - 10, 12, { size: 8, align: 'right', alpha: 0.55 });
+  }
+
+  // ---------- metrics ----------
+  const mY = PP.metrics('you'), mP = PP.metrics('pro');
+  const setM = (k, v) => { const el = root.querySelector(`[data-m="${k}"]`); if (el) el.textContent = v; };
+  setM('elbow', `${Math.round(mY.elbow)}° / ${Math.round(mP.elbow)}°`);
+  setM('elbow-d', `Δ ${Math.round(Math.abs(mP.elbow - mY.elbow))}° · ${mY.elbow < mP.elbow ? 'extend the arm through contact' : 'keep the elbow softer'}`);
+  setM('turn', `${Math.round(mY.turn)}° / ${Math.round(mP.turn)}°`);
+  setM('turn-d', `Δ ${Math.round(mP.turn - mY.turn)}° · turn the shoulders further back`);
+  setM('ahead', `${Math.round(mY.ahead)} / ${Math.round(mP.ahead)} cm`);
+  setM('ahead-d', `Δ ${Math.round(mP.ahead - mY.ahead)} cm · meet the ball earlier, in front`);
+  setM('knee', `${Math.round(mY.knee)}° / ${Math.round(mP.knee)}°`);
+  setM('knee-d', `Δ ${Math.round(mP.knee - mY.knee)}° · lower the stance`);
+
+  // ---------- narration under the stage ----------
+  const NOW = {
+    side: '<b>Side by side.</b> Your stroke and the pro\'s, each rebuilt in 3D from its own clip.',
+    in: '<b>Overlaying.</b> The pro slides onto you, lined up at the feet and at the same body size.',
+    overlay: `<b>Overlay.</b> The gray body is the pro and the white line is you. <span class="good">● Green</span> joints sit within ${Math.round(NEAR * 100)} cm of the pro's; lines show how far off the rest are.`,
+    out: '<b>Splitting</b> back to side by side.',
+  };
+  let nowKey = '';
+  function narrate() {
+    if (!nowEl) return;
+    const tg = st.mode === 'overlay' ? 1 : 0;
+    const k = st.m !== tg ? (tg ? 'in' : 'out') : st.mode;
+    const next = k === 'side' && st.tour; // say what the tour does next
+    if (k + next === nowKey) return;
+    nowKey = k + next;
+    nowEl.innerHTML = NOW[k] + (next ? ' The overlay starts after this stroke.' : '');
+  }
+
+  // ---------- controls ----------
+  // Any hands-on control ends the tour and leaves the view where it is.
+  const press = (sel, btn) => root.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  const stopTour = () => { st.tour = false; st.switchIn = 0; };
+  function setMode(m, auto) {
+    st.mode = m;
+    press('[data-mode]', root.querySelector(`[data-mode="${m}"]`));
+    if (!auto) stopTour();
+  }
+  setMode(st.mode, true);
+  root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  root.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { st.speed = +b.dataset.speed; press('[data-speed]', b); }));
+  root.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => {
+    const [az, el, r] = CAMS[b.dataset.cam]; st.camT = { az: az * D, el: el * D, r }; press('[data-cam]', b); stopTour();
+  }));
+  function setPlaying(p) {
+    st.playing = p;
+    playBtn.textContent = p ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play');
+  }
+  setPlaying(st.playing);
+  playBtn.addEventListener('click', () => { if (!st.playing && st.t >= 1) st.t = 0; setPlaying(!st.playing); stopTour(); });
+  scrub.addEventListener('input', () => { st.t = +scrub.value / 1000; st.hold = 0; setPlaying(false); stopTour(); });
+  const stage = S.el;
+  stage.addEventListener('pointerdown', e => { st.drag = [e.clientX, e.clientY]; st.camT = null; press('[data-cam]', null); stopTour(); stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => {
+    if (!st.drag) return;
+    st.cam.az -= (e.clientX - st.drag[0]) * 0.008;
+    st.cam.el = VK.clamp(st.cam.el + (e.clientY - st.drag[1]) * 0.006, -0.05, 1.45);
+    st.drag = [e.clientX, e.clientY];
+  });
+  const endDrag = () => (st.drag = null);
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  scrub.value = Math.round(st.t * 1000);
+  VK.loop(root, (dt, time) => {
+    // Tour: after a stroke ends, pause on the ready pose, switch views, let the slide finish, pause again.
+    if (st.switchIn > 0 && (st.switchIn -= dt) <= 0 && st.tour) setMode(st.mode === 'side' ? 'overlay' : 'side', true);
+    const target = st.mode === 'overlay' ? 1 : 0;
+    if (st.playing) {
+      if (st.hold > 0) {
+        st.hold -= dt;
+        if (st.hold <= 0) {
+          if (st.switchIn > 0 || st.m !== target) st.hold = 1e-3; // the next stroke waits for the slide
+          else st.t = 0;
+        }
+      } else {
+        st.t += (dt * st.speed) / CYCLE;
+        if (st.t >= 1) {
+          st.t = 1; st.hold = 0.6;
+          if (st.tour && ++st.strokes >= TOUR[st.mode]) { st.strokes = 0; st.switchIn = 0.4; st.hold = 0.4 + 1 / SLIDE + 0.8; }
+        }
+      }
+      const v = String(Math.round(st.t * 1000));
+      if (scrub.value !== v) scrub.value = v;
+    }
+    const tg = st.mode === 'overlay' ? 1 : 0, step = VK.reduce ? 1 : dt * SLIDE;
+    st.m = Math.abs(tg - st.m) <= step ? tg : st.m + Math.sign(tg - st.m) * step;
+    if (st.camT) {
+      const k = Math.min(1, dt * 4);
+      st.cam.az += (st.camT.az - st.cam.az) * k; st.cam.el += (st.camT.el - st.cam.el) * k; st.cam.r += (st.camT.r - st.cam.r) * k;
+    }
+    drawStage();
+    drawTimeline();
+    clips.forEach(c => drawClip(c, time));
+    narrate();
+  });
+};
+
+/* ============================================================
+   APP — hash routing between the home page and the three case
+   studies, scroll reveals, demo slots and the copy-email button.
+   ============================================================ */
+(() => {
+  document.documentElement.classList.add('js');
+  const CASES = { 'aws': 'AWS', 'wheel-depot': 'Wheel Depot', 'pingpong-3d': 'PingPong 3D' };
+  const views = [...document.querySelectorAll('[data-view]')];
+  const baseTitle = document.title;
+
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = CASES[id] ? id : 'home';
+    let switched = false;
+    views.forEach(v => {
+      const show = v.dataset.view === target;
+      if (v.hidden === show) switched = true;
+      v.hidden = !show;
+    });
+    document.title = CASES[id] ? `${CASES[id]} · ${baseTitle}` : baseTitle;
+    if (CASES[id] || (switched && !id) || id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (id) {
+      const el = document.getElementById(id);
+      if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: switched ? 'instant' : 'smooth' }));
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // Reveal: content is visible at rest; this only adds a small lift as it enters.
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // Demo slots: put a video file, YouTube or Loom link in data-demo-src.
+  document.querySelectorAll('.demo-slot').forEach(slot => {
+    const src = (slot.dataset.demoSrc || '').trim();
+    if (!src) return;
+    let media;
+    if (/\.(mp4|webm|mov)(\?|#|$)/i.test(src)) {
+      media = document.createElement('video');
+      Object.assign(media, { src, controls: true, playsInline: true, preload: 'metadata' });
+      if (slot.dataset.poster) media.poster = slot.dataset.poster;
+    } else {
+      let url = src;
+      const yt = src.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
+      const loom = src.match(/loom\.com\/(?:share|embed)\/([\w]+)/);
+      if (yt) url = `https://www.youtube.com/embed/${yt[1]}`;
+      if (loom) url = `https://www.loom.com/embed/${loom[1]}`;
+      media = document.createElement('iframe');
+      Object.assign(media, { src: url, title: 'Project demo', loading: 'lazy' });
+      media.setAttribute('allow', 'fullscreen; picture-in-picture');
+    }
+    slot.innerHTML = '';
+    slot.appendChild(media);
+    slot.classList.add('filled');
+  });
+
+  // Copy email
+  const copyBtn = document.getElementById('copy-email');
+  const emailEl = document.getElementById('contact-email');
+  if (copyBtn && emailEl) {
+    copyBtn.addEventListener('click', () => {
+      const done = () => { copyBtn.textContent = 'Copied'; setTimeout(() => (copyBtn.textContent = 'Copy address'), 1800); };
+      const fallback = () => {
+        const r = document.createRange(); r.selectNodeContents(emailEl);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        copyBtn.textContent = 'Press ⌘C to copy';
+      };
+      try { navigator.clipboard.writeText(emailEl.textContent.trim()).then(done, fallback); }
+      catch (e) { fallback(); }
+    });
+  }
+
+  // Visualizations
+  const hero = document.getElementById('hero-canvas');
+  if (hero && VIZ.hero) VIZ.hero(hero);
+  document.querySelectorAll('[data-viz]').forEach(el => {
+    const fn = VIZ[el.dataset.viz];
+    if (!fn) return;
+    try { fn(el); } catch (err) { console.error(`viz ${el.dataset.viz} failed`, err); }
+  });
+})();
+
+</script>
+</body></html>
