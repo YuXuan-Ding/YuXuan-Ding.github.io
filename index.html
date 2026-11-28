@@ -540,6 +540,11 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .belt-foot a { color: var(--fg); text-decoration: none; }
 .belt-foot a .arrow { display: inline-block; transition: transform .2s; }
 .belt-foot a:hover .arrow { transform: translateX(4px); }
+
+/* ---------- deployment gap graph ---------- */
+.gap-fig { grid-column: 4 / span 9; margin: clamp(40px, 5vw, 64px) 0 0; }
+.gap-fig canvas { display: block; width: 100%; height: clamp(280px, 30vw, 400px); }
+@media (max-width: 960px) { .gap-fig { grid-column: 1 / -1; } }
 </style>
 </head><body>
 <header class="nav">
@@ -633,8 +638,11 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 
   <section class="section" aria-label="Thesis">
     <div class="wrap prose-grid">
-      <p class="label">The deployment gap</p>
-      <p class="statement rv" style="grid-column: 4 / span 9">Most software works in the demo and stalls before anyone relies on it. <span class="mute">I close that deployment gap: I embed with your team, wire the system into the tools you already run, and stay until it’s in production and part of the daily work.</span></p>
+      <p class="label">The last mile</p>
+      <p class="statement rv" style="grid-column: 4 / span 9">Most software stalls where data meets the people who have to act on it. <span class="mute">That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</span></p>
+      <figure class="gap-fig" data-viz="gap">
+        <canvas role="img" aria-label="Line chart of business value against deployment progress, from demo to production. A dashed line shows what the technology can do, rising quickly. A flat line shows where most projects stall. The hatched space between them is the deployment gap. A solid line labeled with me embedded climbs from the flat line to the dashed line by production, closing the gap."></canvas>
+      </figure>
     </div>
   </section>
 
@@ -3247,6 +3255,132 @@ VIZ.ping = function (root) {
     if (!reduce) new IntersectionObserver(([e]) => belt.classList.toggle('run', e.isIntersecting)).observe(belt);
   });
 })();
+
+/* ============================================================
+   THE DEPLOYMENT GAP — business value against deployment progress.
+   Dashed: what the technology can do. Flat: where most projects
+   stall. Hatched between them: the gap. The solid line (with me
+   embedded) climbs from the flat line to the ceiling by production,
+   closing the gap as it draws; its end turns green once it lands.
+   ============================================================ */
+VIZ.gap = function (root) {
+  const S = VK.canvas(root.querySelector('canvas'));
+  const { col, ok, text, line, tag, ease, clamp, lerp } = VK;
+
+  // Curves in unit space: x = deployment progress, y = business value (0 bottom, 1 top).
+  const cap = x => 0.2 + 0.68 * (1 - Math.exp(-3.4 * x));
+  const stall = x => 0.2 + 0.05 * x;
+  const sig = x => 1 / (1 + Math.exp(-11 * (x - 0.56)));
+  const s0 = sig(0), s1 = sig(1);
+  const lift = x => (sig(x) - s0) / (s1 - s0);
+  const fde = x => stall(x) + (cap(x) - stall(x)) * lift(x);
+
+  // Diagonal hatch for the open gap.
+  let hatch = null, hatchDpr = 0;
+  function pattern(ctx) {
+    if (hatch && hatchDpr === S.dpr) return hatch;
+    const n = Math.round(7 * S.dpr), c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d');
+    g.strokeStyle = col(0.22); g.lineWidth = Math.max(1, S.dpr * 0.75);
+    g.beginPath(); g.moveTo(0, n); g.lineTo(n, 0); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(n - 1, n + 1); g.lineTo(n + 1, n - 1); g.stroke();
+    hatch = ctx.createPattern(c, 'repeat');
+    hatch.setTransform && hatch.setTransform(new DOMMatrix().scale(1 / S.dpr));
+    hatchDpr = S.dpr;
+    return hatch;
+  }
+
+  const CYCLE = 10, T0 = 1.1, T1 = 5.3, FADE = 9.3; // seconds within one loop
+  let clock = 0;
+
+  function draw(p, fadeA) {
+    const { ctx, w, h } = S;
+    if (!w) return;
+    ctx.clearRect(0, 0, w, h);
+    const narrow = w < 520;
+    const L = narrow ? 10 : 14, R = w - (narrow ? 8 : 12), T = 30, B = h - (narrow ? 30 : 34);
+    const X = x => L + x * (R - L), Y = y => B - y * (B - T);
+    const N = 140;
+
+    // axes
+    line(ctx, L + 0.5, T - 8, L + 0.5, B, 0.35);
+    line(ctx, L, B + 0.5, R, B + 0.5, 0.35);
+    text(ctx, 'BUSINESS VALUE ↑', L, T - 18, { size: 9, alpha: 0.55 });
+    text(ctx, 'DEMO', L, B + 16, { size: 9, alpha: 0.55 });
+    text(ctx, 'DEPLOYMENT PROGRESS →', (L + R) / 2, B + 16, { size: 9, alpha: 0.55, align: 'center' });
+    text(ctx, 'PRODUCTION', R, B + 16, { size: 9, alpha: 0.55, align: 'right' });
+
+    // region helper: fill between top(x) and bottom(x) for x in [a, b]
+    const band = (a, b, top, bot, style) => {
+      if (b <= a) return;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) { const x = lerp(a, b, i / N); ctx[i ? 'lineTo' : 'moveTo'](X(x), Y(top(x))); }
+      for (let i = N; i >= 0; i--) { const x = lerp(a, b, i / N); ctx.lineTo(X(x), Y(bot(x))); }
+      ctx.closePath(); ctx.fillStyle = style; ctx.fill();
+    };
+    // the open gap: above the drawn line where it exists, above the stall line elsewhere
+    band(0, p, cap, fde, pattern(ctx));
+    band(p, 1, cap, stall, pattern(ctx));
+    // value captured under the drawn line
+    band(0, p, fde, stall, col(0.07 * fadeA));
+
+    // ceiling (dashed) and stall line
+    const curve = (fn, a, b, alpha, lw, dash) => {
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) { const x = lerp(a, b, i / N); ctx[i ? 'lineTo' : 'moveTo'](X(x), Y(fn(x))); }
+      ctx.strokeStyle = col(alpha); ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
+    };
+    curve(cap, 0, 1, 0.75, 1.2, [5, 5]);
+    curve(stall, 0, 1, 0.45, 1.2);
+    text(ctx, 'WHAT THE TECH CAN DO', R, Y(cap(1)) - 12, { size: 9, alpha: 0.75, align: 'right' });
+    text(ctx, 'WHERE MOST PROJECTS STALL', R, Y(stall(1)) + 13, { size: 9, alpha: 0.55, align: 'right' });
+
+    // gap bracket where it is widest and still open
+    const gx = 0.3, gTop = Y(cap(gx)), gBot = Y(p > gx ? fde(gx) : stall(gx));
+    if (gBot - gTop > 26) {
+      const bx = Math.round(X(gx)) + 0.5;
+      line(ctx, bx, gTop + 3, bx, gBot - 3, 0.7);
+      line(ctx, bx - 4, gTop + 3, bx + 4, gTop + 3, 0.7);
+      line(ctx, bx - 4, gBot - 3, bx + 4, gBot - 3, 0.7);
+      const my = (gTop + gBot) / 2;
+      ctx.fillStyle = '#000';
+      VK.font(ctx, 9, 600); const tw = ctx.measureText('DEPLOYMENT GAP').width;
+      ctx.fillRect(bx + 8, my - 9, tw + 12, 18);
+      tag(ctx, 'DEPLOYMENT GAP', bx + 8, my, { size: 9, outline: true, alpha: 0.85 });
+    }
+
+    // as the loop resets, the gap re-opens under the fading line
+    if (fadeA < 1 && p > 0) { ctx.globalAlpha = 1 - fadeA; band(0, p, fde, stall, pattern(ctx)); ctx.globalAlpha = 1; }
+
+    // the line that closes it
+    if (p > 0) {
+      ctx.globalAlpha = fadeA;
+      curve(fde, 0, p, 1, 2);
+      const hx = X(p), hy = Y(fde(p)), done = p >= 1;
+      ctx.beginPath(); ctx.arc(hx, hy, done ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = done ? ok(1) : col(1); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+      // label rides along the steep part, then settles beside it
+      const lx = clamp(p, 0.22, 0.6), ly = fde(lx);
+      if (p > 0.08) tag(ctx, 'WITH ME EMBEDDED', X(lx) - 10, Y(ly) - 14, { size: 9, align: 'right', alpha: 1 });
+      if (done) {
+        VK.font(ctx, 9, 600);
+        const msg = 'GAP CLOSED', tw = ctx.measureText(msg).width;
+        text(ctx, '✓', hx - tw - 26, hy + 18, { size: 10, color: ok(1), weight: 600 });
+        text(ctx, msg, hx - 8, hy + 18, { size: 9, align: 'right', weight: 600, alpha: 0.95 });
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  VK.loop(root, dt => {
+    if (VK.reduce) { draw(1, 1); return; }
+    clock = (clock + dt) % CYCLE;
+    const p = clock < T0 ? 0 : clock < T1 ? ease.io((clock - T0) / (T1 - T0)) : 1;
+    const fadeA = clock < FADE ? 1 : 1 - (clock - FADE) / (CYCLE - FADE);
+    draw(p, fadeA);
+  });
+};
 
 /* ============================================================
    APP — hash routing between the home page and the three case
