@@ -221,11 +221,12 @@ p { margin: 0; }
 .start-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 18px; }
 .field { display: grid; gap: 10px; min-width: 0; align-content: start; }
 .field-wide { grid-column: 1 / -1; }
+.band-inv .field .label { font: 500 16px/1.3 var(--body); letter-spacing: -0.005em; text-transform: none; color: var(--inv-fg); }
 .field .label i { font-style: normal; color: var(--inv-fg); }
-.field .label em { font-style: normal; opacity: .7; margin-left: 6px; }
+.field .label em { font-style: normal; font-weight: 400; color: var(--inv-mute); margin-left: 6px; }
 .field input, .field select, .field textarea {
   width: 100%; min-width: 0; padding: 12px 14px; background-color: #fff; color: var(--inv-fg);
-  border: 1px solid var(--inv-line); border-radius: 0; font: 400 16px/1.4 var(--body); transition: border-color .2s, box-shadow .2s;
+  border: 1px solid var(--inv-line); border-radius: 0; font: 400 17px/1.4 var(--body); transition: border-color .2s, box-shadow .2s;
 }
 .field textarea { resize: vertical; min-height: 112px; }
 .field select {
