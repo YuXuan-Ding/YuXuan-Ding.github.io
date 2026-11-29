@@ -208,52 +208,47 @@ p { margin: 0; }
   .how-step p { max-width: 52ch; }
 }
 
-/* ---------- start an engagement: the intake form page (start.js) ---------- */
-.start { padding-block: 40px clamp(72px, 10vw, 140px); border-bottom: 1px solid var(--line); }
-.start-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 24px; align-items: start; }
+/* ---------- start an engagement: the intake form page (start.js), on the white band ---------- */
+.start { padding-bottom: clamp(72px, 10vw, 140px); }
+.band-inv .crumbs a { color: var(--inv-mute); }
+.band-inv .crumbs a:hover { color: var(--inv-fg); }
+.band-inv .btn-ghost { background: transparent; color: var(--inv-fg); border-color: var(--inv-line); }
+.band-inv .btn-ghost:hover { border-color: var(--inv-fg); }
+.start-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; align-items: start; margin-top: clamp(40px, 5vw, 64px); }
 .start-copy { grid-column: 1 / span 5; }
 .start-copy h1 { margin-top: 24px; font-size: clamp(38px, 5vw, 72px); max-width: 12ch; }
-.start-copy .lede { margin-top: 24px; }
-.start-status {
-  display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 9px 12px;
-  border: 1px solid var(--line-2); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
-}
-.start-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(74, 222, 128, .18); }
-.start-next { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.start-next li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--mute); font-size: 15px; line-height: 1.45; }
-.start-next .label { padding-top: 3px; }
-.start-form, .start-done { grid-column: 7 / span 6; border: 1px solid var(--line-2); padding: clamp(20px, 3vw, 36px); }
+.start-form, .start-done { grid-column: 7 / span 6; border: 1px solid var(--inv-line); padding: clamp(20px, 3vw, 36px); }
 .start-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 18px; }
 .field { display: grid; gap: 10px; min-width: 0; align-content: start; }
 .field-wide { grid-column: 1 / -1; }
-.field .label i { font-style: normal; color: var(--fg); }
-.field .label em { font-style: normal; color: var(--dim); margin-left: 6px; }
+.field .label i { font-style: normal; color: var(--inv-fg); }
+.field .label em { font-style: normal; opacity: .7; margin-left: 6px; }
 .field input, .field select, .field textarea {
-  width: 100%; min-width: 0; padding: 12px 14px; background-color: #000; color: var(--fg);
-  border: 1px solid var(--line-2); border-radius: 0; font: 400 16px/1.4 var(--body); transition: border-color .2s, box-shadow .2s;
+  width: 100%; min-width: 0; padding: 12px 14px; background-color: #fff; color: var(--inv-fg);
+  border: 1px solid var(--inv-line); border-radius: 0; font: 400 16px/1.4 var(--body); transition: border-color .2s, box-shadow .2s;
 }
 .field textarea { resize: vertical; min-height: 112px; }
 .field select {
   -webkit-appearance: none; appearance: none; padding-right: 40px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3a3a0' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235a5a55' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 15px center;
 }
-.field select option { background: #0b0b0a; color: var(--fg); }
-.field :is(input, select, textarea):hover { border-color: var(--dim); }
-.field :is(input, select, textarea):focus { outline: none; border-color: var(--fg); }
-.field ::placeholder { color: var(--dim); }
-.field.is-bad :is(input, select, textarea) { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.field select option { background: #fff; color: var(--inv-fg); }
+.field :is(input, select, textarea):hover { border-color: var(--inv-mute); }
+.field :is(input, select, textarea):focus { outline: none; border-color: var(--inv-fg); }
+.field ::placeholder { color: var(--inv-mute); opacity: .7; }
+.field.is-bad :is(input, select, textarea) { border-color: var(--inv-fg); box-shadow: inset 0 0 0 1px var(--inv-fg); }
 .start-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 4px; }
-.start-note { color: var(--dim); font-size: 13px; }
-.start-note a, .start-done a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line-2); }
-.start-note a:hover, .start-done a:hover { border-color: var(--fg); }
-.start-err { margin-top: -6px; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--fg); }
+.start-note { color: var(--inv-mute); font-size: 13px; }
+.start-note a, .start-done a { color: var(--inv-fg); text-decoration: none; border-bottom: 1px solid var(--inv-line); }
+.start-note a:hover, .start-done a:hover { border-color: var(--inv-fg); }
+.start-err { margin-top: -6px; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--inv-fg); }
 .start-err::before { content: "! "; }
 .start-done { display: grid; gap: 20px; justify-items: start; }
 .start-done:focus { outline: none; }
 .start-done h2 { font-size: clamp(26px, 2.6vw, 36px); max-width: 18ch; }
-.start-done p { color: var(--mute); max-width: 46ch; line-height: 1.55; }
-.start-ok { color: var(--ok); }
+.start-done p { color: var(--inv-mute); max-width: 46ch; line-height: 1.55; }
+.band-inv .start-ok { color: var(--ok-ink); }
 @media (max-width: 960px) { .start-copy, .start-form, .start-done { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .start-form { grid-template-columns: minmax(0, 1fr); } }
 
@@ -1386,22 +1381,14 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 </main>
 
 <main data-view="start" hidden>
-  <div class="wrap">
-    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#top">← Home</a><span>/</span><span>Start an engagement</span></nav>
-  </div>
-
-  <section class="start" aria-labelledby="start-h">
+  <section class="start band-inv" aria-labelledby="start-h">
+    <div class="wrap">
+      <nav class="crumbs label" aria-label="Breadcrumb"><a href="#top">← Home</a><span>/</span><span>Start an engagement</span></nav>
+    </div>
     <div class="wrap start-grid">
       <div class="start-copy">
         <p class="label">Start an engagement</p>
         <h1 id="start-h">Tell me about your business.</h1>
-        <p class="lede">I'm taking new engagements in the Seattle metro. Fill this out and I'll follow up to set up a call. No obligation.</p>
-        <p class="start-status"><span class="start-dot" aria-hidden="true"></span>Taking new engagements now</p>
-        <ol class="start-next">
-          <li><span class="label">01</span><span>I read it and reply to set up a call.</span></li>
-          <li><span class="label">02</span><span>We talk through what's slowing you down.</span></li>
-          <li><span class="label">03</span><span>You get a plan and one flat price before I start.</span></li>
-        </ol>
       </div>
 
       <form class="start-form" id="start-form" novalidate>
