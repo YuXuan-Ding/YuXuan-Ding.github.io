@@ -208,6 +208,55 @@ p { margin: 0; }
   .how-step p { max-width: 52ch; }
 }
 
+/* ---------- start an engagement: the intake form page (start.js) ---------- */
+.start { padding-block: 40px clamp(72px, 10vw, 140px); border-bottom: 1px solid var(--line); }
+.start-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 24px; align-items: start; }
+.start-copy { grid-column: 1 / span 5; }
+.start-copy h1 { margin-top: 24px; font-size: clamp(38px, 5vw, 72px); max-width: 12ch; }
+.start-copy .lede { margin-top: 24px; }
+.start-status {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 9px 12px;
+  border: 1px solid var(--line-2); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+}
+.start-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(74, 222, 128, .18); }
+.start-next { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.start-next li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--mute); font-size: 15px; line-height: 1.45; }
+.start-next .label { padding-top: 3px; }
+.start-form, .start-done { grid-column: 7 / span 6; border: 1px solid var(--line-2); padding: clamp(20px, 3vw, 36px); }
+.start-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 18px; }
+.field { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.field-wide { grid-column: 1 / -1; }
+.field .label i { font-style: normal; color: var(--fg); }
+.field .label em { font-style: normal; color: var(--dim); margin-left: 6px; }
+.field input, .field select, .field textarea {
+  width: 100%; min-width: 0; padding: 12px 14px; background-color: #000; color: var(--fg);
+  border: 1px solid var(--line-2); border-radius: 0; font: 400 16px/1.4 var(--body); transition: border-color .2s, box-shadow .2s;
+}
+.field textarea { resize: vertical; min-height: 112px; }
+.field select {
+  -webkit-appearance: none; appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3a3a0' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 15px center;
+}
+.field select option { background: #0b0b0a; color: var(--fg); }
+.field :is(input, select, textarea):hover { border-color: var(--dim); }
+.field :is(input, select, textarea):focus { outline: none; border-color: var(--fg); }
+.field ::placeholder { color: var(--dim); }
+.field.is-bad :is(input, select, textarea) { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.start-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 4px; }
+.start-note { color: var(--dim); font-size: 13px; }
+.start-note a, .start-done a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.start-note a:hover, .start-done a:hover { border-color: var(--fg); }
+.start-err { margin-top: -6px; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--fg); }
+.start-err::before { content: "! "; }
+.start-done { display: grid; gap: 20px; justify-items: start; }
+.start-done:focus { outline: none; }
+.start-done h2 { font-size: clamp(26px, 2.6vw, 36px); max-width: 18ch; }
+.start-done p { color: var(--mute); max-width: 46ch; line-height: 1.55; }
+.start-ok { color: var(--ok); }
+@media (max-width: 960px) { .start-copy, .start-form, .start-done { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .start-form { grid-template-columns: minmax(0, 1fr); } }
+
 /* capabilities */
 .caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
 .cap { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 24px; padding: 28px 24px 28px 0; border-bottom: 1px solid var(--line); }
@@ -633,7 +682,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
       <a href="#capabilities">Capabilities</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a class="btn btn-sm nav-cta" href="#how">See how it works <span class="arrow">↓</span></a>
+    <a class="btn btn-sm nav-cta" href="#start">Start an engagement <span class="arrow">→</span></a>
   </div>
 </header>
 
@@ -909,7 +958,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
       </ol>
       <div class="how-cta">
         <p>One flat rate, agreed before I start. When I hand over, it's yours.</p>
-        <a class="btn" href="#contact">Start an engagement <span class="arrow">→</span></a>
+        <a class="btn" href="#start">Start an engagement <span class="arrow">→</span></a>
       </div>
     </div>
   </section>
@@ -1334,6 +1383,54 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   </section>
 
   <div class="wrap"><a class="next-case" href="#aws"><span><span class="label">Next · 01 / 03</span><h2 style="margin-top:12px">AWS</h2></span><span class="arrow">→</span></a></div>
+</main>
+
+<main data-view="start" hidden>
+  <div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#top">← Home</a><span>/</span><span>Start an engagement</span></nav>
+  </div>
+
+  <section class="start" aria-labelledby="start-h">
+    <div class="wrap start-grid">
+      <div class="start-copy">
+        <p class="label">Start an engagement</p>
+        <h1 id="start-h">Tell me about your business.</h1>
+        <p class="lede">I'm taking new engagements in the Seattle metro. Fill this out and I'll follow up to set up a call. No obligation.</p>
+        <p class="start-status"><span class="start-dot" aria-hidden="true"></span>Taking new engagements now</p>
+        <ol class="start-next">
+          <li><span class="label">01</span><span>I read it and reply to set up a call.</span></li>
+          <li><span class="label">02</span><span>We talk through what's slowing you down.</span></li>
+          <li><span class="label">03</span><span>You get a plan and one flat price before I start.</span></li>
+        </ol>
+      </div>
+
+      <form class="start-form" id="start-form" novalidate>
+        <div class="field"><label class="label" for="f-name">Name <i>*</i></label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+        <div class="field"><label class="label" for="f-email">Email <i>*</i></label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label class="label" for="f-company">Company</label><input id="f-company" name="company" type="text" autocomplete="organization"></div>
+        <div class="field"><label class="label" for="f-industry">Industry</label><input id="f-industry" name="industry" type="text" placeholder="e.g. retail, logistics"></div>
+        <div class="field"><label class="label" for="f-when">When would you want to start?</label>
+          <select id="f-when" name="timeline"><option value="">Select…</option><option>As soon as a slot opens</option><option>Next 1–3 months</option><option>3–6 months out</option><option>Just exploring</option></select></div>
+        <div class="field"><label class="label" for="f-kind">What kind of engagement?</label>
+          <select id="f-kind" name="kind"><option value="">Select…</option><option>One flat-rate project</option><option>A project, then ongoing support</option><option>Not sure yet, let's talk</option></select></div>
+        <div class="field field-wide"><label class="label" for="f-what">What would you want built? <em>Optional</em></label>
+          <textarea id="f-what" name="message" rows="4" placeholder="A sentence or two about what's slowing you down, or what you'd want AI to do."></textarea></div>
+        <div class="field field-wide"><label class="label" for="f-source">How did you hear about me? <em>Optional</em></label><input id="f-source" name="source" type="text"></div>
+        <div class="field-wide start-submit">
+          <button class="btn" type="submit">Start an engagement <span class="arrow">→</span></button>
+          <p class="start-note">Sends from your email app, to <a href="mailto:robindingwa@gmail.com">robindingwa@gmail.com</a>.</p>
+        </div>
+        <p class="field-wide start-err" id="start-err" role="alert" hidden></p>
+      </form>
+
+      <div class="start-done" id="start-done" tabindex="-1" hidden>
+        <p class="label start-ok">✓ Ready to send</p>
+        <h2>Your email app should open with this filled in.</h2>
+        <p>Press send there and I'll follow up to set up a call. If nothing opened, email <a href="mailto:robindingwa@gmail.com">robindingwa@gmail.com</a> and paste in what you wrote.</p>
+        <button class="btn btn-ghost" type="button" id="start-again">Edit my answers</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="footer">
@@ -3537,26 +3634,78 @@ VIZ.gap = function (root) {
 })();
 
 /* ============================================================
-   APP — hash routing between the home page and the three case
-   studies, scroll reveals, demo slots and the copy-email button.
+   START AN ENGAGEMENT — the intake form. The site is static, so
+   submitting opens the visitor's email app with their answers
+   filled in, addressed to me. Name and email are required.
+   ============================================================ */
+(() => {
+  const form = document.getElementById('start-form');
+  if (!form) return;
+  const TO = 'robindingwa@gmail.com';
+  const done = document.getElementById('start-done');
+  const err = document.getElementById('start-err');
+  const val = name => (form.elements[name].value || '').trim();
+
+  form.addEventListener('input', e => {
+    const f = e.target.closest('.field');
+    if (f && e.target.checkValidity()) f.classList.remove('is-bad');
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = [...form.querySelectorAll('[required]')].filter(el => !el.value.trim() || !el.checkValidity());
+    form.querySelectorAll('.field').forEach(f => f.classList.toggle('is-bad', bad.some(el => f.contains(el))));
+    if (bad.length) {
+      const emailTypo = bad.length === 1 && bad[0].type === 'email' && bad[0].value.trim();
+      err.textContent = emailTypo ? 'That email address doesn’t look right.' : 'Add your name and email so I can reply.';
+      err.hidden = false;
+      bad[0].focus();
+      return;
+    }
+    err.hidden = true;
+
+    const lines = [
+      ['Name', val('name')], ['Email', val('email')], ['Company', val('company')], ['Industry', val('industry')],
+      ['Start', val('timeline')], ['Engagement', val('kind')], ['Heard about you from', val('source')],
+    ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+    const what = val('message');
+    const body = lines.join('\n') + (what ? `\n\nWhat I'd want built:\n${what}` : '');
+    const subject = `New engagement: ${val('company') || val('name')}`;
+    location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+  });
+
+  document.getElementById('start-again').addEventListener('click', () => {
+    done.hidden = true;
+    form.hidden = false;
+    form.elements.name.focus();
+  });
+})();
+
+/* ============================================================
+   APP — hash routing between the home page, the three case
+   studies and the engagement form, scroll reveals, demo slots and the copy-email button.
    ============================================================ */
 (() => {
   document.documentElement.classList.add('js');
-  const CASES = { 'aws': 'AWS', 'wheel-depot': 'Wheel Depot', 'pingpong-3d': 'PingPong 3D' };
+  const PAGES = { 'aws': 'AWS', 'wheel-depot': 'Wheel Depot', 'pingpong-3d': 'PingPong 3D', 'start': 'Start an engagement' };
   const views = [...document.querySelectorAll('[data-view]')];
   const baseTitle = document.title;
 
   function route() {
     const id = decodeURIComponent(location.hash.slice(1));
-    const target = CASES[id] ? id : 'home';
+    const target = PAGES[id] ? id : 'home';
     let switched = false;
     views.forEach(v => {
       const show = v.dataset.view === target;
       if (v.hidden === show) switched = true;
       v.hidden = !show;
     });
-    document.title = CASES[id] ? `${CASES[id]} · ${baseTitle}` : baseTitle;
-    if (CASES[id] || (switched && !id) || id === 'top') {
+    document.title = PAGES[id] ? `${PAGES[id]} · ${baseTitle}` : baseTitle;
+    if (PAGES[id] || (switched && !id) || id === 'top') {
       window.scrollTo({ top: 0, behavior: 'instant' });
     } else if (id) {
       const el = document.getElementById(id);
