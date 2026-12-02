@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Robin Ding · Forward Deployed Engineering</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Forward deployed engineering: embedded with your team, shipped to production. Case studies: AWS, Wheel Depot, PingPong 3D.">
+<meta name="description" content="Forward deployed engineering for small and mid-sized businesses: I work on site with your team and build AI on your own data. Past work: a local e-commerce business in Kent, WA, faster data checks, and PingPong 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap">
@@ -102,14 +102,20 @@ p { margin: 0; }
   background: linear-gradient(180deg, rgba(5,5,5,.15) 0%, rgba(5,5,5,0) 40%, rgba(5,5,5,.85) 100%);
 }
 .hero .wrap { position: relative; z-index: 2; padding-block: clamp(96px, 16vh, 168px) 56px; }
-.hero h1 { font-size: clamp(38px, 5.6vw, 80px); line-height: 1.04; }
+.hero h1 { font-size: clamp(34px, 4.6vw, 66px); line-height: 1.06; max-width: 26ch; }
+/* one believable hint under the hero: a past client's result, linked to the case */
+.hero-proof { margin-top: 56px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; width: fit-content; max-width: 100%; padding-top: 16px; border-top: 1px solid var(--line-2); color: inherit; text-decoration: none; }
+.hero-proof b { font: 500 17px/1.3 var(--display); letter-spacing: -0.01em; }
+.hero-proof .arrow { display: inline-block; margin-left: .3em; transition: transform .3s; }
+.hero-proof:hover .arrow, .hero-proof:focus-visible .arrow { transform: translateX(6px); }
 .h1-line { display: block; }
 .h1-mute { color: var(--mute); }
 .fn { /* footnote number: links to the sourced figure under the last mile graph */
-  font: 500 max(11px, .19em)/1 var(--mono); letter-spacing: 0; vertical-align: super;
-  margin-left: .14em; color: var(--dim); text-decoration: none; transition: color .2s;
+  font: 500 max(12px, .26em)/1 var(--mono); letter-spacing: 0; vertical-align: super;
+  margin-left: .18em; padding: .12em .32em; border: 1px solid var(--line-2); border-radius: 3px;
+  color: var(--mute); text-decoration: none; transition: color .2s, border-color .2s;
 }
-.fn:hover, .fn:focus-visible { color: var(--fg); }
+.fn:hover, .fn:focus-visible { color: var(--fg); border-color: var(--fg); }
 .hero-sub b { color: var(--fg); font-weight: 500; }
 .hero-sub { margin-top: 28px; max-width: 62ch; font-size: clamp(17px, 1.5vw, 20px); color: var(--mute); }
 .hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; }
@@ -125,6 +131,7 @@ p { margin: 0; }
 .sec-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; margin-bottom: 56px; }
 .sec-head .label { grid-column: 1 / span 3; align-self: start; padding-top: 10px; }
 .sec-head h2 { grid-column: 4 / span 9; font-size: var(--t-h2); }
+.sec-head h2:first-child { grid-column: 1 / -1; } /* no label beside it */
 .statement { font: 400 clamp(26px, 3.1vw, 44px)/1.18 var(--display); letter-spacing: -0.025em; max-width: 26ch; text-wrap: balance; }
 .statement .mute { color: var(--dim); }
 .lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.55; color: var(--mute); max-width: 58ch; }
@@ -149,6 +156,13 @@ p { margin: 0; }
 .card-top { display: flex; justify-content: space-between; gap: 12px; }
 .card h3 { font-size: var(--t-h3); letter-spacing: -0.02em; line-height: 1.15; }
 .card p { color: var(--mute); font-size: 15px; line-height: 1.55; }
+/* a past-work card's results: only the client's own numbers */
+.card-res { margin: 4px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; border-top: 1px solid var(--line); }
+.card-res > div:nth-child(n+3) { margin-top: 14px; }
+.card-res > div { padding-top: 12px; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+.card-res dd { margin: 0; font: 500 clamp(26px, 2.4vw, 34px)/1 var(--display); letter-spacing: -0.035em; word-spacing: .08em; color: var(--fg); }
+.card .card-own { color: var(--ok); font-size: 14px; }
+.card-own::before { content: "✓"; margin-right: .4em; }
 .card-cta { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font: 500 13px/1 var(--body); }
 .card-cta .arrow { transition: transform .3s; }
 .card:hover .card-cta .arrow { transform: translateX(6px); }
@@ -180,7 +194,7 @@ p { margin: 0; }
 
 /* animated: a stage waits dim until the bar reaches it, is marked while the bar is on it, and stays lit once passed */
 .how-sec.is-anim .how-step > :not(.how-bar) { transition: opacity .35s, background-color .3s, color .3s; }
-.how-sec.is-anim .how-step:not(.is-active):not(.is-done) > :not(.how-bar) { opacity: .3; }
+.how-sec.is-anim .how-step:not(.is-active):not(.is-done) > :not(.how-bar) { opacity: .62; }
 .how-sec.is-anim .how-step.is-active .how-dot { opacity: 1; }
 .how-sec.is-anim .how-step.is-active .how-n { background: var(--inv-fg); color: var(--inv-bg); }
 .how-sec.is-anim .how-step.is-active .how-out, .how-sec.is-anim .how-step.is-done .how-out { color: var(--inv-fg); }
@@ -206,6 +220,59 @@ p { margin: 0; }
   .how-dot { top: calc(var(--f) * 100%); left: 1px; }
   .how-n { margin-top: -5px; }
   .how-step p { max-width: 52ch; }
+}
+
+/* ---------- case study told through the five How it works stages (stages.js) ---------- */
+/* Stage name on the left, plain facts on the right, and a bar down the left edge that fills while reading. */
+.st-lede { max-width: 78ch; margin: 0 0 14px; font-size: 18px; line-height: 1.5; color: var(--mute); }
+.st-lede + .fig { margin-top: 28px !important; }
+.st-flow { list-style: none; margin: 0; padding: 0; }
+.st-step { --f: 1; position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px 24px; align-items: start; padding: 0 0 72px 32px; }
+.st-step:last-child { padding-bottom: 8px; }
+.st-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--inv-line); }
+.st-bar::after { content: ""; position: absolute; inset: 0 0 auto 0; height: calc(var(--f) * 100%); background: var(--inv-fg); }
+.st-dot {
+  position: absolute; left: 1px; top: calc(var(--f) * 100%); width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%; background: var(--inv-fg); box-shadow: 0 0 0 3px var(--inv-bg); opacity: 0; transition: opacity .2s;
+}
+.st-name { grid-column: 1 / span 3; display: grid; gap: 10px; }
+.st-name h3 { font-size: 30px; }
+.st-step .how-n { margin-top: -5px; }
+.st-body { grid-column: 4 / span 7; display: grid; gap: 18px; min-width: 0; }
+.st-body > p { font-size: 18px; line-height: 1.5; max-width: 54ch; }
+.st-flow.is-live .st-step.is-active .st-dot { opacity: 1; }
+.st-flow.is-live .st-step.is-active .how-n { background: var(--inv-fg); color: var(--inv-bg); }
+.st-note { display: grid; gap: 12px; padding: 16px 18px; border: 1px dashed var(--inv-mute); font-size: 16px; line-height: 1.55; }
+.st-note b { font-weight: 500; }
+.st-blank { border-bottom: 1px dashed currentColor; opacity: .6; font-style: italic; }
+.flow-cv { display: block; width: 100%; height: min(440px, 56vh); min-height: 340px; }
+.st-io { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--inv-line); }
+.st-io > div { padding: 14px 16px 0 0; display: grid; gap: 6px; align-content: start; }
+.st-io dd { margin: 0; font-size: 16px; line-height: 1.4; }
+.st-quote { margin: 0; padding-left: 18px; border-left: 2px solid var(--inv-fg); font: 500 22px/1.35 var(--display); letter-spacing: -0.02em; }
+.st-stats { margin: 8px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; border-top: 1px solid var(--inv-line); }
+.st-stats > div { padding-top: 16px; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; }
+.st-stats dd { margin: 0; font: 500 clamp(36px, 4vw, 56px)/1 var(--display); letter-spacing: -0.035em; word-spacing: .1em; }
+/* Hand over: ownership is a status, so it is the one green thing here. It turns green as the bar arrives. */
+.st-own { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; color: var(--ok-ink); transition: color .4s; }
+.st-own b { font: 500 clamp(64px, 8vw, 112px)/.9 var(--display); letter-spacing: -0.045em; }
+.st-own span { font: 500 22px/1.3 var(--display); letter-spacing: -0.02em; }
+.st-own span::before { content: "✓"; margin-right: .4em; }
+.st-ownbar { display: block; height: 10px; background: linear-gradient(var(--ok-ink), var(--ok-ink)) 0 0 / min(100%, calc(var(--f) * 200%)) 100% no-repeat var(--inv-line); }
+.st-flow.is-live .st-last:not(.is-owned) .st-own { color: var(--inv-mute); }
+.st-flow.is-live .st-last:not(.is-owned) .st-own span::before { opacity: .3; }
+.st-flow.is-live .st-last.is-owned .st-dot { opacity: 1; background: var(--ok-ink); }
+.st-last .st-dot { transition: opacity .2s, background-color .3s; }
+.st-old { color: var(--inv-mute); font-size: 14px; }
+.st-old b { color: var(--inv-fg); }
+@media (max-width: 960px) {
+  .st-step { grid-template-columns: minmax(0, 1fr); padding: 0 0 48px 28px; }
+  .st-name, .st-body { grid-column: 1 / -1; }
+  .flow-cv { height: 560px; min-height: 0; }
+}
+@media (max-width: 560px) {
+  .st-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+  .st-stats > div:last-child { grid-column: 1 / -1; }
 }
 
 /* ---------- start an engagement: the intake form page (start.js), on the white band ---------- */
@@ -263,6 +330,7 @@ p { margin: 0; }
 /* contact */
 .contact h2 { font-size: var(--t-hero); max-width: 14ch; }
 .contact-row { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.contact-mail { margin-top: 20px; }
 .email { font: 500 clamp(18px, 2vw, 24px)/1 var(--mono); user-select: all; padding: 12px 0; border-bottom: 1px solid var(--line-2); margin-right: 12px; }
 
 .footer { padding-block: 32px; }
@@ -347,6 +415,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   display: grid; place-items: center; text-align: center; overflow: hidden; background: #000;
 }
 .demo-slot.filled { border-style: solid; }
+.demo-fig .demo-slot { border: 0; }
 .demo-slot video, .demo-slot iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 .demo-empty { display: grid; gap: 14px; justify-items: center; padding: 24px; }
 .demo-empty .plus { width: 44px; height: 44px; border: 1px solid var(--line-2); display: grid; place-items: center; font: 300 22px/1 var(--mono); color: var(--mute); }
@@ -368,39 +437,39 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .how p { color: var(--mute); font-size: 15px; }
 .demo-links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
-/* AWS figure: the title, then Before and After side by side, each with its own numbers */
-.aws-top { padding-block: 32px clamp(56px, 7vw, 96px); }
-.aws-top .idx { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
-.aws-top h1 { margin: 14px 0 28px; font-size: clamp(30px, 3.6vw, 50px); }
-.aws-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.aws-panel { min-width: 0; display: flex; flex-direction: column; }
-.aws-panel + .aws-panel { border-left: 1px solid var(--line-2); }
-.aws-ph { display: grid; gap: 6px; padding: 18px 18px 0; }
-.aws-which { font-size: clamp(28px, 2.6vw, 38px); line-height: 1; }
-.aws-how { min-height: 1.4em; font-size: 15px; line-height: 1.4; color: var(--mute); }
-.aws-panel canvas { display: block; width: 100%; height: 400px; }
-.aws-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.aws-stats > div { display: grid; gap: 8px; align-content: start; padding: 12px 18px 16px; min-width: 0; }
-.aws-stats > div + div { border-left: 1px solid var(--line); }
-.aws-stats dt, .aws-stats dd { margin: 0; }
-.aws-stats dd { display: grid; gap: 10px; }
-.aws-stats b { font: 500 clamp(20px, 1.9vw, 26px)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.aws-stats .trk { position: relative; height: 4px; background: var(--line); }
-.aws-stats .trk i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--dim); }
-.aws-after .aws-stats .trk i { background: var(--fg); }
+/* Data check figure: the title, then Before and After side by side, each with its own numbers */
+.chk-top { padding-block: 32px clamp(56px, 7vw, 96px); }
+.chk-top .idx { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.chk-top h1 { margin: 14px 0 28px; font-size: clamp(30px, 3.6vw, 50px); }
+.chk-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chk-panel { min-width: 0; display: flex; flex-direction: column; }
+.chk-panel + .chk-panel { border-left: 1px solid var(--line-2); }
+.chk-ph { display: grid; gap: 6px; padding: 18px 18px 0; }
+.chk-which { font-size: clamp(28px, 2.6vw, 38px); line-height: 1; }
+.chk-how { min-height: 1.4em; font-size: 15px; line-height: 1.4; color: var(--mute); }
+.chk-panel canvas { display: block; width: 100%; height: 400px; }
+.chk-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.chk-stats > div { display: grid; gap: 8px; align-content: start; padding: 12px 18px 16px; min-width: 0; }
+.chk-stats > div + div { border-left: 1px solid var(--line); }
+.chk-stats dt, .chk-stats dd { margin: 0; }
+.chk-stats dd { display: grid; gap: 10px; }
+.chk-stats b { font: 500 clamp(20px, 1.9vw, 26px)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chk-stats .trk { position: relative; height: 4px; background: var(--line); }
+.chk-stats .trk i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--dim); }
+.chk-after .chk-stats .trk i { background: var(--fg); }
 @media (max-width: 900px) {
-  .aws-panels { grid-template-columns: minmax(0, 1fr); }
-  .aws-panel + .aws-panel { border-left: 0; border-top: 1px solid var(--line-2); }
+  .chk-panels { grid-template-columns: minmax(0, 1fr); }
+  .chk-panel + .chk-panel { border-left: 0; border-top: 1px solid var(--line-2); }
   .how { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .aws-top .fig-head .range { flex: 1 1 100%; min-width: 0; white-space: nowrap; }
-  .aws-top .fig-head .range input { flex: 1 1 0; width: 0; min-width: 48px; }
-  .aws-top .fig-head .spacer { display: none; }
-  .aws-top .fig-head .btn { flex: 1 1 100%; justify-content: center; }
-  .aws-panel canvas { height: 360px; }
-  .aws-stats > div { padding: 10px 12px 14px; }
-  .aws-stats b { font-size: 19px; }
+  .chk-top .fig-head .range { flex: 1 1 100%; min-width: 0; white-space: nowrap; }
+  .chk-top .fig-head .range input { flex: 1 1 0; width: 0; min-width: 48px; }
+  .chk-top .fig-head .spacer { display: none; }
+  .chk-top .fig-head .btn { flex: 1 1 100%; justify-content: center; }
+  .chk-panel canvas { height: 360px; }
+  .chk-stats > div { padding: 10px 12px 14px; }
+  .chk-stats b { font-size: 19px; }
 }
 
 /* status text: green = done or better, amber = worse; always paired with a word or a check */
@@ -412,50 +481,50 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(242,242,240,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(242,242,240,0); } }
 @media (prefers-reduced-motion: reduce) { .btn.ready, .ctrl.ready { animation: none; outline: 1px solid var(--fg); outline-offset: 3px; } }
 
-/* AWS result: After compared with Before, once both runs finish */
-.aws-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 36px; padding: 20px 18px 22px; border-top: 1px solid var(--line-2); }
-.aws-result > .label { color: var(--fg); }
+/* Data check result: After compared with Before, once both runs finish */
+.chk-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 36px; padding: 20px 18px 22px; border-top: 1px solid var(--line-2); }
+.chk-result > .label { color: var(--fg); }
 .kpi-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-height: 1em; font: 500 clamp(30px, 2.8vw, 40px)/1 var(--display); letter-spacing: -0.04em; color: var(--fg); }
 .kpi-v small { font: 500 15px/1.2 var(--body); letter-spacing: 0; }
 .kpi-v.good small { color: var(--ok); }
 .kpi-v.bad small { color: var(--warn); }
 .kpi-v .wait { align-self: center; font: 400 12px/1.2 var(--mono); letter-spacing: .06em; color: var(--dim); }
-.aws-note { flex-basis: 100%; font-size: 14px; color: var(--mute); }
-@media (max-width: 600px) { .aws-result { gap: 8px 24px; } .aws-result > .label { flex-basis: 100%; } }
+.chk-note { flex-basis: 100%; font-size: 14px; color: var(--mute); }
+@media (max-width: 600px) { .chk-result { gap: 8px 24px; } .chk-result > .label { flex-basis: 100%; } }
 
-/* AWS timeline and table, folded away under the result */
-.aws-gantt-wrap { display: grid; gap: 12px; padding: 4px 18px 12px; }
-.aws-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 11px/1.2 var(--mono); color: var(--mute); }
-.aws-legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.aws-legend i { display: inline-block; width: 14px; height: 8px; }
-.aws-legend .req { background: rgba(242,242,240,.28); }
-.aws-legend .tx { background: var(--fg); }
-.aws-legend .ok { background: var(--ok); }
-.aws-legend .svc { border: 1px solid var(--fg); }
-.aws-gantt { position: relative; }
-.aws-gantt canvas { display: block; width: 100%; height: 212px; cursor: crosshair; touch-action: pan-y; }
-.aws-tip { position: absolute; z-index: 3; min-width: 230px; padding: 10px 12px; pointer-events: none; background: #000; border: 1px solid var(--fg); font: 400 11.5px/1.55 var(--mono); color: var(--mute); }
-.aws-tip b { color: var(--fg); font-weight: 600; letter-spacing: .08em; }
-.aws-tip .sub { margin-bottom: 6px; color: var(--dim); }
-.aws-tip .r { display: flex; justify-content: space-between; gap: 18px; }
-.aws-tip .r span:last-child { color: var(--fg); font-variant-numeric: tabular-nums; }
-.aws-table { border-top: 1px solid var(--line); }
-.aws-table summary { display: flex; align-items: center; gap: 10px; padding: 12px 18px; cursor: pointer; list-style: none; }
-.aws-table summary::-webkit-details-marker { display: none; }
-.aws-table summary::before { content: "+"; width: 10px; font: 400 14px/1 var(--mono); color: var(--fg); }
-.aws-table[open] summary::before { content: "−"; }
-.aws-table summary:hover { color: var(--fg); }
-.aws-table .tw { overflow-x: auto; padding: 0 18px 16px; }
-.aws-table table { width: 100%; min-width: 660px; border-collapse: collapse; font: 400 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
-.aws-table th, .aws-table td { padding: 7px 10px; text-align: right; white-space: nowrap; color: var(--mute); border-bottom: 1px solid var(--line); }
-.aws-table th:first-child, .aws-table td:first-child { padding-left: 0; text-align: left; }
-.aws-table thead th { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-.aws-table tbody th { font-weight: 500; color: var(--fg); }
-.aws-table .tot th, .aws-table .tot td { color: var(--fg); }
-.aws-table tr:last-child th, .aws-table tr:last-child td { border-bottom: 0; }
-.aws-table td.empty { text-align: left; color: var(--dim); }
+/* Data check timeline and table, folded away under the result */
+.chk-gantt-wrap { display: grid; gap: 12px; padding: 4px 18px 12px; }
+.chk-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 11px/1.2 var(--mono); color: var(--mute); }
+.chk-legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chk-legend i { display: inline-block; width: 14px; height: 8px; }
+.chk-legend .req { background: rgba(242,242,240,.28); }
+.chk-legend .tx { background: var(--fg); }
+.chk-legend .ok { background: var(--ok); }
+.chk-legend .svc { border: 1px solid var(--fg); }
+.chk-gantt { position: relative; }
+.chk-gantt canvas { display: block; width: 100%; height: 212px; cursor: crosshair; touch-action: pan-y; }
+.chk-tip { position: absolute; z-index: 3; min-width: 230px; padding: 10px 12px; pointer-events: none; background: #000; border: 1px solid var(--fg); font: 400 11.5px/1.55 var(--mono); color: var(--mute); }
+.chk-tip b { color: var(--fg); font-weight: 600; letter-spacing: .08em; }
+.chk-tip .sub { margin-bottom: 6px; color: var(--dim); }
+.chk-tip .r { display: flex; justify-content: space-between; gap: 18px; }
+.chk-tip .r span:last-child { color: var(--fg); font-variant-numeric: tabular-nums; }
+.chk-table { border-top: 1px solid var(--line); }
+.chk-table summary { display: flex; align-items: center; gap: 10px; padding: 12px 18px; cursor: pointer; list-style: none; }
+.chk-table summary::-webkit-details-marker { display: none; }
+.chk-table summary::before { content: "+"; width: 10px; font: 400 14px/1 var(--mono); color: var(--fg); }
+.chk-table[open] summary::before { content: "−"; }
+.chk-table summary:hover { color: var(--fg); }
+.chk-table .tw { overflow-x: auto; padding: 0 18px 16px; }
+.chk-table table { width: 100%; min-width: 660px; border-collapse: collapse; font: 400 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.chk-table th, .chk-table td { padding: 7px 10px; text-align: right; white-space: nowrap; color: var(--mute); border-bottom: 1px solid var(--line); }
+.chk-table th:first-child, .chk-table td:first-child { padding-left: 0; text-align: left; }
+.chk-table thead th { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.chk-table tbody th { font-weight: 500; color: var(--fg); }
+.chk-table .tot th, .chk-table .tot td { color: var(--fg); }
+.chk-table tr:last-child th, .chk-table tr:last-child td { border-bottom: 0; }
+.chk-table td.empty { text-align: left; color: var(--dim); }
 
-/* Wheel Depot figure */
+/* E-commerce figure */
 .wd-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
 .wd-map { position: relative; min-width: 0; }
 .wd-map canvas { display: block; width: 100%; height: 600px; cursor: crosshair; }
@@ -532,8 +601,7 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .pp-step b { color: var(--fg); font-weight: 500; }
 .pp-step .ok { color: var(--ok); }
 .pp-stage { position: relative; }
-.pp-stage canvas { display: block; width: 100%; height: 540px; cursor: grab; touch-action: none; }
-.pp-stage canvas:active { cursor: grabbing; }
+.pp-stage canvas { display: block; width: 100%; height: 540px; }
 .pp-now { display: flex; gap: 14px; align-items: baseline; padding: 10px 18px; border-top: 1px solid var(--line); min-height: 42px; }
 .pp-now .label { flex: none; color: var(--dim); }
 .pp-now p { margin: 0; font: 400 12.5px/1.5 var(--mono); color: var(--mute); }
@@ -647,7 +715,11 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 @media (max-width: 600px) { .gap-panel { padding: 12px 10px 6px; } .gap-panel canvas { height: 300px; } }
 
 /* sourced numbers; the hero's footnotes point at the first two */
-.gap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line-2); }
+.prob-copy { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+.prob-copy > * { grid-column: 4 / span 8; }
+.prob-copy .prob-cause { font: 500 clamp(20px, 1.9vw, 26px)/1.3 var(--display); letter-spacing: -0.02em; color: var(--fg); max-width: 34ch; }
+.prob-copy .lede { margin-top: -6px; }
+.gap-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line-2); }
 .gap-stat { display: grid; gap: 10px; align-content: start; padding: 22px 20px 0 0; color: inherit; text-decoration: none; scroll-margin-top: 96px; }
 .gap-stat + .gap-stat { padding-left: 20px; border-left: 1px solid var(--line); }
 .gap-stat b { font: 500 clamp(32px, 3.2vw, 46px)/1 var(--display); letter-spacing: -0.035em; color: var(--fg); }
@@ -655,14 +727,50 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
 .gap-stat .label { color: var(--dim); transition: color .2s; }
 .gap-stat:hover .label, .gap-stat:focus-visible .label, .gap-stat:target .label { color: var(--fg); }
 @media (max-width: 960px) {
-  .gap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gap-stat:nth-child(odd) { padding-left: 0; border-left: 0; }
-  .gap-stat:nth-child(n+3) { margin-top: 22px; border-top: 1px solid var(--line); }
 }
 @media (max-width: 600px) {
   .gap-stats { grid-template-columns: minmax(0, 1fr); }
   .gap-stat, .gap-stat + .gap-stat { padding: 18px 0; border-left: 0; margin-top: 0; }
   .gap-stat + .gap-stat { border-top: 1px solid var(--line); }
+}
+
+/* ---------- what's an FDE: a plain definition, then side by side with the usual alternatives ---------- */
+/* Each option is a column; subgrid lines its rows up across columns. Mine is the inverted one. */
+.fde-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; gap: 24px; align-items: start; }
+.fde-grid .lede { font-size: clamp(16px, 1.3vw, 18px); }
+.fde-def { grid-column: 1 / span 5; grid-row: 1; padding-right: 16px; }
+.fde-frac { grid-column: 1 / span 5; grid-row: 2; padding-right: 16px; }
+.fde-grid .fde-fig { grid-column: 6 / span 7; grid-row: 1 / span 2; }
+.fde-me-line { grid-column: 6 / span 7; grid-row: 3; color: var(--fg); margin-top: -4px; }
+.fde-opts { list-style: none; margin: clamp(48px, 6vw, 80px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
+.fde-opt { grid-row: span 4; display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 24px 20px 8px; border-left: 1px solid var(--line); }
+.fde-opt:first-child { padding-left: 0; border-left: 0; }
+.fde-opt h3 { font-size: var(--t-h3); padding-bottom: 20px; }
+.fde-row { display: grid; gap: 6px; align-content: start; padding: 14px 0; border-top: 1px solid var(--line); }
+.fde-row .label { color: var(--dim); }
+.fde-row p { color: var(--mute); font-size: 15px; line-height: 1.5; }
+.fde-me { background: var(--inv-bg); color: var(--inv-fg); border-left-color: var(--inv-bg); }
+.fde-me .fde-row { border-top-color: var(--inv-line); }
+.fde-me .fde-row .label { color: var(--inv-mute); }
+.fde-me .fde-row p { color: var(--inv-fg); }
+.fde-me .fde-row .fde-own { color: var(--ok-ink); font-weight: 500; }
+.fde-own::before { content: "✓"; margin-right: .4em; }
+@media (max-width: 960px) {
+  .prob-copy > * { grid-column: 1 / -1; }
+  .fde-grid { grid-template-rows: none; }
+  .fde-def, .fde-frac, .fde-grid .fde-fig, .fde-me-line { grid-column: 1 / -1; grid-row: auto; padding-right: 0; }
+  .fde-grid .fde-fig { margin-top: 8px; }
+  .fde-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fde-opt:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .fde-opt:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .fde-opts { grid-template-columns: minmax(0, 1fr); }
+  .fde-opt { padding: 22px 0 8px; border-left: 0; }
+  .fde-opt + .fde-opt { border-top: 1px solid var(--line); }
+  .fde-me { padding-inline: 16px; }
+  .fde-opt h3 { padding-bottom: 10px; }
+  .fde-row { grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; align-items: baseline; }
 }
 </style>
 </head><body>
@@ -674,11 +782,12 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
       <span class="label brand-tag">Forward deployed engineering</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
+      <a href="#fde">What's an FDE</a>
       <a href="#work">Work</a>
-      <a href="#capabilities">Capabilities</a>
+      <a href="#how">How it works</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a class="btn btn-sm nav-cta" href="#start">Start an engagement <span class="arrow">→</span></a>
+    <a class="btn btn-sm nav-cta" href="#start">Start a project <span class="arrow">→</span></a>
   </div>
 </header>
 
@@ -687,68 +796,231 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   <section class="hero" aria-labelledby="hero-h">
     <canvas id="hero-canvas" aria-hidden="true"></canvas>
     <div class="wrap">
-      <p class="label rv">Forward deployed engineering · Taking new engagements</p>
-      <h1 id="hero-h" class="rv" style="margin-top:20px"><span class="h1-line">AI got 16× better on benchmarks in one year.<a class="fn" href="#src-gain" aria-label="Source: Stanford AI Index 2025">1</a></span> <span class="h1-line h1-mute">95% of companies saw no return.<a class="fn" href="#src-return" aria-label="Source: MIT NANDA 2025">2</a></span></h1>
-      <p class="hero-sub rv"><b>Most AI never gets connected to the data, tools and people that actually run a business.</b> I'm a fractional forward deployed engineer in the Seattle metro working with small and mid-sized businesses across industries. I close that gap from inside your operation: I learn how the work really runs, build one AI layer that ties it together, and hand it to your team to own.</p>
+      <p class="label rv">Robin Ding · Works on site · Taking new clients</p>
+      <h1 id="hero-h" class="rv" style="margin-top:20px"><span class="h1-line">I'm a fractional forward deployed engineer in the Seattle metro</span> <span class="h1-line h1-mute">working with small and mid-sized businesses across industries.</span></h1>
+      <p class="hero-sub rv">I build AI into the way your business already works, so your team actually uses it.</p>
       <div class="hero-actions rv">
         <a class="btn" href="#how">See how it works <span class="arrow">↓</span></a>
-        <a class="btn btn-ghost" href="#work">See the work <span class="arrow">↓</span></a>
       </div>
-      <div class="hero-strip rv">
-        <div><span class="label">Flat rate</span><b>One price, agreed before I start</b></div>
-        <div><span class="label">On site</span><b>In your shop or office, Seattle metro</b></div>
-        <div><span class="label">Direct</span><b>You work with me, not an account manager</b></div>
-        <div><span class="label">Yours</span><b>You own the code and everything I build</b></div>
-      </div>
+      <a class="hero-proof rv" href="#ecommerce">
+        <span class="label">Past client · E-commerce business in Kent, WA</span>
+        <b>30% of SKUs cut · +28% effective warehouse space <span class="arrow" aria-hidden="true">→</span></b>
+      </a>
     </div>
   </section>
 
-  <section class="section gap-sec" id="last-mile" aria-labelledby="gap-h">
+  <section class="section prob-sec" id="problem" aria-labelledby="prob-h">
     <div class="wrap">
-      <div class="gap-grid">
-        <div class="gap-copy">
-          <p class="label">The last mile</p>
-          <h2 id="gap-h" class="rv">The AI is ready. The last mile isn't.</h2>
-          <p class="lede rv">Most software stalls where data meets the people who have to act on it. That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</p>
-          <ul class="gap-points rv">
-            <li><b>Work inside the operation.</b> I sit with the people doing the job and learn the workflow, the data and the exceptions.</li>
-            <li><b>One AI layer over what you run.</b> I connect the tools you already use, so AI works across them instead of in yet another tab.</li>
-            <li><b>Built to stay.</b> Tested, documented and running in your accounts, with your team trained to keep it going.</li>
-          </ul>
-        </div>
-        <figure class="gap-fig gap-panel" data-viz="gap">
-          <figcaption class="gap-cap"><span class="label">Fig. 1 · The deployment gap</span></figcaption>
-          <canvas role="img" aria-label="Illustrative line chart of productivity gain against AI rollout, from pilot to production. A dashed line shows what AI models can do, rising quickly. A flat line shows where most AI projects stall. The hatched space between them is the deployment gap. A solid line labeled with me embedded climbs from the flat line to the dashed line by production, closing the gap."></canvas>
-        </figure>
+      <div class="sec-head">
+        <p class="label">The problem</p>
+        <h2 id="prob-h" class="rv"><span class="h1-line">AI got 16× better on benchmarks in one year.<a class="fn" href="#src-gain" aria-label="Source: Stanford AI Index 2025">1</a></span> <span class="h1-line h1-mute">95% of companies saw no return.<a class="fn" href="#src-return" aria-label="Source: MIT NANDA 2025">2</a></span></h2>
+      </div>
+      <div class="prob-copy">
+        <p class="prob-cause rv">Most AI never gets connected to the data, tools and people that actually run a business.</p>
+        <p class="lede rv">Most software stalls where data meets the people who have to act on it. That gap is where I work: I sit with operators, find the decision that matters, and build the system that makes it.</p>
       </div>
       <div class="gap-stats">
         <a id="src-gain" class="gap-stat" href="https://hai.stanford.edu/ai-index/2025-ai-index-report/technical-performance" target="_blank" rel="noopener">
           <b>16×</b>
-          <p>more real coding problems solved by AI on the SWE-bench benchmark: 4.4% in 2023, 71.7% in 2024.</p>
+          <p>more real coding tasks solved by AI on a standard test: 4.4% in 2023, 71.7% in 2024.</p>
           <span class="label">Stanford AI Index · 2025 <span class="arrow">↗</span></span>
         </a>
         <a id="src-return" class="gap-stat" href="https://www.theregister.com/software/2025/08/18/generative-ai-does-nothing-for-95-percent-of-companies/1118115" target="_blank" rel="noopener">
           <b>95%</b>
-          <p>of organizations got zero return from their generative AI investments.</p>
+          <p>of companies got no return from what they spent on generative AI.</p>
           <span class="label">MIT NANDA · 2025 <span class="arrow">↗</span></span>
         </a>
         <a class="gap-stat" href="https://www.ciodive.com/news/AI-project-fail-data-SPGlobal/742590/" target="_blank" rel="noopener">
           <b>42%</b>
-          <p>of companies abandoned most of their AI initiatives, up from 17% a year earlier.</p>
+          <p>of companies dropped most of their AI projects, up from 17% a year earlier.</p>
           <span class="label">S&amp;P Global · 2025 <span class="arrow">↗</span></span>
         </a>
-        <a class="gap-stat" href="https://www.nber.org/papers/w33777" target="_blank" rel="noopener">
-          <b>≈0</b>
-          <p>measurable effect of AI chatbots on earnings or hours worked, two years after ChatGPT launched.</p>
-          <span class="label">NBER · 2025 <span class="arrow">↗</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fde-sec" id="fde" aria-labelledby="fde-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">What's an FDE</p>
+        <h2 id="fde-h" class="rv">An engineer who works inside your business.</h2>
+      </div>
+      <div class="fde-grid">
+        <p class="lede fde-def rv">FDE is short for forward deployed engineer. "Forward deployed" means the engineer goes to where the work happens. Instead of building software somewhere else and handing it over, an FDE sits with the people who'll use it, builds on your real data, and stays until it's part of the daily work.</p>
+        <figure class="gap-fig gap-panel fde-fig" data-viz="gap">
+          <figcaption class="gap-cap"><span class="label">Fig. 1 · Closing the gap</span></figcaption>
+          <canvas role="img" aria-label="Illustrative line chart of what a business gets from AI as it rolls out, from first try to everyday use. A dashed line shows what AI models can do, rising quickly. A flat line shows where most AI projects stall. The hatched space between them is the gap. A solid line labeled what FDE does climbs from the flat line to the dashed line by everyday use, closing the gap."></canvas>
+        </figure>
+        <p class="lede fde-me-line rv">I close that gap from inside your operation: I learn how the work really runs, build one AI layer that ties it together, and hand it to your team to own.</p>
+        <p class="lede fde-frac rv">Large AI and software companies hire FDEs to get their products working inside customers' businesses. A small business rarely needs one full time. Fractional means you bring one in for a project, at one flat rate.</p>
+      </div>
+      <ul class="fde-opts rv" aria-label="An FDE compared with other ways to get software built">
+        <li class="fde-opt">
+          <h3>Consultant</h3>
+          <div class="fde-row"><span class="label">Where the work happens</span><p>In meetings and workshops</p></div>
+          <div class="fde-row"><span class="label">What you get</span><p>A plan your team still has to build</p></div>
+          <div class="fde-row"><span class="label">Afterwards</span><p>You build it yourself, or hire someone who will</p></div>
+        </li>
+        <li class="fde-opt">
+          <h3>Software agency</h3>
+          <div class="fde-row"><span class="label">Where the work happens</span><p>At their office, from a written spec</p></div>
+          <div class="fde-row"><span class="label">What you get</span><p>Software built to the spec</p></div>
+          <div class="fde-row"><span class="label">Afterwards</span><p>You go back to them for changes</p></div>
+        </li>
+        <li class="fde-opt">
+          <h3>Software subscription</h3>
+          <div class="fde-row"><span class="label">Where the work happens</span><p>In their product. You set it up yourself</p></div>
+          <div class="fde-row"><span class="label">What you get</span><p>A tool you change your work to fit</p></div>
+          <div class="fde-row"><span class="label">Afterwards</span><p>A monthly bill, and your data lives in their product</p></div>
+        </li>
+        <li class="fde-opt fde-me">
+          <h3>Fractional FDE</h3>
+          <div class="fde-row"><span class="label">Where the work happens</span><p>On site, next to your team</p></div>
+          <div class="fde-row"><span class="label">What you get</span><p>Software in daily use, built on your data</p></div>
+          <div class="fde-row"><span class="label">Afterwards</span><p class="fde-own">You own it, and your team runs it</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="rv" id="work-h">Past work</h2>
+      </div>
+      <div class="work-grid">
+
+        <a class="card rv" href="#ecommerce">
+          <div class="card-fig">
+            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: warehouse shelves of products, with the cut products shown dashed">
+              <line class="art-line art-dim" x1="36" y1="96" x2="364" y2="96"/><line class="art-line art-dim" x1="36" y1="172" x2="364" y2="172"/><line class="art-line art-dim" x1="36" y1="248" x2="364" y2="248"/>
+              <rect class="art-line" x="46" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="77" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="108" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="139" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="170" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="201" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="232" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="263" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="294" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="325" y="52" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="46" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="77" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="108" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="139" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="170" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="201" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="232" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="263" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="294" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="325" y="128" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="46" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="77" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="108" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="139" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="170" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="201" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="232" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="263" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line art-faint art-dash" x="294" y="204" width="24" height="40" fill="none"/>
+              <rect class="art-line" x="325" y="204" width="24" height="40" fill="none"/>
+              <text class="art-txt" x="36" y="26">KEPT ——</text>
+              <text class="art-txt" x="140" y="26">CUT - - -</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Their stock data in one place, with AI that finds wasted space</h3>
+            <p>I worked with their teams to join Excel, Shopify, ShipStation and handwritten notes into one workflow. AI then reports which products aren't earning their space.</p>
+            <dl class="card-res">
+              <div><dt class="label">SKUs cut</dt><dd>30%</dd></div>
+              <div><dt class="label">Effective warehouse space</dt><dd>+28%</dd></div>
+              <div><dt class="label">Built in</dt><dd>2 months</dd></div>
+              <div><dt class="label">Ran for</dt><dd>1 year</dd></div>
+            </dl>
+            <p class="card-own">The client owns 100% of the software</p>
+            <div class="card-cta"><span>View</span><span class="arrow">→</span></div>
+          </div>
         </a>
+
+        <a class="card rv" href="#data-checks">
+          <div class="card-fig">
+            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: a check reads one list of what changed and looks again at only two of eight chunks">
+              <rect class="art-line" x="34" y="126" width="76" height="48" fill="none"/>
+              <text class="art-txt" x="72" y="154" text-anchor="middle">CHECK</text>
+              <rect class="art-line art-dim" x="170" y="40" width="80" height="220" fill="none"/>
+              <text class="art-txt" x="210" y="30" text-anchor="middle">WHAT CHANGED</text>
+              <g>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 52 170 52"/><path class="art-line art-dim" d="M110 150 C140 150 140 80 170 80"/>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 108 170 108"/><path class="art-line art-faint" d="M110 150 C140 150 140 136 170 136"/>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 164 170 164"/><path class="art-line art-dim" d="M110 150 C140 150 140 192 170 192"/>
+                <path class="art-line art-faint" d="M110 150 C140 150 140 220 170 220"/><path class="art-line art-faint" d="M110 150 C140 150 140 248 170 248"/>
+              </g>
+              <g>
+                <line class="art-line art-faint" x1="180" y1="66" x2="240" y2="66"/><line class="art-line art-faint" x1="180" y1="94" x2="240" y2="94"/>
+                <line class="art-line art-faint" x1="180" y1="122" x2="240" y2="122"/><line class="art-line art-faint" x1="180" y1="150" x2="240" y2="150"/>
+                <line class="art-line art-faint" x1="180" y1="178" x2="240" y2="178"/><line class="art-line art-faint" x1="180" y1="206" x2="240" y2="206"/>
+                <line class="art-line art-faint" x1="180" y1="234" x2="240" y2="234"/>
+                <rect class="art-fill" x="232" y="76" width="8" height="8"/><rect class="art-fill" x="232" y="188" width="8" height="8"/>
+              </g>
+              <g>
+                <line class="art-line art-faint art-dash" x1="250" y1="52" x2="306" y2="52"/><line class="art-line art-flow" x1="250" y1="80" x2="306" y2="80"/>
+                <line class="art-line art-faint art-dash" x1="250" y1="108" x2="306" y2="108"/><line class="art-line art-faint art-dash" x1="250" y1="136" x2="306" y2="136"/>
+                <line class="art-line art-faint art-dash" x1="250" y1="164" x2="306" y2="164"/><line class="art-line art-flow" x1="250" y1="192" x2="306" y2="192"/>
+                <line class="art-line art-faint art-dash" x1="250" y1="220" x2="306" y2="220"/><line class="art-line art-faint art-dash" x1="250" y1="248" x2="306" y2="248"/>
+              </g>
+              <g>
+                <rect class="art-line art-faint" x="306" y="45" width="60" height="14" fill="none"/><rect class="art-line" x="306" y="73" width="60" height="14" fill="none"/>
+                <rect class="art-line art-faint" x="306" y="101" width="60" height="14" fill="none"/><rect class="art-line art-faint" x="306" y="129" width="60" height="14" fill="none"/>
+                <rect class="art-line art-faint" x="306" y="157" width="60" height="14" fill="none"/><rect class="art-line" x="306" y="185" width="60" height="14" fill="none"/>
+                <rect class="art-line art-faint" x="306" y="213" width="60" height="14" fill="none"/><rect class="art-line art-faint" x="306" y="241" width="60" height="14" fill="none"/>
+              </g>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Data checks that only look at what changed</h3>
+            <p>Checking that a customer's data matched across several services took about 3 days. I split the data into consistent chunks and built a check that only looks again at the chunks that changed.</p>
+            <dl class="card-res">
+              <div><dt class="label">Full check, before</dt><dd>3 days</dd></div>
+              <div><dt class="label">Full check, now</dt><dd>~25 min</dd></div>
+            </dl>
+            <div class="card-cta"><span>View</span><span class="arrow">→</span></div>
+          </div>
+        </a>
+
+        <a class="card rv" href="#pingpong-3d">
+          <div class="card-fig">
+            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: two 3D stick figures of table tennis players, laid over each other">
+              <line class="art-line art-faint" x1="40" y1="250" x2="360" y2="250"/>
+              <path class="art-line art-faint" d="M250 170 L370 150 L370 156 L250 176 Z"/>
+              <g class="art-line art-dash art-dim">
+                <circle class="art-line art-dash art-dim" cx="170" cy="72" r="11" fill="none"/>
+                <path class="art-line art-dash art-dim" d="M168 84 L160 150 M160 150 L136 200 L130 248 M160 150 L184 198 L196 248 M166 98 L206 120 L246 112 M166 98 L140 128 L150 150"/>
+                <path class="art-line art-dash art-dim" d="M150 210 C 180 196, 230 150, 262 96"/>
+              </g>
+              <circle class="art-line" cx="182" cy="66" r="11" fill="none"/>
+              <path class="art-line" d="M180 78 L176 148 M176 148 L160 200 L158 248 M176 148 L194 198 L200 248 M180 92 L210 112 L226 132 M180 92 L156 120 L164 144"/>
+              <path class="art-line" d="M190 178 C 210 166, 236 146, 250 118"/>
+              <circle class="art-fill" cx="226" cy="132" r="3"/>
+              <circle class="art-fill" cx="246" cy="112" r="3"/>
+              <line class="art-line art-flow" x1="226" y1="132" x2="246" y2="112"/>
+              <text class="art-txt" x="40" y="40">PLAYER ——</text>
+              <text class="art-txt" x="40" y="54">PRO - - -</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Table tennis video turned into 3D movement data</h3>
+            <p>Our models turned ordinary videos of players into 3D body positions and stroke measurements. AI agents then suggested what each player should change.</p>
+            <div class="card-cta"><span>View</span><span class="arrow">→</span></div>
+          </div>
+        </a>
+
       </div>
     </div>
   </section>
 
   <section class="belt-sec" aria-labelledby="belt-h">
     <div class="wrap">
-      <h2 id="belt-h" class="belt-title rv">Models &amp; platforms I support</h2>
+      <h2 id="belt-h" class="belt-title rv">Models and tools I can connect for you</h2>
       <div class="rot-row">
         <p class="label rot-label">AI models</p>
         <ul class="rot" data-rot aria-label="AI models">
@@ -781,125 +1053,8 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
         </ul>
       </div>
       <div class="belt-foot">
-        <span class="label">Not on the list? If it has an API or a data export, I can connect it.</span>
+        <span class="label">Not on the list? If you can export your data from it, I can connect it.</span>
         <a class="label" href="#contact">Ask about yours <span class="arrow">→</span></a>
-      </div>
-    </div>
-  </section>
-
-
-
-<section class="section" id="work" aria-label="Selected work">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Selected work · 3 deployments</p>
-        <h2 class="rv">Three deployments, each with a working demo.</h2>
-      </div>
-      <div class="work-grid">
-
-        <a class="card rv" href="#aws">
-          <div class="card-fig">
-            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: a service scans a metadata table and fetches only two of eight subsystems">
-              <rect class="art-line" x="34" y="126" width="76" height="48" fill="none"/>
-              <text class="art-txt" x="72" y="154" text-anchor="middle">IRS</text>
-              <rect class="art-line art-dim" x="170" y="40" width="80" height="220" fill="none"/>
-              <text class="art-txt" x="210" y="30" text-anchor="middle">META INDEX</text>
-              <g>
-                <path class="art-line art-faint" d="M110 150 C140 150 140 52 170 52"/><path class="art-line art-dim" d="M110 150 C140 150 140 80 170 80"/>
-                <path class="art-line art-faint" d="M110 150 C140 150 140 108 170 108"/><path class="art-line art-faint" d="M110 150 C140 150 140 136 170 136"/>
-                <path class="art-line art-faint" d="M110 150 C140 150 140 164 170 164"/><path class="art-line art-dim" d="M110 150 C140 150 140 192 170 192"/>
-                <path class="art-line art-faint" d="M110 150 C140 150 140 220 170 220"/><path class="art-line art-faint" d="M110 150 C140 150 140 248 170 248"/>
-              </g>
-              <g>
-                <line class="art-line art-faint" x1="180" y1="66" x2="240" y2="66"/><line class="art-line art-faint" x1="180" y1="94" x2="240" y2="94"/>
-                <line class="art-line art-faint" x1="180" y1="122" x2="240" y2="122"/><line class="art-line art-faint" x1="180" y1="150" x2="240" y2="150"/>
-                <line class="art-line art-faint" x1="180" y1="178" x2="240" y2="178"/><line class="art-line art-faint" x1="180" y1="206" x2="240" y2="206"/>
-                <line class="art-line art-faint" x1="180" y1="234" x2="240" y2="234"/>
-                <rect class="art-fill" x="232" y="76" width="8" height="8"/><rect class="art-fill" x="232" y="188" width="8" height="8"/>
-              </g>
-              <g>
-                <line class="art-line art-faint art-dash" x1="250" y1="52" x2="306" y2="52"/><line class="art-line art-flow" x1="250" y1="80" x2="306" y2="80"/>
-                <line class="art-line art-faint art-dash" x1="250" y1="108" x2="306" y2="108"/><line class="art-line art-faint art-dash" x1="250" y1="136" x2="306" y2="136"/>
-                <line class="art-line art-faint art-dash" x1="250" y1="164" x2="306" y2="164"/><line class="art-line art-flow" x1="250" y1="192" x2="306" y2="192"/>
-                <line class="art-line art-faint art-dash" x1="250" y1="220" x2="306" y2="220"/><line class="art-line art-faint art-dash" x1="250" y1="248" x2="306" y2="248"/>
-              </g>
-              <g>
-                <rect class="art-line art-faint" x="306" y="45" width="60" height="14" fill="none"/><rect class="art-line" x="306" y="73" width="60" height="14" fill="none"/>
-                <rect class="art-line art-faint" x="306" y="101" width="60" height="14" fill="none"/><rect class="art-line art-faint" x="306" y="129" width="60" height="14" fill="none"/>
-                <rect class="art-line art-faint" x="306" y="157" width="60" height="14" fill="none"/><rect class="art-line" x="306" y="185" width="60" height="14" fill="none"/>
-                <rect class="art-line art-faint" x="306" y="213" width="60" height="14" fill="none"/><rect class="art-line art-faint" x="306" y="241" width="60" height="14" fill="none"/>
-              </g>
-            </svg>
-          </div>
-          <div class="card-body">
-            <div class="card-top"><span class="label">01 · AWS</span><span class="label">Distributed systems</span></div>
-            <h3>An integrity report service that only fetches what changed</h3>
-            <p>The service used to pull everything from every subsystem. Now it scans one metadata table first and decides what to fetch.</p>
-            <div class="card-cta"><span>View case study</span><span class="arrow">→</span></div>
-          </div>
-        </a>
-
-        <a class="card rv" href="#wheel-depot">
-          <div class="card-fig">
-            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: dot-matrix map with warehouses and a transfer route">
-              <defs>
-                <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="1.4" height="1.4" fill="#f2f2f0" fill-opacity=".32"/></pattern>
-                <clipPath id="usa"><path d="M44 84 L120 72 L200 80 L262 74 L300 62 L334 64 L350 92 L338 122 L322 150 L334 192 L314 236 L292 216 L252 206 L204 222 L172 252 L150 216 L110 206 L80 182 L52 150 L38 116 Z"/></clipPath>
-              </defs>
-              <rect x="0" y="0" width="400" height="300" fill="url(#dots)" clip-path="url(#usa)"/>
-              <path class="art-line art-faint" d="M44 84 L120 72 L200 80 L262 74 L300 62 L334 64 L350 92 L338 122 L322 150 L334 192 L314 236 L292 216 L252 206 L204 222 L172 252 L150 216 L110 206 L80 182 L52 150 L38 116 Z"/>
-              <path class="art-line art-flow" d="M182 196 Q 220 120 262 118"/>
-              <path class="art-line art-flow" d="M112 182 Q 140 120 172 128"/>
-              <rect class="art-fill" x="178" y="192" width="8" height="8"/>
-              <rect class="art-fill" x="108" y="178" width="8" height="8"/>
-              <rect class="art-line" x="258" y="114" width="8" height="8" fill="none"/>
-              <rect class="art-line art-pulse" x="258" y="114" width="8" height="8" fill="none"/>
-              <rect class="art-line" x="168" y="124" width="8" height="8" fill="none"/>
-              <rect class="art-line art-pulse" x="168" y="124" width="8" height="8" fill="none"/>
-              <rect class="art-line art-dim" x="300" y="98" width="8" height="8" fill="none"/>
-              <rect class="art-line art-dim" x="70" y="96" width="8" height="8" fill="none"/>
-              <rect class="art-line art-dim" x="270" y="186" width="8" height="8" fill="none"/>
-              <text class="art-txt" x="268" y="108">CHI 2.1d</text>
-              <text class="art-txt" x="190" y="214">DAL +61d</text>
-            </svg>
-          </div>
-          <div class="card-body">
-            <div class="card-top"><span class="label">02 · Wheel Depot</span><span class="label">Operations + AI</span></div>
-            <h3>Every warehouse on one map, with an AI agent for replenishment</h3>
-            <p>Click any site to see what it holds. Ask the agent where stock should move, then approve its plan.</p>
-            <div class="card-cta"><span>View case study</span><span class="arrow">→</span></div>
-          </div>
-        </a>
-
-        <a class="card rv" href="#pingpong-3d">
-          <div class="card-fig">
-            <svg viewBox="0 0 400 300" role="img" aria-label="Schematic: two overlaid 3D skeletons with their paddle paths">
-              <line class="art-line art-faint" x1="40" y1="250" x2="360" y2="250"/>
-              <path class="art-line art-faint" d="M250 170 L370 150 L370 156 L250 176 Z"/>
-              <g class="art-line art-dash art-dim">
-                <circle class="art-line art-dash art-dim" cx="170" cy="72" r="11" fill="none"/>
-                <path class="art-line art-dash art-dim" d="M168 84 L160 150 M160 150 L136 200 L130 248 M160 150 L184 198 L196 248 M166 98 L206 120 L246 112 M166 98 L140 128 L150 150"/>
-                <path class="art-line art-dash art-dim" d="M150 210 C 180 196, 230 150, 262 96"/>
-              </g>
-              <circle class="art-line" cx="182" cy="66" r="11" fill="none"/>
-              <path class="art-line" d="M180 78 L176 148 M176 148 L160 200 L158 248 M176 148 L194 198 L200 248 M180 92 L210 112 L226 132 M180 92 L156 120 L164 144"/>
-              <path class="art-line" d="M190 178 C 210 166, 236 146, 250 118"/>
-              <circle class="art-fill" cx="226" cy="132" r="3"/>
-              <circle class="art-fill" cx="246" cy="112" r="3"/>
-              <line class="art-line art-flow" x1="226" y1="132" x2="246" y2="112"/>
-              <text class="art-txt" x="252" y="134">Δ 18 cm</text>
-              <text class="art-txt" x="40" y="40">YOU ——</text>
-              <text class="art-txt" x="40" y="54">PRO - - -</text>
-            </svg>
-          </div>
-          <div class="card-body">
-            <div class="card-top"><span class="label">03 · PingPong 3D</span><span class="label">Computer vision</span></div>
-            <h3>Your stroke and a pro's, reconstructed in 3D and overlaid</h3>
-            <p>Upload a clip of yourself and one of a pro. Both become 3D skeletons, aligned and laid over each other.</p>
-            <div class="card-cta"><span>View case study</span><span class="arrow">→</span></div>
-          </div>
-        </a>
-
       </div>
     </div>
   </section>
@@ -915,29 +1070,29 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
           <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
           <span class="how-n">01</span>
           <h3>Scope</h3>
-          <p>We talk through what's slowing you down. I come back with a plan and one flat price.</p>
+          <p>We talk through what's slowing you down. I come back with a plan and one flat price, agreed before I start.</p>
           <span class="how-out">Plan + flat rate</span>
         </li>
         <li class="how-step">
           <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
           <span class="how-n">02</span>
-          <h3>Embed</h3>
-          <p>I work on site with your team and learn how the work really runs, from the people who do it.</p>
-          <span class="how-out">Workflow map</span>
+          <h3>Learn</h3>
+          <p>I work on site with your team and map each step of the job with the people who do it.</p>
+          <span class="how-out">Map of how the work runs</span>
         </li>
         <li class="how-step">
           <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
           <span class="how-n">03</span>
           <h3>Build</h3>
-          <p>I connect your data and tools and build the AI layer, shipping working pieces every week.</p>
-          <span class="how-out">Weekly releases</span>
+          <p>I connect your data and tools and build the AI on top, with working pieces every week.</p>
+          <span class="how-out">Working pieces each week</span>
         </li>
         <li class="how-step">
           <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
           <span class="how-n">04</span>
           <h3>Go live</h3>
-          <p>It runs in your daily operation. I stay until it holds up under real use.</p>
-          <span class="how-out">Live in production</span>
+          <p>It goes live in your team's work. I stay until it holds up under real use.</p>
+          <span class="how-out">Live</span>
         </li>
         <li class="how-step how-own">
           <span class="how-bar" aria-hidden="true"><i class="how-dot"></i></span>
@@ -945,31 +1100,15 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
           <h3>Hand over</h3>
           <p>Everything moves to your team, so it keeps running without me.</p>
           <ul class="how-keep">
-            <li>Code in your repository</li>
-            <li>Running in your accounts</li>
+            <li>The code and data, in your own accounts</li>
             <li>Docs and training for your team</li>
           </ul>
           <span class="how-out how-yours">You own it</span>
         </li>
       </ol>
       <div class="how-cta">
-        <p>One flat rate, agreed before I start. When I hand over, it's yours.</p>
-        <a class="btn" href="#start">Start an engagement <span class="arrow">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="capabilities" aria-label="Capabilities">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Capabilities</p>
-        <h2 class="rv">What I bring into the room.</h2>
-      </div>
-      <div class="caps">
-        <div class="cap rv"><span class="label">Seen in · AWS</span><div><h3>Data systems &amp; performance</h3><p>Find the redundant work in data-heavy services and remove it: metadata indexes, selective fetching, caching, and the measurements that prove the gain.</p></div></div>
-        <div class="cap rv"><span class="label">Seen in · Wheel Depot</span><div><h3>Operational decision tools</h3><p>Maps, consoles and workflows that put live operational state in front of the people who act on it.</p></div></div>
-        <div class="cap rv"><span class="label">Seen in · Wheel Depot</span><div><h3>Applied AI agents</h3><p>Agents that read your data, propose actions with their reasoning, and wait for a person to approve.</p></div></div>
-        <div class="cap rv"><span class="label">Seen in · PingPong 3D</span><div><h3>Computer vision &amp; 3D</h3><p>Pose estimation, 3D reconstruction and motion comparison from ordinary phone video.</p></div></div>
+        <p>You work with me, not an account manager.</p>
+        <a class="btn" href="#start">Start a project <span class="arrow">→</span></a>
       </div>
     </div>
   </section>
@@ -977,386 +1116,177 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
   <section class="section contact" id="contact" aria-label="Contact">
     <div class="wrap">
       <p class="label">Contact</p>
-      <h2 class="rv" style="margin-top:24px">Bring me the problem that won't fit in a ticket.</h2>
-      <p class="lede" style="margin-top:28px">Tell me what your team is trying to decide and where the data lives. I'll reply within two working days with whether I can help and how I'd start.</p>
+      <h2 class="rv" style="margin-top:24px">What are you stuck on?</h2>
+      <p class="lede" style="margin-top:28px">Tell me what you'd want fixed and where your data lives. I'll reply within two working days to say whether I can help and how I'd start.</p>
       <div class="contact-row">
+        <a class="btn" href="#start">Start a project <span class="arrow">→</span></a>
+      </div>
+      <div class="contact-row contact-mail">
         <span class="email" id="contact-email">robindingwa@gmail.com</span>
-        <button class="btn btn-ghost" type="button" id="copy-email">Copy address</button>
-        <a class="btn" href="mailto:robindingwa@gmail.com">Email me <span class="arrow">→</span></a>
+        <button class="btn btn-ghost btn-sm" type="button" id="copy-email">Copy address</button>
       </div>
     </div>
   </section>
 </main>
 
-<main data-view="aws" hidden>
+<main data-view="data-checks" hidden>
   <div class="wrap">
-    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>01 · AWS</span></nav>
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a></nav>
   </div>
 
-  <section class="case-sec aws-top" aria-labelledby="aws-h">
+  <section class="case-sec chk-top" aria-labelledby="chk-h">
     <div class="wrap">
-      <div class="idx"><span class="label">Case 01 / 03</span><span class="label">AWS · Integrity report service</span></div>
-      <h1 id="aws-h">Integrity reports that only fetch what changed.</h1>
-      <figure class="fig" data-viz="aws" style="margin:0">
+      <div class="idx"><span class="label">Case 02 / 03</span></div>
+      <h1 id="chk-h">Data checks that only look at what changed.</h1>
+      <p class="st-lede">The customer kept a large amount of data across several services, and checking that it all matched took about 3 days. I split the data into consistent chunks in every service and built a check that only looks again at the chunks that changed since the last run. A full check now takes ~25 minutes.</p>
+      <figure class="fig" data-viz="chk" style="margin:0">
         <div class="fig-head">
-          <label class="range label" for="aws-changed">Subsystems changed
-            <input type="range" id="aws-changed" min="0" max="8" step="1" value="2">
+          <label class="range label" for="chk-changed">Chunks changed
+            <input type="range" id="chk-changed" min="0" max="8" step="1" value="2">
             <b class="num" data-out="changed" style="color:var(--fg)">2 / 8</b>
           </label>
           <span class="spacer"></span>
           <button class="btn btn-sm" type="button" data-act="run">↻ Replay</button>
         </div>
-        <div class="aws-panels">
-          <div class="aws-panel aws-before">
-            <div class="aws-ph"><h2 class="aws-which">Before</h2><p class="aws-how">Fetches all 8 subsystems, every run</p></div>
-            <canvas data-c="a" role="img" aria-label="Before: the service requests a full snapshot from all eight subsystems, three at a time"></canvas>
-            <dl class="aws-stats">
+        <div class="chk-panels">
+          <div class="chk-panel chk-before">
+            <div class="chk-ph"><h2 class="chk-which">Before</h2><p class="chk-how">Checks all 8 chunks, every run</p></div>
+            <canvas data-c="a" role="img" aria-label="Before: the check reads and compares all eight chunks, three at a time"></canvas>
+            <dl class="chk-stats">
               <div><dt class="label">Time</dt><dd><b data-o="time-a">0.0 s</b><span class="trk"><i data-bar="time-a"></i></span></dd></div>
               <div><dt class="label">Data</dt><dd><b data-o="mb-a">0 MB</b><span class="trk"><i data-bar="mb-a"></i></span></dd></div>
-              <div><dt class="label">Fetches</dt><dd><b data-o="req-a">0 of 8</b><span class="trk"><i data-bar="req-a"></i></span></dd></div>
+              <div><dt class="label">Chunks checked</dt><dd><b data-o="req-a">0 of 8</b><span class="trk"><i data-bar="req-a"></i></span></dd></div>
             </dl>
           </div>
-          <div class="aws-panel aws-after">
-            <div class="aws-ph"><h2 class="aws-which">After</h2><p class="aws-how" data-o="b-how">Checks one index, fetches the 2 that changed</p></div>
-            <canvas data-c="b" role="img" aria-label="After: the service scans a metadata table and fetches only the subsystems that changed"></canvas>
-            <dl class="aws-stats">
+          <div class="chk-panel chk-after">
+            <div class="chk-ph"><h2 class="chk-which">After</h2><p class="chk-how" data-o="b-how">Reads the change list, checks the 2 that changed</p></div>
+            <canvas data-c="b" role="img" aria-label="After: the check reads a list of what changed and compares only the chunks that changed"></canvas>
+            <dl class="chk-stats">
               <div><dt class="label">Time</dt><dd><b data-o="time-b">0.0 s</b><span class="trk"><i data-bar="time-b"></i></span></dd></div>
               <div><dt class="label">Data</dt><dd><b data-o="mb-b">0 MB</b><span class="trk"><i data-bar="mb-b"></i></span></dd></div>
-              <div><dt class="label">Fetches</dt><dd><b data-o="req-b">0 of 8</b><span class="trk"><i data-bar="req-b"></i></span></dd></div>
+              <div><dt class="label">Chunks checked</dt><dd><b data-o="req-b">0 of 8</b><span class="trk"><i data-bar="req-b"></i></span></dd></div>
             </dl>
           </div>
         </div>
-        <div class="aws-result">
+        <div class="chk-result">
           <span class="label">After vs before</span>
           <b class="kpi-v pending" data-o="k-time"><span class="wait">Measuring…</span></b>
           <b class="kpi-v" data-o="k-mb" hidden></b>
           <b class="kpi-v" data-o="k-req" hidden></b>
-          <p class="aws-note" data-o="note" hidden></p>
+          <p class="chk-note" data-o="note" hidden></p>
         </div>
-        <details class="aws-table">
-          <summary class="label">Timeline and per-subsystem timings</summary>
-          <div class="aws-gantt-wrap">
-            <span class="aws-legend">
-              <span><i class="req"></i>Request + build</span>
+        <details class="chk-table">
+          <summary class="label">Timeline and per-chunk timings</summary>
+          <div class="chk-gantt-wrap">
+            <span class="chk-legend">
+              <span><i class="req"></i>Read</span>
               <span><i class="tx"></i>Transfer</span>
-              <span><i class="ok"></i>✓ Fetched</span>
-              <span><i class="svc"></i>Index scan · merge</span>
+              <span><i class="ok"></i>✓ Checked</span>
+              <span><i class="svc"></i>Change list · merge</span>
             </span>
-            <div class="aws-gantt">
-              <canvas data-c="gantt" role="img" aria-label="Timeline of every fetch in both runs, one row per fetch slot. The table below lists the same timings."></canvas>
-              <div class="aws-tip" aria-hidden="true" hidden></div>
+            <div class="chk-gantt">
+              <canvas data-c="gantt" role="img" aria-label="Timeline of every chunk check in both runs, one row per slot. The table below lists the same timings."></canvas>
+              <div class="chk-tip" aria-hidden="true" hidden></div>
             </div>
           </div>
           <div class="tw">
             <table>
-              <thead><tr><th scope="col">Subsystem</th><th scope="col">Size MB</th><th scope="col">Changed</th><th scope="col">Before · waited</th><th scope="col">Before · fetched by</th><th scope="col">After · waited</th><th scope="col">After · fetched by</th></tr></thead>
+              <thead><tr><th scope="col">Chunk</th><th scope="col">Size MB</th><th scope="col">Changed</th><th scope="col">Before · waited</th><th scope="col">Before · checked by</th><th scope="col">After · waited</th><th scope="col">After · checked by</th></tr></thead>
               <tbody><tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr></tbody>
             </table>
           </div>
         </details>
-        <div class="fig-foot"><span class="label">Simulation · illustrative sizes and latencies, not production data</span></div>
+        <div class="fig-foot"><span class="label">Simulation · made-up sizes and timings, not real data</span></div>
       </figure>
-    </div>
-  </section>
-
-  <section class="case-sec">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">How it works</p>
-        <h2 class="rv">Three steps replace a full fan-out.</h2>
-      </div>
-      <div class="how">
-        <div><span class="label">01 · Index</span><h3>Summarize each subsystem</h3><p>Each subsystem keeps one metadata row current: a version and a last-modified time.</p></div>
-        <div><span class="label">02 · Decide</span><h3>Scan one table</h3><p>The service compares every row with the last report.</p></div>
-        <div><span class="label">03 · Fetch</span><h3>Pull only what moved</h3><p>Changed subsystems are fetched, three at a time. The rest carry forward.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" hidden>
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Outcome</p>
-        <h2 class="rv">Results in production.</h2>
-      </div>
-      <div class="results">
-        <div class="result"><b>XX%</b><p>fewer subsystem calls per report run. Replace with your measured number.</p></div>
-        <div class="result"><b>X.X×</b><p>faster end-to-end report generation. Replace with your measured number.</p></div>
-        <div class="result"><b>XX%</b><p>less data transferred per run. Replace with your measured number.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" aria-label="Demo">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Demo</p>
-        <h2 class="rv">See it running.</h2>
-      </div>
-      <!-- DEMO: put an .mp4 path, YouTube link or Loom link in data-demo-src -->
-      <div class="demo-slot" data-demo-src="">
-        <div class="demo-empty">
-          <span class="plus">+</span>
-          <span class="label">Demo video goes here</span>
-          <p>Add a screen recording or walkthrough by setting <code>data-demo-src</code> on this block to an .mp4 file, a YouTube link or a Loom link.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap"><a class="next-case" href="#wheel-depot"><span><span class="label">Next · 02 / 03</span><h2 style="margin-top:12px">Wheel Depot</h2></span><span class="arrow">→</span></a></div>
-</main>
-
-<main data-view="wheel-depot" hidden>
-  <div class="wrap">
-    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>02 · Wheel Depot</span></nav>
-  </div>
-
-  <section class="case-hero">
-    <div class="wrap">
-      <div class="idx"><span class="label">Case 02 / 03</span><span class="label">Wheel Depot · Inventory operations</span></div>
-      <h1>Every warehouse on one map. Replenishment on request.</h1>
-      <p class="lede">Wheel Depot's stock was spread across warehouses and spreadsheets. I built an operations map that shows what every site holds, and an AI agent that recommends where stock should move next. A planner reviews the plan and approves it in one click.</p>
-      <dl class="meta">
-        <div><dt class="label">Client</dt><dd>Wheel Depot</dd></div>
-        <div><dt class="label">Surface</dt><dd>Inventory and replenishment</dd></div>
-        <div><dt class="label">Pattern</dt><dd>Live map + agent, human approval</dd></div>
-        <div hidden><dt class="label">Role</dt><dd>[Your role]</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="case-sec">
-    <div class="wrap prose-grid">
-      <p class="label">The problem</p>
-      <div class="prose">
-        <p><strong>Nobody could see the whole network at once.</strong> Each warehouse knew its own counts, so a site could run out of a wheel that another site had sitting on the shelf for months.</p>
-        <p>Replenishment was a weekly spreadsheet exercise. By the time a planner noticed a gap, the fastest fix had usually passed. The goal was one live picture of stock, and a recommendation engine that turns it into moves a planner can approve.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" aria-label="Interactive operations map">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Fig. 02 · Operations map</p>
-        <h2 class="rv">Click a warehouse to see its stock. Ask the agent what to move.</h2>
-      </div>
-      <figure class="fig" data-viz="wheel" style="margin:0">
-        <div class="fig-head">
-          <span class="label">Fig. 02 · Network</span>
-          <div class="seg" role="group" aria-label="Filter by product">
-            <button class="ctrl" type="button" data-sku="ALL" aria-pressed="true">All</button>
-            <button class="ctrl" type="button" data-sku="A17" aria-pressed="false">17" alloy</button>
-            <button class="ctrl" type="button" data-sku="A18" aria-pressed="false">18" alloy</button>
-            <button class="ctrl" type="button" data-sku="F20" aria-pressed="false">20" forged</button>
-            <button class="ctrl" type="button" data-sku="W16" aria-pressed="false">Winter tire</button>
-          </div>
-          <span class="spacer"></span>
-          <span class="label num" data-o="clock" style="color:var(--fg)">Day 0.0</span>
-          <button class="ctrl" type="button" data-act="reset">Reset</button>
-        </div>
-        <div class="wd-body">
-          <div class="wd-map">
-            <canvas aria-label="Map of eight warehouses. Square markers show stock health; click one to inspect it."></canvas>
-          </div>
-          <div class="wd-side">
-            <div class="wd-site" data-o="site"></div>
-            <div class="wd-agent">
-              <div class="wd-agent-head">
-                <span class="dot" data-o="agent-dot"></span>
-                <span class="label" style="color:var(--fg)"><i class="spark" aria-hidden="true"></i>AI agent<span class="wide"> · Replenishment</span></span>
-                <span class="spacer" style="flex:1"></span>
-                <span class="label" data-o="agent-state">Idle</span>
-              </div>
-              <div class="wd-log" data-o="log" aria-live="polite">
-                <div>Ask about stock, sites or products. The AI agent reads every position and suggests moves. Nothing ships until you approve it.</div>
-              </div>
-              <div class="wd-ask">
-                <div class="wd-chips">
-                  <button class="ctrl" type="button" data-q="Where will we stock out this week?">Stockout risk this week?</button>
-                  <button class="ctrl" type="button" data-q="Rebalance winter tires before the cold snap">Rebalance winter tires</button>
-                  <button class="ctrl" type="button" data-q="Draft a full replenishment plan">Full replenishment plan</button>
-                </div>
-                <form class="wd-form" data-o="form">
-                  <input id="wd-question" type="text" autocomplete="off" placeholder="Ask, e.g. what does Chicago need?" aria-label="Ask the agent">
-                  <button class="ctrl on" type="submit">Ask</button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="fig-foot">
-          <span class="label fig-key"><span>■ Surplus &gt;35 d</span><span>□ Healthy</span><span>◧ Low &lt;10 d</span><span>⧈ Critical &lt;5 d (pulsing)</span><span>┄ AI suggestion</span><span>━ Approved shipment</span></span>
-          <span class="spacer" style="flex:1"></span>
-          <span class="label">Illustrative data · scripted agent</span>
-        </div>
-      </figure>
-      <p class="fig-caption"><span class="label">How to read it</span><span>Days of cover means stock on hand divided by daily demand. Every card marked <i class="spark" aria-hidden="true"></i>AI suggestion, and every dashed route on the map, is a move the agent proposes. Nothing happens until you approve it: then the card turns solid, trucks move on the map, and it gets a green ✓ when the stock arrives.</span></p>
-    </div>
-  </section>
-
-  <section class="case-sec">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">How it works</p>
-        <h2 class="rv">From scattered counts to approved moves.</h2>
-      </div>
-      <div class="how">
-        <div><span class="label">01 · Integrate</span><h3>One model of stock</h3><p>Warehouse counts, sales and inbound orders feed a single model of every product at every site.</p></div>
-        <div><span class="label">02 · See</span><h3>A map planners use</h3><p>Every site shows its days of cover, so the risks are visible before they turn into stockouts.</p></div>
-        <div><span class="label">03 · Decide</span><h3>Agent drafts, people approve</h3><p>The agent weighs transfers against purchase orders by arrival time and cost, explains each move, and waits for approval.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" hidden>
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Outcome</p>
-        <h2 class="rv">Results in production.</h2>
-      </div>
-      <div class="results">
-        <div class="result"><b>XX%</b><p>fewer stockouts across the network. Replace with your measured number.</p></div>
-        <div class="result"><b>XX h</b><p>of planner time saved each week. Replace with your measured number.</p></div>
-        <div class="result"><b>$XXk</b><p>of idle stock moved to where it sells. Replace with your measured number.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" aria-label="Demo">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Demo</p>
-        <h2 class="rv">See it running.</h2>
-      </div>
-      <!-- DEMO: put an .mp4 path, YouTube link or Loom link in data-demo-src -->
-      <div class="demo-slot" data-demo-src="">
-        <div class="demo-empty">
-          <span class="plus">+</span>
-          <span class="label">Demo video goes here</span>
-          <p>Add a screen recording or walkthrough by setting <code>data-demo-src</code> on this block to an .mp4 file, a YouTube link or a Loom link.</p>
-        </div>
-      </div>
     </div>
   </section>
 
   <div class="wrap"><a class="next-case" href="#pingpong-3d"><span><span class="label">Next · 03 / 03</span><h2 style="margin-top:12px">PingPong 3D</h2></span><span class="arrow">→</span></a></div>
 </main>
 
-<main data-view="pingpong-3d" hidden>
+<main data-view="ecommerce" hidden>
   <div class="wrap">
-    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a><span>/</span><span>03 · PingPong 3D</span></nav>
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a></nav>
   </div>
 
-  <section class="case-hero">
+  <section class="case-sec chk-top" aria-labelledby="wheel-h">
     <div class="wrap">
-      <div class="idx"><span class="label">Case 03 / 03</span><span class="label">PingPong 3D · Computer vision</span></div>
-      <h1>Your forehand and a pro's, overlaid in 3D.</h1>
-      <p class="lede">PingPong 3D takes two ordinary videos, one of you and one of a professional, and rebuilds both players as 3D skeletons. It lines the two strokes up phase by phase and lays one over the other, so the difference shows up as geometry you can measure.</p>
-      <dl class="meta">
-        <div><dt class="label">Product</dt><dd>PingPong 3D</dd></div>
-        <div><dt class="label">Surface</dt><dd>Computer vision · 3D</dd></div>
-        <div><dt class="label">Pattern</dt><dd>Pose lift + time alignment</dd></div>
-        <div hidden><dt class="label">Role</dt><dd>[Your role]</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="case-sec">
-    <div class="wrap prose-grid">
-      <p class="label">The problem</p>
-      <div class="prose">
-        <p><strong>Players learn by copying pros, but video makes that comparison hard.</strong> Two clips shot from different angles, at different speeds and distances, can't be compared frame by frame by eye.</p>
-        <p>PingPong 3D removes the camera from the problem. It reconstructs each player in 3D, normalizes body size and position, and aligns the two strokes in time so every phase lines up: ready, backswing, contact, follow-through.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" aria-label="Interactive stroke comparison">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Fig. 03 · Stroke comparison</p>
-        <h2 class="rv">Two clips in. One 3D comparison out.</h2>
-      </div>
-      <figure class="fig" data-viz="ping" style="margin:0">
+      <div class="idx"><span class="label">Case 01 / 03</span></div>
+      <h1 id="wheel-h">Integrate the data first. Then let AI find the margin.</h1>
+      <p class="st-lede">A local e-commerce business in Kent, WA ran 100+ SKUs on Excel, Shopify, ShipStation and handwritten notes. I spent three weeks with their teams, built one piece of software that ties it together, and put an LLM on top that reports which products earn the space they take.</p>
+      <figure class="fig" data-viz="wheel-flow" style="margin:0">
         <div class="fig-head">
-          <span class="label">Fig. 03 · Forehand topspin</span>
-          <div class="seg" role="group" aria-label="View mode">
-            <button class="ctrl" type="button" data-mode="side" aria-pressed="true">Side by side</button>
-            <button class="ctrl" type="button" data-mode="overlay" aria-pressed="false">Overlay</button>
-          </div>
+          <span class="label">From four places to one workflow</span>
           <span class="spacer"></span>
-          <button class="ctrl" type="button" data-act="play" aria-label="Pause">❚❚</button>
-          <div class="seg" role="group" aria-label="Playback speed">
-            <button class="ctrl" type="button" data-speed="0.25" aria-pressed="false">¼×</button>
-            <button class="ctrl" type="button" data-speed="0.5" aria-pressed="true">½×</button>
-            <button class="ctrl" type="button" data-speed="1" aria-pressed="false">1×</button>
-          </div>
-          <div class="seg" role="group" aria-label="Camera">
-            <button class="ctrl" type="button" data-cam="q" aria-pressed="true">3/4</button>
-            <button class="ctrl" type="button" data-cam="side" aria-pressed="false">Side</button>
-            <button class="ctrl" type="button" data-cam="behind" aria-pressed="false">Behind</button>
-            <button class="ctrl" type="button" data-cam="top" aria-pressed="false">Top</button>
+          <div class="seg" role="group" aria-label="Show before or after">
+            <button class="ctrl" type="button" data-mode="0" aria-pressed="false">Before</button>
+            <button class="ctrl" type="button" data-mode="1" aria-pressed="true">After</button>
           </div>
         </div>
-        <div class="pp-inputs">
-          <div class="pp-clip"><span class="label" style="color:var(--fg)">Clip A · You</span><canvas data-clip="you" aria-label="Input video A with detected 2D keypoints"></canvas></div>
-          <div class="pp-clip"><span class="label" style="color:var(--fg)">Clip B · Pro reference</span><canvas data-clip="pro" aria-label="Input video B with detected 2D keypoints"></canvas></div>
-          <div class="pp-pipe">
-            <span class="label" style="color:var(--fg)">Pipeline</span>
-            <div class="pp-step"><span>01</span><span><b>Detect</b> · 17 keypoints per frame in each clip</span><span class="ok">✓</span></div>
-            <div class="pp-step"><span>02</span><span><b>Lift</b> · 2D keypoints to a 3D skeleton</span><span class="ok">✓</span></div>
-            <div class="pp-step"><span>03</span><span><b>Align</b> · root, body scale, then time warp by stroke phase</span><span class="ok">✓</span></div>
-            <div class="pp-step"><span>04</span><span><b>Compare</b> · joint deviation and stroke metrics</span><span class="ok">✓</span></div>
-          </div>
-        </div>
-        <div class="pp-stage"><canvas aria-label="3D view of both players. It plays side by side, then slides the pro onto you. Drag to orbit the camera."></canvas></div>
-        <div class="pp-now"><span class="label">Now</span><p data-o="pp-now">Side by side.</p></div>
-        <div class="pp-time">
-          <canvas aria-hidden="true"></canvas>
-          <input type="range" id="pp-scrub" min="0" max="1000" value="0" aria-label="Stroke timeline">
-        </div>
-        <div class="readouts">
-          <div class="readout pp-metric"><span class="label">Elbow angle at contact</span><b data-m="elbow">—</b><small data-m="elbow-d"></small></div>
-          <div class="readout pp-metric"><span class="label">Shoulder turn, backswing</span><b data-m="turn">—</b><small data-m="turn-d"></small></div>
-          <div class="readout pp-metric"><span class="label">Contact ahead of hips</span><b data-m="ahead">—</b><small data-m="ahead-d"></small></div>
-          <div class="readout pp-metric"><span class="label">Knee bend at contact</span><b data-m="knee">—</b><small data-m="knee-d"></small></div>
-        </div>
-        <div class="fig-foot">
-          <span class="label">Plays side by side, then overlays · drag to orbit · scrub to step through phases</span>
-          <span class="spacer" style="flex:1"></span>
-          <span class="label">Synthetic motion data · illustrative</span>
-        </div>
+        <canvas class="flow-cv" role="img" aria-label="Before: stock data scattered across Shopify, ShipStation, Excel and handwritten notes. After: the same SKUs in one workflow, with an LLM reporting which ones take up too much space."></canvas>
+        <div class="fig-foot"><span class="label">Each square stands for a SKU</span><span class="spacer" style="flex:1"></span><span class="label">Illustration · not real counts</span></div>
       </figure>
-      <p class="fig-caption"><span class="label">How to read it</span><span>The view plays both strokes side by side, then slides the pro onto you. In the overlay the pro is the gray body and you are the white line: green joints sit within 10 cm of the pro's, and a line runs from each other joint to where the pro's is. Click a view, the camera or the timeline to take over. The chart under the view shows how far apart the two bodies are at every moment. Values read You / Pro.</span></p>
     </div>
   </section>
 
-  <section class="case-sec">
+  <section class="case-sec band-inv st-sec" aria-labelledby="wheel-stages">
     <div class="wrap">
       <div class="sec-head">
-        <p class="label">How it works</p>
-        <h2 class="rv">From phone video to a measurable stroke.</h2>
+        <p class="label">The project</p>
+        <h2 class="rv" id="wheel-stages">From the first ask to who owns it.</h2>
       </div>
-      <div class="how">
-        <div><span class="label">01 · Reconstruct</span><h3>Video to 3D skeleton</h3><p>A pose model finds keypoints in every frame, and a lifting model turns them into a 3D skeleton for each player.</p></div>
-        <div><span class="label">02 · Align</span><h3>Same size, same moment</h3><p>Both skeletons are centered and scaled to the same body, then time-warped so each stroke phase lines up.</p></div>
-        <div><span class="label">03 · Compare</span><h3>Differences you can act on</h3><p>Joint-by-joint deviation and stroke metrics point to the specific change to practice next.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="case-sec" hidden>
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="label">Outcome</p>
-        <h2 class="rv">Results.</h2>
-      </div>
-      <div class="results">
-        <div class="result"><b>XX</b><p>players or sessions analyzed. Replace with your number.</p></div>
-        <div class="result"><b>XX fps</b><p>reconstruction speed on consumer hardware. Replace with your number.</p></div>
-        <div class="result"><b>XX mm</b><p>mean joint error against a reference capture. Replace with your number.</p></div>
+      <!-- Anything between draft markers shows in the private preview only; build.sh strips it from deploy/. -->
+        <ol class="st-flow" data-stages>
+        <li class="st-step">
+          <span class="st-bar" aria-hidden="true"></span><span class="st-dot" aria-hidden="true"></span>
+          <div class="st-name"><span class="how-n">01</span><h3>Scope</h3><span class="label">What they asked for</span></div>
+          <div class="st-body">
+            <p>The client manages 100+ SKUs. Some sold out before the next batch arrived. Others sat in the warehouse unsold for months.</p>
+            <p>With rents going up, they wanted to use their warehouse space more efficiently.</p>
+          </div>
+        </li>
+        <li class="st-step">
+          <span class="st-bar" aria-hidden="true"></span><span class="st-dot" aria-hidden="true"></span>
+          <div class="st-name"><span class="how-n">02</span><h3>Learn</h3><span class="label">What I found</span></div>
+          <div class="st-body">
+            <p>The data was spread across Excel spreadsheets, Shopify, ShipStation and handwritten notes. I spent three weeks across their teams, learning every way goods come in and go out.</p>
+            <dl class="st-io"><div><dt class="label">Goods in</dt><dd>Import, trade, return</dd></div><div><dt class="label">Goods out</dt><dd>On-site pickup, online sales, bulk contract orders</dd></div></dl>
+          </div>
+        </li>
+        <li class="st-step">
+          <span class="st-bar" aria-hidden="true"></span><span class="st-dot" aria-hidden="true"></span>
+          <div class="st-name"><span class="how-n">03</span><h3>Build</h3><span class="label">What I built</span></div>
+          <div class="st-body">
+            <p>One piece of software that brings it all into a single workflow.</p>
+            <p>It reads from their existing online storefronts. AI parses the update instructions people write, so the data stays integrated and online.</p>
+            <p>It took me two months to build.</p>
+          </div>
+        </li>
+        <li class="st-step">
+          <span class="st-bar" aria-hidden="true"></span><span class="st-dot" aria-hidden="true"></span>
+          <div class="st-name"><span class="how-n">04</span><h3>Go live</h3><span class="label">What changed</span></div>
+          <div class="st-body">
+            <p>With the data clean and structured, an LLM could write replenishment reports easily. It can point at products like these:</p>
+            <blockquote class="st-quote">These SKUs are selling great, but the space they take up puts you below average margins.</blockquote>
+            <dl class="st-stats">
+              <div><dt class="label">In operation</dt><dd>1 year</dd></div>
+              <div><dt class="label">SKUs cut</dt><dd>30%</dd></div>
+              <div><dt class="label">Effective warehouse space</dt><dd>+28%</dd></div>
+            </dl>
+          </div>
+        </li>
+        <li class="st-step st-last">
+          <span class="st-bar" aria-hidden="true"></span><span class="st-dot" aria-hidden="true"></span>
+          <div class="st-name"><span class="how-n">05</span><h3>Hand over</h3><span class="label">What the client owns</span></div>
+          <div class="st-body">
+            <p class="st-own"><b>100%</b><span>Software owned by the client</span></p>
+            <span class="st-ownbar" aria-hidden="true"></span>
+          </div>
+        </li>
+        </ol>
+      <div class="how-cta">
+        <p>Stock data in spreadsheets, storefronts and notes? I start by putting it in one place.</p>
+        <a class="btn" href="#start">Start a project <span class="arrow">→</span></a>
       </div>
     </div>
   </section>
@@ -1367,28 +1297,67 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
         <p class="label">Demo</p>
         <h2 class="rv">See it running.</h2>
       </div>
-      <!-- DEMO: put an .mp4 path, YouTube link or Loom link in data-demo-src -->
-      <div class="demo-slot" data-demo-src="">
-        <div class="demo-empty">
-          <span class="plus">+</span>
-          <span class="label">Demo video goes here</span>
-          <p>Add a screen recording or walkthrough by setting <code>data-demo-src</code> on this block to an .mp4 file, a YouTube link or a Loom link.</p>
+      <figure class="fig demo-fig" style="margin:0">
+        <div class="demo-slot" data-demo-src="media/inventory-ops-demo.mp4" data-poster="media/inventory-ops-demo.jpg" data-title="Inventory Ops prototype demo"></div>
+        <div class="fig-foot">
+          <span class="label">Prototype · AI inventory planning across 4 warehouses</span>
+          <span class="spacer" style="flex:1"></span>
+          <span class="label">2 min · no sound</span>
         </div>
-      </div>
+      </figure>
     </div>
   </section>
 
-  <div class="wrap"><a class="next-case" href="#aws"><span><span class="label">Next · 01 / 03</span><h2 style="margin-top:12px">AWS</h2></span><span class="arrow">→</span></a></div>
+  <div class="wrap"><a class="next-case" href="#data-checks"><span><span class="label">Next · 02 / 03</span><h2 style="margin-top:12px">Faster data checks</h2></span><span class="arrow">→</span></a></div>
+</main>
+
+<main data-view="pingpong-3d" hidden>
+  <div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="#work">← All work</a></nav>
+  </div>
+
+  <section class="case-hero">
+    <div class="wrap">
+      <div class="idx"><span class="label">Case 03 / 03</span></div>
+      <h1>Table tennis video turned into 3D movement data.</h1>
+      <p class="lede">PingPong 3D was a closed-source research project. Our models turned ordinary videos of table tennis players into 3D body positions and stroke measurements. AI agents then read those numbers and suggested what each player should change.</p>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Stroke comparison">
+    <div class="wrap">
+      <figure class="fig" data-viz="ping" style="margin:0">
+        <div class="pp-stage"><canvas role="img" aria-label="Two 3D stick figures, a player and a pro, play the same table tennis stroke side by side. They slide together and overlap, then separate again, on a loop."></canvas></div>
+        <div class="fig-foot">
+          <span class="label">A player and a pro, side by side, then overlapped</span>
+          <span class="spacer" style="flex:1"></span>
+          <span class="label">Made-up motion data · illustration only</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="case-sec" aria-label="Demo">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Demo</p>
+        <h2 class="rv">See it running.</h2>
+      </div>
+      <div class="demo-slot" data-demo-src="https://youtu.be/89CheqkfeQA" data-title="PingPong 3D demo"></div>
+    </div>
+  </section>
+
+  <div class="wrap"><a class="next-case" href="#ecommerce"><span><span class="label">Next · 01 / 03</span><h2 style="margin-top:12px">Local <span style="white-space:nowrap">e-commerce</span> business</h2></span><span class="arrow">→</span></a></div>
 </main>
 
 <main data-view="start" hidden>
   <section class="start band-inv" aria-labelledby="start-h">
     <div class="wrap">
-      <nav class="crumbs label" aria-label="Breadcrumb"><a href="#top">← Home</a><span>/</span><span>Start an engagement</span></nav>
+      <nav class="crumbs label" aria-label="Breadcrumb"><a href="#top">← Home</a><span>/</span><span>Start a project</span></nav>
     </div>
     <div class="wrap start-grid">
       <div class="start-copy">
-        <p class="label">Start an engagement</p>
+        <p class="label">Start a project</p>
         <h1 id="start-h">Tell me about your business.</h1>
       </div>
 
@@ -1399,13 +1368,13 @@ input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; background: v
         <div class="field"><label class="label" for="f-industry">Industry</label><input id="f-industry" name="industry" type="text" placeholder="e.g. retail, logistics"></div>
         <div class="field"><label class="label" for="f-when">When would you want to start?</label>
           <select id="f-when" name="timeline"><option value="">Select…</option><option>As soon as a slot opens</option><option>Next 1–3 months</option><option>3–6 months out</option><option>Just exploring</option></select></div>
-        <div class="field"><label class="label" for="f-kind">What kind of engagement?</label>
+        <div class="field"><label class="label" for="f-kind">What kind of project?</label>
           <select id="f-kind" name="kind"><option value="">Select…</option><option>One flat-rate project</option><option>A project, then ongoing support</option><option>Not sure yet, let's talk</option></select></div>
         <div class="field field-wide"><label class="label" for="f-what">What would you want built? <em>Optional</em></label>
           <textarea id="f-what" name="message" rows="4" placeholder="A sentence or two about what's slowing you down, or what you'd want AI to do."></textarea></div>
         <div class="field field-wide"><label class="label" for="f-source">How did you hear about me? <em>Optional</em></label><input id="f-source" name="source" type="text"></div>
         <div class="field-wide start-submit">
-          <button class="btn" type="submit">Start an engagement <span class="arrow">→</span></button>
+          <button class="btn" type="submit">Send <span class="arrow">→</span></button>
           <p class="start-note">Sends from your email app, to <a href="mailto:robindingwa@gmail.com">robindingwa@gmail.com</a>.</p>
         </div>
         <p class="field-wide start-err" id="start-err" role="alert" hidden></p>
@@ -1553,8 +1522,8 @@ const VK = (() => {
 window.VIZ = window.VIZ || {};
 
 /* ============================================================
-   HERO — a dot-matrix terrain scanned from far to near. Three
-   "deployment sites" ride the terrain and light up as the scan passes.
+   HERO — a dot-matrix terrain scanned from far to near. Background
+   only: the hero's words say who I am, so nothing here is labeled.
    ============================================================ */
 VIZ.hero = function (el) {
   const s = VK.canvas(el, () => { if (VK.reduce) draw(0, 4.2); });
@@ -1577,11 +1546,6 @@ VIZ.hero = function (el) {
 
   const COLS = 96, ROWS = 64, X0 = -16, X1 = 16, Z0 = 2.2, Z1 = 42, EYE = 3.1, PITCH = 0.13;
   const cp = Math.cos(PITCH), sp = Math.sin(PITCH);
-  const sites = [
-    { x: 5.2, z: 9.5, a: '01 · AWS', b: 'INTEGRITY REPORTS', lit: -9 },
-    { x: 9.6, z: 19, a: '02 · WHEEL DEPOT', b: 'OPERATIONS MAP', lit: -9 },
-    { x: 6.6, z: 31, a: '03 · PINGPONG 3D', b: 'MOTION ANALYSIS', lit: -9 },
-  ];
   let camX = 0, mx = 0;
   window.addEventListener('pointermove', e => { mx = (e.clientX / window.innerWidth - 0.5) * 2; }, { passive: true });
 
@@ -1623,28 +1587,6 @@ VIZ.hero = function (el) {
       }
     }
 
-    const showLabels = w > 820;
-    for (const st of sites) {
-      if (Math.abs(st.z - scanZ) < 0.6) st.lit = t;
-      const p = project(st.x, height(st.x, st.z, off), st.z);
-      if (!p) continue;
-      const k = Math.max(0, 1 - (t - st.lit) / 5);
-      const a = 0.4 + 0.6 * k;
-      VK.rect(ctx, p.x - 4, p.y - 4, 8, 8, a);
-      if (k > 0.7) VK.fill(ctx, p.x - 2, p.y - 2, 4, 4, a);
-      if (k > 0) {
-        const rr = 4 + (1 - k) * 18;
-        VK.rect(ctx, p.x - rr, p.y - rr, rr * 2, rr * 2, k * 0.35);
-      }
-      if (!showLabels) continue;
-      const top = p.y - 64;
-      VK.line(ctx, p.x + 0.5, p.y - 5, p.x + 0.5, top, a * 0.6);
-      VK.line(ctx, p.x, top + 0.5, p.x + 14, top + 0.5, a * 0.6);
-      VK.text(ctx, st.a, p.x + 20, top - 6, { size: 10, alpha: a });
-      VK.text(ctx, st.b, p.x + 20, top + 8, { size: 9, alpha: a * 0.6 });
-    }
-
-    VK.text(ctx, `SCAN Z ${Math.max(0, scanZ).toFixed(1).padStart(5, '0')}`, w - 24, h - 28, { size: 9, align: 'right', alpha: 0.35 });
   }
 
   if (VK.reduce) return;
@@ -1652,9 +1594,9 @@ VIZ.hero = function (el) {
 };
 
 /* ============================================================
-   FIG. 01 — AWS integrity report service.
-   A: fan out to all 8 subsystems and pull full snapshots.
-   B: query the metadata index, scan rows, fetch only changed ones.
+   FIG. 01 — data checks that only look at what changed.
+   A: read and compare all 8 chunks, every run.
+   B: read the change list, then check only the chunks that changed.
    Both runs get the same 3 fetch slots and the same simulated
    bandwidth, so extra fetches show up as queueing and payload
    volume shows up as time. Each panel carries its own numbers;
@@ -1662,8 +1604,8 @@ VIZ.hero = function (el) {
    headless forecast gives the exact finish times that scale the
    dashboard before the live run ends.
    ============================================================ */
-VIZ.aws = function (root) {
-  const NAMES = ['IDENTITY', 'BILLING', 'INVENTORY', 'STORAGE', 'NETWORK', 'COMPUTE', 'AUDIT LOG', 'CONFIG'];
+VIZ.chk = function (root) {
+  const NAMES = ['CHUNK 1', 'CHUNK 2', 'CHUNK 3', 'CHUNK 4', 'CHUNK 5', 'CHUNK 6', 'CHUNK 7', 'CHUNK 8'];
   const N = NAMES.length;
   const SLOTS = 3;      // fetches the service may run at once
   const CAP = 360;      // MB/s shared by all transfers in one run
@@ -1682,9 +1624,9 @@ VIZ.aws = function (root) {
   const sA = VK.canvas(root.querySelector('[data-c="a"]'));
   const sB = VK.canvas(root.querySelector('[data-c="b"]'));
   const sG = VK.canvas(root.querySelector('[data-c="gantt"]'));
-  const tip = root.querySelector('.aws-tip');
-  const tbody = root.querySelector('.aws-table tbody');
-  const slider = root.querySelector('#aws-changed');
+  const tip = root.querySelector('.chk-tip');
+  const tbody = root.querySelector('.chk-table tbody');
+  const slider = root.querySelector('#chk-changed');
   const outK = root.querySelector('[data-out="changed"]');
   const runBtns = [...root.querySelectorAll('[data-act="run"]')];
   const outs = {}, bars = {};
@@ -1799,7 +1741,7 @@ VIZ.aws = function (root) {
     runBtns.forEach(b => b.classList.remove('ready'));
     setKV('k-time', '<span class="wait">Measuring…</span>', 'pending');
     outs['k-mb'].hidden = outs['k-req'].hidden = outs.note.hidden = true;
-    setOut('b-how', k ? `Checks one index, fetches the ${k} that changed` : 'Checks one index, fetches nothing');
+    setOut('b-how', k ? `Reads the change list, checks the ${k} that changed` : 'Reads the change list, checks nothing');
     if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="empty">Fills in when both runs finish.</td></tr>';
     hover = null; if (tip) tip.hidden = true;
   }
@@ -1836,12 +1778,12 @@ VIZ.aws = function (root) {
 
     // column headers
     const hy = L.ty - 14;
-    VK.text(ctx, 'SERVICE', L.sx, hy, { size: 9, alpha: 0.4 });
-    VK.text(ctx, `SUBSYSTEMS · ${N}`, L.bx, hy, { size: 9, alpha: 0.4 });
+    VK.text(ctx, 'CHECK', L.sx, hy, { size: 9, alpha: 0.4 });
+    VK.text(ctx, `CHUNKS · ${N}`, L.bx, hy, { size: 9, alpha: 0.4 });
     if (S.opt) {
       VK.font(ctx, 9);
-      const lab = ['METADATA INDEX', 'INDEX'].find(x => L.tx0 + ctx.measureText(x).width <= L.bx - 12);
-      VK.text(ctx, lab || 'INDEX', L.tx0, hy, { size: 9, alpha: 0.75 });
+      const lab = ['CHANGE LIST', 'CHANGES'].find(x => L.tx0 + ctx.measureText(x).width <= L.bx - 12);
+      VK.text(ctx, lab || 'CHANGES', L.tx0, hy, { size: 9, alpha: 0.75 });
     }
 
     // paths: white while a fetch is in flight, green once its data has landed
@@ -1872,7 +1814,7 @@ VIZ.aws = function (root) {
         VK.text(ctx, hash, L.tx0 + 8, y, { size: 9, alpha, color });
         if (d && !scanning) {
           const got = S.subs[i].st === 'done';
-          if (d === 'FETCH') VK.tag(ctx, got ? '✓ FETCH' : 'FETCH', L.tx1 - 6, y, { align: 'right', size: 8, alpha: got ? VK.ok(1) : 1 });
+          if (d === 'FETCH') VK.tag(ctx, got ? '✓ CHECK' : 'CHECK', L.tx1 - 6, y, { align: 'right', size: 8, alpha: got ? VK.ok(1) : 1 });
           else VK.tag(ctx, 'SKIP', L.tx1 - 6, y, { align: 'right', size: 8, outline: true, alpha: 0.4 });
         }
       }
@@ -1897,7 +1839,7 @@ VIZ.aws = function (root) {
       if (skip) stx = 'SKIP';
       else if (queued) { const n = S.queue.indexOf(i) + 1; stx = longQ ? `QUEUED #${n}` : `#${n}`; } // place in line
       else if (st === 'req') stx = '···';
-      else if (st === 'proc') stx = 'BUILD';
+      else if (st === 'proc') stx = 'READ';
       else if (st === 'send') { stx = `${Math.round(u.sent)}MB`; probe = '000MB'; }
       else if (st === 'land' || done) { stx = `${SUB[i].mb}MB`; probe = done ? '✓ 000MB' : '000MB'; }
       VK.font(ctx, 9);
@@ -1944,24 +1886,24 @@ VIZ.aws = function (root) {
     if (done) VK.fill(ctx, L.sx, L.sy, L.sw, L.sh, VK.ok(0.08));
     VK.rect(ctx, L.sx, L.sy, L.sw, L.sh, done ? VK.ok(0.95) : 0.95);
     VK.corners(ctx, L.sx - 4, L.sy - 4, L.sw + 8, L.sh + 8, 5, done ? VK.ok(0.6) : 0.5);
-    VK.text(ctx, 'INTEGRITY', L.sx + 10, L.sy + 18, { size: 10, alpha: 1 });
-    VK.text(ctx, 'REPORT SVC', L.sx + 10, L.sy + 32, { size: 10, alpha: 1 });
+    VK.text(ctx, 'DATA', L.sx + 10, L.sy + 18, { size: 10, alpha: 1 });
+    VK.text(ctx, 'CHECK', L.sx + 10, L.sy + 32, { size: 10, alpha: 1 });
     const tg = targets(S);
-    let line = 'QUERY INDEX';
+    let line = 'READ CHANGES';
     if (S.phase === 'scan') line = `SCAN ${Math.max(0, S.scan) + 1}/${N}`;
-    if (S.phase === 'fetch') line = `FETCH ${tg.filter(i => S.subs[i].st === 'done').length}/${tg.length}`;
+    if (S.phase === 'fetch') line = `CHECK ${tg.filter(i => S.subs[i].st === 'done').length}/${tg.length}`;
     if (S.phase === 'merge') line = `MERGE ${Math.round((S.mergeT / S.mergeDur) * 100)}%`;
     if (done) VK.text(ctx, '✓ READY', L.sx + 10, L.sy + L.sh - 16, { size: 9, color: VK.ok(1) });
     else VK.text(ctx, line, L.sx + 10, L.sy + L.sh - 16, { size: 9, alpha: 0.65 });
     if (S.phase === 'merge') VK.fill(ctx, L.sx, L.sy + L.sh - 3, L.sw * (S.mergeT / S.mergeDur), 3, 0.95);
     if (done) {
       VK.fill(ctx, L.sx, L.sy + L.sh - 3, L.sw, 3, VK.ok(0.95));
-      VK.tag(ctx, `REPORT · ${S.doneAt.toFixed(1)}s`, L.sx, L.sy + L.sh + 18, { size: 9, alpha: VK.ok(1) });
+      VK.tag(ctx, `DONE · ${S.doneAt.toFixed(1)}s`, L.sx, L.sy + L.sh + 18, { size: 9, alpha: VK.ok(1) });
     }
   }
 
   /* ---------- fetch timeline (Gantt) ---------- */
-  const LANES = ['SERVICE', 'SLOT 1', 'SLOT 2', 'SLOT 3'];
+  const LANES = ['CHECK', 'SLOT 1', 'SLOT 2', 'SLOT 3'];
   function drawGantt(s) {
     const { ctx } = s;
     if (!s.w) return;
@@ -2017,7 +1959,7 @@ VIZ.aws = function (root) {
         hits.push({ gi: g.gi, kind, x0: x0 - 2, x1: x1 + 2, y0: stop - 3, y1: stop + BH + 3 });
         if (isHover(g.gi, kind)) VK.rect(ctx, x0 - 2, stop - 2, x1 - x0 + 4, BH + 4, 1);
       };
-      if (S.opt) svc('idx', 'INDEX SCAN', 0, S.phase === 'index' || S.phase === 'scan' ? tNow : S.idxEnd);
+      if (S.opt) svc('idx', 'CHANGE LIST', 0, S.phase === 'index' || S.phase === 'scan' ? tNow : S.idxEnd);
       if (S.phase === 'merge' || S.phase === 'done') svc('merge', 'MERGE', S.mergeT0, tNow);
 
       // fetches: request + build in gray, then transfer, green with a check once fetched
@@ -2068,12 +2010,12 @@ VIZ.aws = function (root) {
     const row = (a, b) => `<div class="r"><span>${a}</span><span>${b}</span></div>`;
     if (h.kind === 'idx') {
       const end = S.phase === 'index' || S.phase === 'scan' ? S.t : S.idxEnd;
-      return `<b>INDEX SCAN</b><div class="sub">${run} · service</div>${row('Rows read', `${N}`)}${row('Decision', `fetch ${k} · skip ${N - k}`)}${row('Took', sec(end))}`;
+      return `<b>CHANGE LIST</b><div class="sub">${run} · check</div>${row('Rows read', `${N}`)}${row('Decision', `check ${k} · skip ${N - k}`)}${row('Took', sec(end))}`;
     }
     if (h.kind === 'merge') {
       const end = S.phase === 'done' ? S.doneAt : S.t;
-      const parts = S.opt ? `${k} fetched · ${N - k} carried` : `${N} fetched`;
-      return `<b>MERGE</b><div class="sub">${run} · service</div>${row('Sections', parts)}${row('Took', sec(end - S.mergeT0))}${S.phase === 'done' ? row('Report ready', `<span class="good">✓ ${sec(S.doneAt)}</span>`) : ''}`;
+      const parts = S.opt ? `${k} checked · ${N - k} reused` : `${N} checked`;
+      return `<b>MERGE</b><div class="sub">${run} · check</div>${row('Sections', parts)}${row('Took', sec(end - S.mergeT0))}${S.phase === 'done' ? row('Done', `<span class="good">✓ ${sec(S.doneAt)}</span>`) : ''}`;
     }
     const u = S.subs[h.i], now = S.t;
     if (!u || u.t0 < 0) return '';
@@ -2081,9 +2023,9 @@ VIZ.aws = function (root) {
     const xfer = u.tSend >= 0 ? (u.t1 >= 0 ? u.t1 : now) - u.tSend : 0;
     return `<b>${SUB[h.i].name}</b><div class="sub">${run} · slot ${u.slot + 1}</div>`
       + row('Waited for a slot', wait > 0.005 ? sec(wait) : 'No wait')
-      + row('Request + build', sec(build))
+      + row('Read', sec(build))
       + row('Transfer', u.tSend < 0 ? 'Not started' : `${sec(xfer)} · ${fmtMB(u.sent)} MB`)
-      + row('Fetched by', u.st === 'done' ? `<span class="good">✓ ${sec(u.t1)}</span>` : 'In progress');
+      + row('Checked by', u.st === 'done' ? `<span class="good">✓ ${sec(u.t1)}</span>` : 'In progress');
   }
   function tipFill() { const html = tipHTML(hover); if (tip._h !== html) { tip.innerHTML = html; tip._h = html; } }
   function onTip(e) {
@@ -2121,10 +2063,10 @@ VIZ.aws = function (root) {
     const cut = A.mb ? 1 - B.mb / A.mb : 0;
     setKV('k-mb', cut > 0.005 ? `${Math.round(cut * 100)}%<small>less data</small>` : 'Same<small>data</small>', cut > 0.005 ? 'good' : '');
     const df = fetched(A) - fetched(B);
-    setKV('k-req', df > 0 ? `${df}<small>fewer fetches</small>` : 'Same<small>fetches</small>', df > 0 ? 'good' : '');
+    setKV('k-req', df > 0 ? `${df}<small>fewer chunks checked</small>` : 'Same<small>chunks checked</small>', df > 0 ? 'good' : '');
     outs['k-mb'].hidden = outs['k-req'].hidden = false;
-    const note = k === 0 ? 'Nothing changed, so After skipped every fetch.'
-      : r <= 0.95 ? 'Everything changed, so the index check only adds time.' : '';
+    const note = k === 0 ? 'Nothing changed, so After skipped every chunk.'
+      : r <= 0.95 ? 'Everything changed, so reading the change list only adds time.' : '';
     setOut('note', note); outs.note.hidden = !note;
   }
   function fillTable() {
@@ -2133,7 +2075,7 @@ VIZ.aws = function (root) {
     const d = u => (u.t1 < 0 ? 'Skipped' : sec(u.t1));
     tbody.innerHTML = SUB.map((s, i) => `<tr><th scope="row">${s.name}</th><td>${s.mb}</td><td>${changed.has(i) ? 'Yes' : 'No'}</td><td>${w(A.subs[i])}</td><td>${d(A.subs[i])}</td><td>${w(B.subs[i])}</td><td>${d(B.subs[i])}</td></tr>`).join('')
       + `<tr class="tot"><th scope="row">Data pulled</th><td></td><td></td><td></td><td>${fmtMB(A.mb)} MB</td><td></td><td>${fmtMB(B.mb)} MB</td></tr>`
-      + `<tr class="tot"><th scope="row">Report ready</th><td></td><td>${k} of ${N}</td><td></td><td>${sec(A.doneAt)}</td><td></td><td>${sec(B.doneAt)}</td></tr>`;
+      + `<tr class="tot"><th scope="row">Done</th><td></td><td>${k} of ${N}</td><td></td><td>${sec(A.doneAt)}</td><td></td><td>${sec(B.doneAt)}</td></tr>`;
   }
   function finish() {
     finished = true;
@@ -2167,577 +2109,105 @@ VIZ.aws = function (root) {
 };
 
 /* ============================================================
-   FIG. 02 — Wheel Depot operations map.
-   Dot-matrix US map (Albers equal-area), 8 warehouses, stock health
-   per product, shipments that move on approval. The agent lives in
-   wheel-agent.js and talks to this file through `api`.
+   E-COMMERCE CASE, THE SELLING POINT — scattered stock data becomes one
+   workflow, and an LLM reads the result. Each square stands for a SKU.
+   Before: squares scattered round four places. After: the same squares
+   in one table, and the report the LLM can write from it.
    ============================================================ */
-VIZ.wheel = function (root) {
-  const SKUS = [
-    { id: 'A17', name: '17" alloy', unit: 120, lead: 7 },
-    { id: 'A18', name: '18" alloy', unit: 145, lead: 7 },
-    { id: 'F20', name: '20" forged', unit: 410, lead: 14 },
-    { id: 'W16', name: 'Winter 215/60R16', unit: 68, lead: 6 },
-  ];
-  // per product: [units on hand, units sold per day]
-  const BASE = [
-    { id: 'SEA-01', city: 'Seattle, WA', lon: -122.33, lat: 47.61, s: { A17: [420, 14], A18: [260, 10], F20: [95, 3], W16: [150, 26] } },
-    { id: 'LAX-01', city: 'Los Angeles, CA', lon: -118.24, lat: 34.05, s: { A17: [900, 30], A18: [610, 24], F20: [40, 9], W16: [480, 2] } },
-    { id: 'PHX-01', city: 'Phoenix, AZ', lon: -112.07, lat: 33.45, s: { A17: [410, 12], A18: [520, 9], F20: [120, 3], W16: [700, 2] } },
-    { id: 'DEN-01', city: 'Denver, CO', lon: -104.99, lat: 39.74, s: { A17: [310, 10], A18: [210, 8], F20: [60, 2], W16: [90, 34] } },
-    { id: 'DAL-01', city: 'Dallas, TX', lon: -96.8, lat: 32.78, s: { A17: [640, 22], A18: [980, 18], F20: [150, 6], W16: [1100, 4] } },
-    { id: 'CHI-01', city: 'Chicago, IL', lon: -87.63, lat: 41.88, s: { A17: [540, 20], A18: [410, 16], F20: [130, 5], W16: [100, 48] } },
-    { id: 'ATL-01', city: 'Atlanta, GA', lon: -84.39, lat: 33.75, s: { A17: [500, 18], A18: [120, 20], F20: [140, 5], W16: [260, 6] } },
-    { id: 'EWR-01', city: 'Newark, NJ', lon: -74.17, lat: 40.73, s: { A17: [700, 24], A18: [500, 19], F20: [400, 8], W16: [280, 40] } },
-  ];
-  const SITES = BASE.map(({ id, city, lon, lat }) => ({ id, city, lon, lat }));
-  const SUPPLIER = { id: 'SUPPLIER', city: 'Supplier DC, Memphis', lon: -90.05, lat: 35.15 };
-  const DAY_RATE = 1.15; // simulated days per second while shipments move
-
-  // Lower-48 outline, lon/lat pairs, clockwise from Cape Flattery.
-  const US = [-124.7,48.4,-123.3,49,-95.15,49,-95.15,49.38,-94.8,49.3,-94.6,48.7,-93.2,48.6,-92,48.4,-90.8,48.2,-89.6,48,-88.4,48.3,-86,47.6,-84.8,46.9,-84.4,46.5,-83.6,46.1,-82.5,45.3,-82.1,43.6,-82.4,43,-82.5,42.6,-83.1,42.05,-82.5,41.7,-81,42.2,-79.8,42.5,-78.9,42.9,-79.05,43.3,-77.5,43.6,-76.3,43.6,-76.2,44.2,-75.3,44.9,-74.7,45,-71.5,45,-71.1,45.3,-70.3,45.9,-70,46.7,-69.2,47.45,-68.3,47.35,-67.8,47.07,-67.8,45.7,-67.4,45.15,-67,44.8,-68.2,44.3,-69.8,43.8,-70.7,43.1,-70.6,42.65,-71,42.3,-70.5,41.8,-70,42.05,-69.95,41.65,-70.6,41.5,-71.4,41.45,-72.9,41.25,-73.6,41,-74,40.55,-74,40.45,-74.1,39.75,-74.9,38.95,-75.05,38.45,-75.24,38.03,-75.6,37.5,-75.95,37.1,-75.98,36.9,-75.75,36.2,-75.5,35.6,-75.52,35.23,-76,35,-76.53,34.6,-77.4,34.5,-77.95,33.85,-78.9,33.6,-79.2,33.2,-79.9,32.7,-80.7,32.25,-81.1,31.85,-81.3,31.2,-81.45,30.4,-81.2,29.6,-80.6,28.4,-80.4,27.6,-80.05,26.7,-80.15,25.8,-80.4,25.2,-80.9,25.1,-81.15,25.35,-81.75,26.05,-81.9,26.6,-82.6,27.4,-82.75,27.95,-82.65,28.6,-82.75,29.05,-83.6,29.9,-84.3,30.05,-85,29.65,-85.4,29.68,-86,30.2,-86.5,30.4,-87.5,30.3,-88.05,30.3,-88.5,30.35,-89.4,30.25,-89.6,30.18,-89.7,29.9,-89.4,29.25,-89.15,29,-89.6,29.35,-90.2,29.1,-90.8,29.05,-91.4,29.3,-92.3,29.55,-93.3,29.75,-93.85,29.7,-94.7,29.35,-95.1,29.1,-95.6,28.75,-96.4,28.4,-96.8,28.1,-97.2,27.7,-97.35,27.2,-97.4,26.5,-97.15,25.95,-98.2,26.05,-99.1,26.45,-99.5,27.5,-100.3,28.25,-100.9,29.35,-101.4,29.77,-102.4,29.77,-102.7,29.7,-103.1,28.98,-103.4,29.05,-104,29.35,-104.5,29.65,-104.7,30.2,-105,30.7,-106.4,31.75,-106.53,31.78,-108.21,31.78,-108.21,31.33,-111.07,31.33,-114.82,32.5,-114.72,32.72,-117.12,32.53,-117.25,32.85,-117.4,33.2,-117.9,33.6,-118.3,33.72,-118.5,34,-118.9,34.03,-119.5,34.4,-120,34.45,-120.62,34.57,-120.65,35.1,-121,35.5,-121.9,36.3,-121.95,36.6,-122,36.95,-122.4,37.2,-122.5,37.75,-123,38,-123,38.3,-123.7,38.95,-123.8,39.6,-124.35,40.4,-124.1,41,-124.2,41.75,-124.5,42.8,-124.15,43.7,-124,44.6,-123.95,45.5,-123.95,46.2,-124.05,46.6,-124.15,47,-124.4,47.7];
-
-  // Albers equal-area conic for the contiguous US
-  const D = Math.PI / 180, F1 = 29.5 * D, F2 = 45.5 * D, F0 = 37.5 * D, L0 = -96 * D;
-  const NN = (Math.sin(F1) + Math.sin(F2)) / 2, CC = Math.cos(F1) ** 2 + 2 * NN * Math.sin(F1);
-  const R0 = Math.sqrt(CC - 2 * NN * Math.sin(F0)) / NN;
-  const alb = (lon, lat) => { const r = Math.sqrt(CC - 2 * NN * Math.sin(lat * D)) / NN, th = NN * (lon * D - L0); return [r * Math.sin(th), R0 - r * Math.cos(th)]; };
-  const unalb = (x, y) => { const dy = R0 - y, r = Math.hypot(x, dy), th = Math.atan2(x, dy); return [(L0 + th / NN) / D, Math.asin(VK.clamp((CC - (r * NN) ** 2) / (2 * NN), -1, 1)) / D]; };
-  const OUT = []; for (let i = 0; i < US.length; i += 2) OUT.push(alb(US[i], US[i + 1]));
-  const bx0 = Math.min(...OUT.map(p => p[0])), bx1 = Math.max(...OUT.map(p => p[0]));
-  const by0 = Math.min(...OUT.map(p => p[1])), by1 = Math.max(...OUT.map(p => p[1]));
-
-  const haversine = (a, b) => {
-    const dl = (b.lat - a.lat) * D, dn = (b.lon - a.lon) * D;
-    const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * D) * Math.cos(b.lat * D) * Math.sin(dn / 2) ** 2;
-    return 2 * 6371 * Math.asin(Math.sqrt(h));
-  };
-  const siteById = id => (id === 'SUPPLIER' ? SUPPLIER : SITES.find(s => s.id === id));
-  const skuById = id => SKUS.find(k => k.id === id);
-  const dist = (a, b) => haversine(siteById(a), siteById(b));
-
-  // ---- state ----
-  let inv = {};
-  const state = { sku: 'ALL', sel: 'CHI-01', hover: null, day: 0, recs: [], hoverRec: null, shipments: [], mouse: null };
-  function loadInventory() {
-    inv = {};
-    for (const b of BASE) { inv[b.id] = {}; for (const k of SKUS) inv[b.id][k.id] = { oh: b.s[k.id][0], d: b.s[k.id][1] }; }
-  }
-  loadInventory();
-  const cover = (id, sku) => inv[id][sku].oh / inv[id][sku].d;
-  const STATUS = c => (c < 5 ? 'crit' : c < 10 ? 'low' : c > 35 ? 'surplus' : 'ok');
-  const worstSku = id => SKUS.reduce((w, k) => (cover(id, k.id) < cover(id, w.id) ? k : w), SKUS[0]);
-  const viewCover = id => cover(id, state.sku === 'ALL' ? worstSku(id).id : state.sku);
-
-  // ---- canvas + projection fit ----
-  const canvas = root.querySelector('.wd-map canvas');
-  const bg = document.createElement('canvas');
-  let M = null;
-  const s = VK.canvas(canvas, () => { fit(); paintBackground(); });
-  function fit() {
-    const padX = 26, padT = 44, padB = 52;
-    const k = Math.min((s.w - padX * 2) / (bx1 - bx0), (s.h - padT - padB) / (by1 - by0));
-    const ox = (s.w - (bx1 - bx0) * k) / 2 - bx0 * k;
-    const oy = padT + ((s.h - padT - padB) - (by1 - by0) * k) / 2 + by1 * k;
-    const P = (lon, lat) => { const [x, y] = alb(lon, lat); return [ox + x * k, oy - y * k]; };
-    const poly = OUT.map(([x, y]) => [ox + x * k, oy - y * k]);
-    const pos = {}; for (const st of SITES) pos[st.id] = P(st.lon, st.lat); pos.SUPPLIER = P(SUPPLIER.lon, SUPPLIER.lat);
-    const step = s.w < 640 ? 6 : 8, dots = [];
-    for (let y = step / 2; y < s.h; y += step)
-      for (let x = step / 2; x < s.w; x += step) if (inside(x, y, poly)) dots.push(x, y);
-    M = { k, ox, oy, poly, pos, dots, step, pxPerKm: k / 6371 };
-  }
-  function inside(x, y, poly) {
-    let c = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const [xi, yi] = poly[i], [xj, yj] = poly[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-    }
-    return c;
-  }
-  // Dot field, brightened by demand around each site for the selected product.
-  function paintBackground() {
-    if (!M) return;
-    bg.width = canvas.width; bg.height = canvas.height;
-    const g = bg.getContext('2d');
-    g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-    g.fillStyle = '#000'; g.fillRect(0, 0, s.w, s.h);
-    const sig2 = (s.w * 0.075) ** 2;
-    const dem = SITES.map(st => (state.sku === 'ALL' ? SKUS.reduce((a, k) => a + inv[st.id][k.id].d, 0) : inv[st.id][state.sku].d));
-    const maxD = Math.max(...dem);
-    const sz = M.step <= 6 ? 1.2 : 1.5;
-    for (let i = 0; i < M.dots.length; i += 2) {
-      const x = M.dots[i], y = M.dots[i + 1];
-      let h = 0;
-      SITES.forEach((st, j) => { const p = M.pos[st.id], d2 = (p[0] - x) ** 2 + (p[1] - y) ** 2; h += (dem[j] / maxD) * Math.exp(-d2 / sig2); });
-      g.fillStyle = VK.col(0.13 + Math.min(1, h) * 0.42);
-      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
-    }
-    g.strokeStyle = VK.col(0.22); g.lineWidth = 1; g.beginPath();
-    M.poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke();
-  }
-
-  // ---- lanes + shipments ----
-  function ctrlPt(a, b) {
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
-    let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
-    return [mx + nx * L * 0.2, my + ny * L * 0.2];
-  }
-  const qpt = (a, c, b, t) => { const m = 1 - t; return [m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]]; };
-  function drawLane(ctx, from, to, alpha, dash, offset = 0) {
-    const a = M.pos[from], b = M.pos[to], c = ctrlPt(a, b);
-    ctx.strokeStyle = VK.col(alpha); ctx.lineWidth = 1; ctx.setLineDash(dash || []); ctx.lineDashOffset = offset;
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]); ctx.stroke();
-    ctx.setLineDash([]); ctx.lineDashOffset = 0;
-  }
-
-  // The AI mark: a four-point sparkle, the same shape the agent's cards use.
-  function spark(ctx, x, y, r, a) {
-    const k = r * 0.22;
-    ctx.beginPath();
-    ctx.moveTo(x, y - r); ctx.lineTo(x + k, y - k); ctx.lineTo(x + r, y); ctx.lineTo(x + k, y + k);
-    ctx.lineTo(x, y + r); ctx.lineTo(x - k, y + k); ctx.lineTo(x - r, y); ctx.lineTo(x - k, y - k);
-    ctx.closePath(); ctx.fillStyle = VK.col(a); ctx.fill();
-  }
-  // Dashed tag on a suggested route: dashed means not approved yet, like the card it belongs to.
-  function aiTag(ctx, str, x, y, a) {
-    VK.font(ctx, 8, 600);
-    const w = Math.round(ctx.measureText(str).width + 22), h = 15, x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
-    VK.fill(ctx, x0, y0, w, h, '#000');
-    VK.rect(ctx, x0, y0, w, h, a, 1, [2, 2]);
-    spark(ctx, x0 + 8.5, y0 + h / 2 + 0.5, 4.5, a);
-    ctx.fillStyle = VK.col(a); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(str, x0 + 16, y0 + h / 2 + 0.5);
-  }
-
-  function marker(ctx, x, y, st, t, big) {
-    const z = big ? 12 : 10, h = z / 2;
-    ctx.fillStyle = '#000'; ctx.fillRect(x - h, y - h, z, z);
-    if (st === 'surplus') VK.fill(ctx, x - h, y - h, z, z, 1);
-    else {
-      VK.rect(ctx, x - h, y - h, z, z, 1);
-      if (st === 'low' || st === 'crit') VK.fill(ctx, x - h, y, z, h, 1);
-    }
-    if (st === 'crit') { const p = (t * 0.7) % 1, r = h + 2 + p * 18; VK.rect(ctx, x - r, y - r, r * 2, r * 2, (1 - p) * 0.7); }
-  }
-
-  function draw(t) {
-    const { ctx, w, h } = s;
-    if (!w || !M) return;
-    ctx.drawImage(bg, 0, 0, w, h);
-
-    // selection crosshair
-    const sp = M.pos[state.sel];
-    VK.line(ctx, 0, Math.round(sp[1]) + 0.5, w, Math.round(sp[1]) + 0.5, 0.07);
-    VK.line(ctx, Math.round(sp[0]) + 0.5, 0, Math.round(sp[0]) + 0.5, h, 0.07);
-
-    // proposed lanes: the agent's suggestions, dashed until a person approves them
-    for (const r of state.recs) {
-      if (r.status !== 'proposed') continue;
-      const hl = state.hoverRec === r;
-      drawLane(ctx, r.from, r.to, hl ? 0.95 : 0.45, [4, 5], -t * 14);
-    }
-    // supplier node
-    const pp = M.pos.SUPPLIER;
-    ctx.save(); ctx.translate(pp[0], pp[1]); ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = '#000'; ctx.fillRect(-4, -4, 8, 8); VK.rect(ctx, -4, -4, 8, 8, 0.6); ctx.restore();
-
-    // shipments in flight
-    for (const sh of state.shipments) {
-      const a = M.pos[sh.rec.from], b = M.pos[sh.rec.to], c = ctrlPt(a, b);
-      drawLane(ctx, sh.rec.from, sh.rec.to, 0.75);
-      const p = VK.clamp((state.day - sh.t0) / (sh.t1 - sh.t0), 0, 1);
-      const [x, y] = qpt(a, c, b, p);
-      VK.fill(ctx, x - 3, y - 3, 6, 6, 1);
-      VK.text(ctx, `${sh.rec.qty} ${sh.rec.sku}`, x + 7, y - 7, { size: 9, alpha: 0.85 });
-    }
-
-    // sites: markers first, then labels placed where they don't collide (matters on phones)
-    for (const st of SITES) {
-      const [x, y] = M.pos[st.id];
-      const status = STATUS(viewCover(st.id)), on = state.hover === st.id || state.sel === st.id;
-      marker(ctx, x, y, status, t, on);
-      if (state.sel === st.id) VK.corners(ctx, x - 11, y - 11, 22, 22, 5, 0.95);
-    }
-    const boxes = SITES.map(st => [M.pos[st.id][0] - 9, M.pos[st.id][1] - 9, 18, 18]);
-    boxes.push([pp[0] - 7, pp[1] - 7, 14, 14]);
-    // each suggested route carries an "AI" tag at its midpoint; labels keep clear of the short form
-    const aiTags = [];
-    VK.font(ctx, 8, 600);
-    for (const r of state.recs) {
-      if (r.status !== 'proposed') continue;
-      const a = M.pos[r.from], b = M.pos[r.to], [x, y] = qpt(a, ctrlPt(a, b), b, 0.5);
-      const hl = state.hoverRec === r;
-      aiTags.push({ x, y, hl, str: hl ? `AI SUGGESTION · ${r.qty} ${r.sku}` : 'AI' });
-      const tw = ctx.measureText('AI').width + 22;
-      boxes.push([x - tw / 2, y - 8, tw, 16]);
-    }
-    const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-    const inside = b => b[0] >= 4 && b[0] + b[2] <= w - 4 && b[1] >= 30 && b[1] + b[3] <= h - 30;
-    const place = (x, y, bw, bh, gap = 12) => {
-      const k = [
-        { b: [x + gap, y - bh / 2, bw, bh], tx: x + gap, al: 'left' },
-        { b: [x - gap - bw, y - bh / 2, bw, bh], tx: x - gap, al: 'right' },
-        { b: [x - bw / 2, y + gap, bw, bh], tx: x, al: 'center' },
-        { b: [x - bw / 2, y - gap - bh, bw, bh], tx: x, al: 'center' },
-      ].find(c => inside(c.b) && !boxes.some(o => hit(o, c.b)));
-      if (k) boxes.push(k.b);
-      return k;
-    };
-    const first = st => (st.id === state.sel ? 2 : 0) + (st.id === state.hover ? 1 : 0);
-    for (const st of [...SITES].sort((a, b) => first(b) - first(a))) {
-      const [x, y] = M.pos[st.id];
-      const c = viewCover(st.id), status = STATUS(c), on = state.hover === st.id || state.sel === st.id;
-      const sku = state.sku === 'ALL' ? worstSku(st.id).id : state.sku;
-      const l2 = `${sku} ${c.toFixed(1)}d`;
-      VK.font(ctx, 10); const w1 = ctx.measureText(st.id).width;
-      VK.font(ctx, 9); const w2 = ctx.measureText(l2).width;
-      const L = place(x, y, Math.max(w1, w2), 26);
-      if (L) {
-        VK.text(ctx, st.id, L.tx, L.b[1] + 6, { size: 10, align: L.al, alpha: on ? 1 : 0.8 });
-        VK.text(ctx, l2, L.tx, L.b[1] + 19, { size: 9, align: L.al, alpha: status === 'crit' || status === 'low' ? 0.95 : 0.5 });
-      } else {
-        const L1 = place(x, y, w1, 12); // no room for two lines: keep the site code
-        if (L1) VK.text(ctx, st.id, L1.tx, L1.b[1] + 6, { size: 10, align: L1.al, alpha: on ? 1 : 0.8 });
-      }
-    }
-    VK.font(ctx, 8);
-    const SL = place(pp[0], pp[1], ctx.measureText('SUPPLIER DC').width, 10, 9);
-    if (SL) VK.text(ctx, 'SUPPLIER DC', SL.tx, SL.b[1] + 5, { size: 8, align: SL.al, alpha: 0.45 });
-    for (const g of aiTags.sort((a, b) => a.hl - b.hl)) aiTag(ctx, g.str, g.x, g.y, g.hl ? 1 : 0.75); // hovered tag last, on top
-
-    // chrome: title, scale bar, cursor position
-    VK.text(ctx, `8 SITES · 4 PRODUCTS · ${state.sku === 'ALL' ? 'WORST PRODUCT PER SITE' : skuById(state.sku).name.toUpperCase()}`, 16, 20, { size: 9, alpha: 0.5 });
-    const km = 500, px = km * M.pxPerKm;
-    VK.line(ctx, 16, h - 20.5, 16 + px, h - 20.5, 0.6);
-    VK.line(ctx, 16.5, h - 24, 16.5, h - 17, 0.6); VK.line(ctx, 16 + px + 0.5, h - 24, 16 + px + 0.5, h - 17, 0.6);
-    VK.text(ctx, `${km} KM`, 22 + px, h - 20, { size: 9, alpha: 0.5 });
-    if (state.mouse) {
-      const [lon, lat] = unalb((state.mouse[0] - M.ox) / M.k, (M.oy - state.mouse[1]) / M.k);
-      VK.text(ctx, `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}  ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`, w - 16, h - 20, { size: 9, align: 'right', alpha: 0.6 });
-    }
-  }
-
-  // ---- shipments clock ----
-  function tick(dt) {
-    if (!state.shipments.length) return;
-    const dd = dt * DAY_RATE;
-    state.day += dd;
-    for (const id in inv) for (const k in inv[id]) inv[id][k].oh = Math.max(0, inv[id][k].oh - inv[id][k].d * dd);
-    const arrived = state.shipments.filter(sh => state.day >= sh.t1);
-    for (const sh of arrived) {
-      inv[sh.rec.to][sh.rec.sku].oh += sh.rec.qty;
-      sh.rec.status = 'arrived';
-      if (api.onArrive) api.onArrive(sh.rec);
-    }
-    if (arrived.length) {
-      state.shipments = state.shipments.filter(sh => !arrived.includes(sh));
-      renderSite();
-      if (!state.shipments.length && api.onIdle) api.onIdle();
-    }
-  }
-
-  // ---- site panel ----
-  const siteEl = root.querySelector('[data-o="site"]');
-  const clockEl = root.querySelector('[data-o="clock"]');
-  const PILL = { crit: 'Critical', low: 'Low', ok: 'Healthy', surplus: 'Surplus' };
-  function renderSite() {
-    const st = siteById(state.sel);
-    const status = STATUS(Math.min(...SKUS.map(k => cover(st.id, k.id))));
-    const rows = SKUS.map(k => {
-      const p = inv[st.id][k.id], c = p.oh / p.d, wPct = Math.min(100, (c / 60) * 100);
-      return `<div class="wd-row"><span class="nm">${k.name}</span><span class="oh">${Math.round(p.oh)}</span>` +
-        `<span class="wd-bar ${c < 10 ? 'low' : ''}"><i style="width:${wPct.toFixed(1)}%"></i><s style="left:${(10 / 60) * 100}%"></s></span>` +
-        `<span class="cv ${c < 10 ? 'bad' : ''}">${c.toFixed(1)} d</span></div>`;
-    }).join('');
-    const inbound = state.shipments.filter(sh => sh.rec.to === st.id)
-      .map(sh => `↓ ${sh.rec.qty} ${skuById(sh.rec.sku).name} from ${sh.rec.from === 'SUPPLIER' ? 'supplier' : sh.rec.from} · day ${sh.t1.toFixed(1)}`)
-      .concat(state.shipments.filter(sh => sh.rec.from === st.id).map(sh => `↑ ${sh.rec.qty} ${skuById(sh.rec.sku).name} to ${sh.rec.to}`));
-    siteEl.innerHTML =
-      `<div class="wd-site-head"><b>${st.id} · ${st.city}</b><span class="wd-pill ${status}">${PILL[status]}</span></div>` +
-      `<div class="wd-rows"><div class="wd-row label" style="font-size:9px"><span>Product</span><span style="text-align:right">Units</span><span>Days of cover · 0–60</span><span style="text-align:right">Cover</span></div>${rows}</div>` +
-      (inbound.length ? `<div class="wd-inbound">${inbound.join('<br>')}</div>` : '');
-  }
-
-  // ---- interaction ----
-  function siteAt(x, y) {
-    let best = null, bd = 16;
-    for (const st of SITES) { const p = M.pos[st.id], d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = st.id; } }
-    return best;
-  }
-  canvas.addEventListener('pointermove', e => {
-    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    state.mouse = [x, y]; state.hover = M ? siteAt(x, y) : null;
-    canvas.style.cursor = state.hover ? 'pointer' : 'crosshair';
-  });
-  canvas.addEventListener('pointerleave', () => { state.mouse = null; state.hover = null; });
-  canvas.addEventListener('click', e => {
-    const r = canvas.getBoundingClientRect(), id = M && siteAt(e.clientX - r.left, e.clientY - r.top);
-    if (id) { state.sel = id; renderSite(); }
-  });
-  root.querySelectorAll('[data-sku]').forEach(btn => btn.addEventListener('click', () => {
-    state.sku = btn.dataset.sku;
-    root.querySelectorAll('[data-sku]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    paintBackground();
+VIZ['wheel-flow'] = function (root) {
+  const { clamp, ease, col } = VK;
+  const SOURCES = ['Shopify', 'ShipStation', 'Excel', 'Handwritten notes'];
+  const QUOTE = 'These SKUs are selling great, but the space they take up puts you below average margins.';
+  const N = 120, COLS = 12, rnd = VK.rng(11);
+  const dots = Array.from({ length: N }, (_, i) => ({
+    src: i % 4, u: rnd(), v: rnd(), lag: rnd() * 0.45, flag: rnd() < 0.12,
   }));
+  const s = VK.canvas(root.querySelector('canvas'), () => { L = null; });
+  const btn = [...root.querySelectorAll('[data-mode]')];
+  let L = null, mode = 1, t = 0, live = false, waited = 0;
 
-  // ---- api for the agent ----
-  const api = {
-    SKUS, SITES, SUPPLIER, state, cover, dist, siteById, skuById, STATUS,
-    get inv() { return inv; },
-    select(id) { state.sel = id; renderSite(); },
-    setRecs(recs) { state.recs = recs; },
-    setHover(rec) { state.hoverRec = rec; },
-    dispatch(rec) {
-      if (rec.status !== 'proposed') return;
-      rec.status = 'moving';
-      if (rec.from !== 'SUPPLIER') inv[rec.from][rec.sku].oh -= rec.qty;
-      state.shipments.push({ rec, t0: state.day, t1: state.day + rec.days });
-      renderSite();
-    },
-    risks(limit = 10) {
-      const out = [];
-      for (const st of SITES) for (const k of SKUS) { const c = cover(st.id, k.id); if (c < limit) out.push({ site: st.id, sku: k.id, cover: c }); }
-      return out.sort((a, b) => a.cover - b.cover);
-    },
-    onArrive: null, onIdle: null, onReset: null,
-  };
-  root.querySelector('[data-act="reset"]').addEventListener('click', () => {
-    loadInventory();
-    Object.assign(state, { day: 0, recs: [], hoverRec: null, shipments: [], sel: 'CHI-01' });
-    paintBackground(); renderSite();
-    if (api.onReset) api.onReset();
-  });
-  if (VIZ.wheelAgent) VIZ.wheelAgent(root, api);
-
-  renderSite();
-  let panelT = 0;
-  VK.loop(root, (dt, t) => {
-    tick(dt);
-    draw(t);
-    panelT += dt;
-    if (panelT > 0.25) {
-      panelT = 0;
-      const txt = `Day ${state.day.toFixed(1)}`;
-      if (clockEl.textContent !== txt) clockEl.textContent = txt;
-      if (state.shipments.length) renderSite();
+  function layout() {
+    const W = s.w, H = s.h;
+    if (W >= 640) {
+      const bw = Math.min(170, W * 0.16), gap = 14, bh = 46, top = (H - 4 * bh - 3 * gap) / 2;
+      const box = { x: W * 0.36, y: H * 0.14, w: W * 0.28, h: H * 0.72 };
+      const rep = { x: W * 0.71, y: H * 0.14, w: W * 0.26, h: H * 0.72 };
+      L = { wide: true, src: SOURCES.map((_, i) => ({ x: 24, y: top + i * (bh + gap), w: bw, h: bh })), box, rep,
+        field: { x: 24 + bw + 14, y: 28, w: box.x - 24 - bw - 34, h: H - 56 } };
+    } else {
+      const bw = (W - 44 - 12) / 2;
+      const box = { x: 22, y: H * 0.39, w: W - 44, h: H * 0.3 }, rep = { x: 22, y: H * 0.74, w: W - 44, h: H * 0.23 };
+      L = { wide: false, src: SOURCES.map((_, i) => ({ x: 22 + (i % 2) * (bw + 12), y: 22 + (i >> 1) * 46, w: bw, h: 36 })), box, rep,
+        field: { x: 22, y: 122, w: W - 44, h: H * 0.39 - 138 } };
     }
-  });
-};
-
-/* ============================================================
-   FIG. 02 — replenishment agent (scripted, runs in the page).
-   Reads every position, finds anything under 10 days of cover, and
-   drafts transfers from sites holding more than 35 days, falling back
-   to purchase orders when no transfer beats supplier lead time.
-   ============================================================ */
-VIZ.wheelAgent = function (root, api) {
-  const log = root.querySelector('[data-o="log"]');
-  const dot = root.querySelector('[data-o="agent-dot"]');
-  const stateEl = root.querySelector('[data-o="agent-state"]');
-  const form = root.querySelector('[data-o="form"]');
-  const input = root.querySelector('#wd-question');
-  const intro = log.innerHTML;
-  let runId = 0, cards = [];
-
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const fmt = n => Math.round(n).toLocaleString('en-US');
-  const setState = (txt, live) => { stateEl.textContent = txt; dot.classList.toggle('live', !!live); };
-  function add(cls) {
-    const d = document.createElement('div');
-    if (cls) d.className = cls;
-    log.appendChild(d);
-    log.scrollTop = log.scrollHeight;
-    return d;
-  }
-  async function say(text, id, cls) {
-    const d = add(cls);
-    for (let i = 0; i <= text.length; i += 3) {
-      if (id !== runId) return null;
-      d.textContent = text.slice(0, i);
-      log.scrollTop = log.scrollHeight;
-      await sleep(14);
-    }
-    d.textContent = text;
-    return d;
-  }
-
-  const ALIAS = {
-    'SEA-01': 'seattle|sea|washington', 'LAX-01': 'los angeles|lax|la|california', 'PHX-01': 'phoenix|phx|arizona',
-    'DEN-01': 'denver|den|colorado', 'DAL-01': 'dallas|dal|texas', 'CHI-01': 'chicago|chi|illinois',
-    'ATL-01': 'atlanta|atl|georgia', 'EWR-01': 'newark|ewr|new york|nyc|new jersey',
-  };
-  function intent(q) {
-    const s = q.toLowerCase(), f = { sku: null, site: null, mode: 'plan' };
-    if (/stock ?outs?|run out|risk|short|this week|danger/.test(s)) f.mode = 'risk';
-    if (/winter|tire|tyre|snow|cold|w16/.test(s)) f.sku = 'W16';
-    else if (/forged|20"|20 ?inch|20-inch|f20/.test(s)) f.sku = 'F20';
-    else if (/18"|18 ?inch|18-inch|a18/.test(s)) f.sku = 'A18';
-    else if (/17"|17 ?inch|17-inch|a17/.test(s)) f.sku = 'A17';
-    for (const [id, words] of Object.entries(ALIAS)) if (new RegExp(`\\b(${words})\\b`).test(s)) f.site = id;
-    return f;
-  }
-
-  function plan(f) {
-    const inv = api.inv;
-    const inbound = (site, sku) => api.state.shipments.filter(x => x.rec.to === site && x.rec.sku === sku).reduce((a, x) => a + x.rec.qty, 0);
-    const spare = {};
-    for (const st of api.SITES) {
-      spare[st.id] = {};
-      for (const k of api.SKUS) {
-        const p = inv[st.id][k.id];
-        spare[st.id][k.id] = api.cover(st.id, k.id) > 35 ? Math.max(0, Math.floor((p.oh - 28 * p.d) / 10) * 10) : 0;
-      }
-    }
-    const risks = api.risks(10)
-      .filter(r => (inv[r.site][r.sku].oh + inbound(r.site, r.sku)) / inv[r.site][r.sku].d < 10)
-      .filter(r => (!f.sku || r.sku === f.sku) && (!f.site || r.site === f.site));
-    const recs = [];
-    for (const r of risks) {
-      const p = inv[r.site][r.sku], sku = api.skuById(r.sku);
-      let need = Math.ceil((21 * p.d - p.oh - inbound(r.site, r.sku)) / 10) * 10;
-      if (need <= 0) continue;
-      const donor = api.SITES
-        .filter(st => st.id !== r.site && spare[st.id][r.sku] >= need * 0.5)
-        .map(st => ({ id: st.id, km: api.dist(st.id, r.site) }))
-        .sort((a, b) => a.km - b.km)[0];
-      if (donor) {
-        const days = 0.8 + donor.km / 900;
-        if (days < sku.lead - 1) {
-          const qty = Math.min(need, spare[donor.id][r.sku]);
-          spare[donor.id][r.sku] -= qty; need -= qty;
-          recs.push({ kind: 'transfer', from: donor.id, to: r.site, sku: r.sku, qty, km: donor.km, days,
-            cost: Math.round(qty * (0.9 + donor.km * 0.0016)), cover: r.cover, donorCover: api.cover(donor.id, r.sku), status: 'proposed' });
-        }
-      }
-      if (need > 3 * p.d) {
-        recs.push({ kind: 'po', from: 'SUPPLIER', to: r.site, sku: r.sku, qty: need, km: api.dist('SUPPLIER', r.site),
-          days: sku.lead, cost: need * sku.unit, cover: r.cover, status: 'proposed' });
-      }
-    }
-    return { risks, recs };
-  }
-
-  /* Each recommendation is a card that says where it came from: a dashed "AI suggestion" until a
-     person approves it (solid border), then a green check once the stock has arrived. */
-  function card(r, i, n) {
-    const sku = api.skuById(r.sku), el = add('wd-rec');
-    const head = r.kind === 'po' ? '<span class="t po">PURCHASE ORDER</span>' : '<span class="t">TRANSFER</span>';
-    const route = r.kind === 'po'
-      ? `Supplier DC → ${r.to} · lead time ${r.days} d · $${fmt(r.cost)}`
-      : `${r.from} → ${r.to} · ${fmt(r.km)} km · ETA ${r.days.toFixed(1)} d · freight $${fmt(r.cost)}`;
-    const why = r.kind === 'po'
-      ? `${r.to} has ${r.cover.toFixed(1)} days of cover and no site holds enough spare ${sku.name} within reach. Ordering ${fmt(r.qty)} brings it to 21 days.`
-      : `${r.to} has ${r.cover.toFixed(1)} days of cover. ${r.from} holds ${Math.round(r.donorCover)} days and keeps 28+ after this move. Arrives ${(sku.lead - r.days).toFixed(1)} d sooner than a supplier order.`;
-    el.innerHTML = `<div class="src"><span class="ai"><i class="spark" aria-hidden="true"></i>AI suggestion</span><span>${i + 1} of ${n}</span></div>` +
-      `<div class="top">${head}<span>${fmt(r.qty)} × ${sku.name}</span></div><div class="route">${route}</div>` +
-      `<div class="why"><span class="k">Why the agent suggests this</span>${why}</div>` +
-      `<div class="acts"><button class="ctrl on" type="button" data-a="ok">Approve</button><button class="ctrl" type="button" data-a="skip">Dismiss</button></div><div class="state" hidden></div>`;
-    r.el = el;
-    el.addEventListener('pointerenter', () => api.setHover(r));
-    el.addEventListener('pointerleave', () => api.setHover(null));
-    el.querySelector('[data-a="ok"]').addEventListener('click', () => approve(r));
-    el.querySelector('[data-a="skip"]').addEventListener('click', () => {
-      r.status = 'skipped'; setCardState(r, 'Dismissed by you · nothing was sent', 'closed');
+    const pad = 14, cell = Math.min((L.box.w - pad * 2) / COLS, (L.box.h - pad * 2 - 24) / (N / COLS));
+    const gw = cell * COLS, gx = L.box.x + (L.box.w - gw) / 2, gy = L.box.y + 34 + (L.box.h - 34 - cell * (N / COLS)) / 2 - 8;
+    dots.forEach((d, i) => {
+      d.x0 = L.field.x + d.u * L.field.w; d.y0 = L.field.y + d.v * L.field.h;
+      d.x1 = gx + ((i % COLS) + 0.5) * cell; d.y1 = gy + (Math.floor(i / COLS) + 0.5) * cell; d.z = Math.min(9, cell * 0.62);
     });
-    cards.push(r);
-    return el;
   }
-  // kind: 'approved' (solid border), 'received' (green check), 'closed' (dismissed or replaced, faded)
-  function setCardState(r, text, kind) {
-    if (!r.el) return;
-    const acts = r.el.querySelector('.acts'), st = r.el.querySelector('.state');
-    if (acts) acts.hidden = true;
-    st.hidden = false; st.textContent = text;
-    st.classList.toggle('good', kind === 'received');
-    r.el.classList.toggle('done', kind !== 'closed');
-    r.el.classList.toggle('recv', kind === 'received');
-    r.el.classList.toggle('closed', kind === 'closed');
+  function wrap(ctx, str, x, y, w, size, lh, n) {
+    VK.font(ctx, size, 500, VK.SANS); ctx.fillStyle = col(1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const words = str.split(' '); let ln = '', yy = y, used = 0;
+    for (const word of words) {
+      if (ln && ctx.measureText(ln + ' ' + word).width > w) { ctx.fillText(ln.slice(0, Math.max(0, n - used)), x, yy); used += ln.length + 1; yy += lh; ln = word; }
+      else ln = ln ? ln + ' ' + word : word;
+      if (used > n) return yy;
+    }
+    ctx.fillText(ln.slice(0, Math.max(0, n - used)), x, yy);
+    return yy;
   }
-  function approve(r) {
-    if (r.status !== 'proposed') return;
-    api.dispatch(r);
-    setCardState(r, `Approved by you · in transit, arrives day ${(api.state.day + r.days).toFixed(1)}`, 'approved');
-    setState('Executing', true);
-  }
-
-  async function ask(q) {
-    const id = ++runId;
-    for (const r of cards) if (r.status === 'proposed') { r.status = 'expired'; setCardState(r, 'Replaced by a newer suggestion', 'closed'); }
-    api.setRecs([]);
-    add('q').textContent = q;
-    setState('Thinking', true);
-    const f = intent(q);
-    const scope = [f.sku && api.skuById(f.sku).name, f.site].filter(Boolean).join(' · ');
-    if (!(await say(`› Reading positions · ${api.SITES.length} sites × ${api.SKUS.length} products`, id))) return;
-    await sleep(220);
-    if (!(await say('› Projecting demand from trailing 28-day sales', id))) return;
-    await sleep(220);
-    const { risks, recs } = plan(f);
-    const n = risks.length;
-    if (!(await say(`› ${n} position${n === 1 ? '' : 's'} under 10 days of cover${scope ? ` (${scope})` : ''}`, id))) return;
-
-    if (f.mode === 'risk') {
-      for (const r of risks) {
-        const p = api.inv[r.site][r.sku];
-        if (!(await say(`   ${r.site} · ${api.skuById(r.sku).name} · ${r.cover.toFixed(1)} d left at ${p.d}/day`, id, r.cover < 5 ? 'ok' : ''))) return;
+  function frame(dt) {
+    if (s.w < 2) return;
+    if (!L) layout();
+    const ctx = s.ctx, { w: W, h: H } = s;
+    if (live) t = clamp(t + (mode ? dt : -dt) / 2.4, 0, 1);
+    const p = VK.reduce ? mode : t, join = clamp((p - 0.05) / 0.6, 0, 1), read = clamp((p - 0.66) / 0.34, 0, 1);
+    VK.fill(ctx, 0, 0, W, H, '#000');
+    VK.dotGrid(ctx, W, H, 24, 0.07);
+    // the one workflow, and the LLM on top of it
+    VK.rect(ctx, L.box.x, L.box.y, L.box.w, L.box.h, 0.14 + 0.6 * join, 1, join < 0.98 ? [4, 5] : null);
+    VK.rect(ctx, L.rep.x, L.rep.y, L.rep.w, L.rep.h, 0.12 + 0.6 * read, 1, read < 0.98 ? [4, 5] : null);
+    VK.text(ctx, 'ONE WORKFLOW', L.box.x + 14, L.box.y + 18, { size: 10, alpha: 0.25 + 0.75 * join });
+    VK.text(ctx, 'LLM LAYER', L.rep.x + 14, L.rep.y + 18, { size: 10, alpha: 0.25 + 0.75 * read });
+    L.src.forEach((b, i) => {
+      VK.rect(ctx, b.x, b.y, b.w, b.h, 0.75, 1);
+      VK.text(ctx, SOURCES[i].toUpperCase(), b.x + b.w / 2, b.y + b.h / 2, { size: L.wide ? 9.5 : 9, alpha: 1, align: 'center' });
+      if (join <= 0) return;
+      const a = [b.x + b.w, b.y + b.h / 2], e = L.wide ? [L.box.x, L.box.y + L.box.h * (0.3 + i * 0.14)] : null;
+      if (L.wide) VK.line(ctx, a[0], a[1], VK.lerp(a[0], e[0], join), VK.lerp(a[1], e[1], join), 0.5, 1);
+      else { // stacked: straight down out of each box, then into the top of the workflow
+        const x = b.x + b.w / 2 + (i > 1 ? 24 : -24), y = b.y + b.h, to = L.box.x + L.box.w * (0.2 + i * 0.2);
+        const under = i < 2 ? L.src[i + 2].y + L.src[i + 2].h : y, x2 = i < 2 ? (i % 2 ? b.x + b.w + 6 : b.x - 8) : x;
+        if (i < 2) { VK.line(ctx, i % 2 ? b.x + b.w : b.x, b.y + b.h / 2, x2, b.y + b.h / 2, 0.5, 1); VK.line(ctx, x2, b.y + b.h / 2, x2, VK.lerp(b.y + b.h / 2, under, join), 0.5, 1); }
+        VK.line(ctx, x2, under, VK.lerp(x2, to, join), VK.lerp(under, L.box.y, join), 0.5, 1);
       }
-      if (n) {
-        const b = add(); b.innerHTML = '<button class="ctrl on" type="button">Draft a plan for these</button>';
-        b.querySelector('button').addEventListener('click', () => ask(`Draft a replenishment plan${f.sku ? ' for ' + api.skuById(f.sku).name : ''}${f.site ? ' at ' + f.site : ''}`));
-      }
-      setState('Ready'); return;
+    });
+    if (read > 0 && !L.wide) VK.line(ctx, L.box.x + L.box.w / 2, L.box.y + L.box.h, L.box.x + L.box.w / 2, VK.lerp(L.box.y + L.box.h, L.rep.y, read), 0.8, 1);
+    if (read > 0 && L.wide) VK.line(ctx, L.box.x + L.box.w, L.box.y + L.box.h / 2, VK.lerp(L.box.x + L.box.w, L.rep.x, read), L.box.y + L.box.h / 2, 0.8, 1);
+    if (join > 0.75) VK.tag(ctx, 'AI PARSES UPDATES', L.box.x + L.box.w / 2, L.box.y + L.box.h, { size: 8, align: 'center', alpha: clamp((join - 0.75) * 4, 0, 1) });
+    dots.forEach(d => {
+      const k = ease.io(clamp((join - d.lag * 0.6) / 0.55, 0, 1));
+      const x = VK.lerp(d.x0, d.x1, k), y = VK.lerp(d.y0, d.y1, k), z = VK.lerp(5, d.z, k);
+      const on = d.flag && read > 0.3;
+      if (on) { VK.rect(ctx, x - z / 2 - 3, y - z / 2 - 3, z + 6, z + 6, 1, 1, [2, 2]); VK.fill(ctx, x - z / 2, y - z / 2, z, z, 1); }
+      else VK.fill(ctx, x - z / 2, y - z / 2, z, z, VK.lerp(0.75, read > 0.3 ? 0.35 : 0.55, k));
+    });
+    if (read > 0) {
+      const size = L.wide ? Math.max(15, Math.min(20, L.rep.w / 18)) : 15, typed = Math.floor(QUOTE.length * clamp(read * 1.1, 0, 1));
+      wrap(ctx, '“' + QUOTE + (typed >= QUOTE.length ? '”' : ''), L.rep.x + 14, L.rep.y + (L.wide ? 64 : 46), L.rep.w - 28, size, size * 1.35, typed + 2);
+      if (L.wide) VK.text(ctx, 'REPLENISHMENT REPORT · EXAMPLE FINDING', L.rep.x + 14, L.rep.y + L.rep.h - 18, { size: 8, alpha: 0.6 * clamp((read - 0.5) * 2, 0, 1) });
     }
-    if (!recs.length) {
-      await say(n ? '› Those positions are already covered by shipments in flight.' : '› No moves needed. Every position in scope has at least 10 days of cover.', id, 'ok');
-      setState(api.state.shipments.length ? 'Executing' : 'Idle', !!api.state.shipments.length); return;
-    }
-    if (!(await say('› Checking sites with more than 35 days of spare stock', id))) return;
-    await sleep(160);
-    if (!(await say('› Comparing transfer arrival and freight against supplier lead times', id))) return;
-    await sleep(260);
-    api.setRecs(recs);
-    const hd = add('sugg');
-    hd.innerHTML = `<span><i class="spark" aria-hidden="true"></i>${recs.length} AI suggestion${recs.length === 1 ? '' : 's'}</span><span>Nothing moves until you approve</span>`;
-    for (const [i, r] of recs.entries()) {
-      if (id !== runId) return;
-      card(r, i, recs.length);
-      await sleep(240);
-    }
-    const t = recs.filter(r => r.kind === 'transfer').length, po = recs.length - t;
-    const freight = recs.filter(r => r.kind === 'transfer').reduce((a, r) => a + r.cost, 0);
-    await say(`Suggested plan: ${t} transfer${t === 1 ? '' : 's'}, ${po} purchase order${po === 1 ? '' : 's'} · covers ${n} of ${n} risks · freight $${fmt(freight)}`, id, 'ok');
-    const b = add();
-    b.innerHTML = '<button class="ctrl on" type="button">Approve all suggestions</button>';
-    b.querySelector('button').addEventListener('click', () => { recs.forEach(approve); b.remove(); });
-    setState('Awaiting approval');
   }
-
-  api.onArrive = r => setCardState(r, `✓ Approved by you · received day ${api.state.day.toFixed(1)}`, 'received');
-  api.onIdle = () => {
-    const left = api.risks(10).length;
-    const d = add('good'); // green: every approved move has landed
-    d.textContent = `✓ All approved shipments received by day ${api.state.day.toFixed(1)} · ${left} position${left === 1 ? '' : 's'} under 10 days of cover`;
-    setState('Idle');
-  };
-  api.onReset = () => { runId++; cards = []; log.innerHTML = intro; setState('Idle'); };
-
-  root.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => ask(b.dataset.q)));
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (!q) return;
-    input.value = '';
-    ask(q);
+  const set = m => { mode = m; btn.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.mode === m))); };
+  btn.forEach(b => b.addEventListener('click', () => { set(+b.dataset.mode); live = true; if (VK.reduce) frame(0); }));
+  if (VK.reduce) { new ResizeObserver(() => frame(0)).observe(root); frame(0); return; }
+  set(0); // opens scattered, then comes together once it is on screen
+  VK.loop(root, dt => {
+    if (!live) { waited += dt; if (waited > 1.4) { set(1); live = true; } }
+    frame(dt);
   });
-
-  // First time the map is on screen, run the full plan so visitors see the agent work.
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    setTimeout(() => { if (!cards.length && runId === 0) ask('Draft a full replenishment plan'); }, 700);
-  }, { threshold: 0.35 });
-  io.observe(root.querySelector('.wd-map'));
 };
 
 /* ============================================================
@@ -2881,8 +2351,10 @@ const PP = (() => {
 })();
 
 /* ============================================================
-   FIG. 03 — PingPong 3D rendering: input clips with 2D keypoints,
-   a 3D stage (side by side ↔ overlay), deviation timeline, metrics.
+   FIG. 03 — PingPong 3D: a player and a pro play the same stroke
+   side by side, slide together to overlap, then separate, on a
+   loop. No controls. With reduced motion it shows one still frame,
+   overlapped at contact.
    ============================================================ */
 VIZ.ping = function (root) {
   const D = Math.PI / 180;
@@ -2890,23 +2362,13 @@ VIZ.ping = function (root) {
   const G = { el: document.createElement('canvas') };
   G.ctx = G.el.getContext('2d');
   const S = VK.canvas(root.querySelector('.pp-stage canvas'), s => { G.el.width = s.el.width; G.el.height = s.el.height; });
-  const TL = VK.canvas(root.querySelector('.pp-time canvas'));
-  const scrub = root.querySelector('#pp-scrub');
-  const playBtn = root.querySelector('[data-act="play"]');
-  const nowEl = root.querySelector('[data-o="pp-now"]');
-  const CAMS = { q: [58, 12, 3.7], side: [90, 5, 3.4], behind: [16, 15, 3.9], top: [90, 76, 4.6] };
   const TARGET = [0.08, 0.88, -0.5];
-  const CYCLE = 1.7;
-  const NEAR = 0.1;   // m: one of your joints within this distance of the pro's same joint counts as overlapping
-  const SLIDE = 0.75; // side by side ↔ overlay, in transitions per second
-  const TOUR = { side: 1, overlay: 2 }; // strokes shown in each view before the tour switches
-  const st = {
-    t: VK.reduce ? PP.T_CONTACT : 0, playing: !VK.reduce, speed: 0.5, hold: 0,
-    mode: VK.reduce ? 'overlay' : 'side', m: VK.reduce ? 1 : 0, cam: { az: 58 * D, el: 12 * D, r: 3.7 }, camT: null, drag: null,
-    tour: !VK.reduce, strokes: 0, switchIn: 0, // the tour plays side by side, overlays, then splits again until you take over
-  };
+  const CAM = { az: 58 * D, el: 12 * D, r: 3.7 };
+  const CYCLE = 1.7, SPEED = 0.5; // one stroke takes CYCLE / SPEED seconds
+  const SLIDE = 0.75;             // side by side <-> overlapped, in transitions per second
+  const STROKES = { side: 1, overlay: 2 }; // strokes played in each view before it switches
+  const st = { t: VK.reduce ? PP.T_CONTACT : 0, m: VK.reduce ? 1 : 0, mode: 'side', strokes: 0, hold: 0, switchIn: 0 };
   const balls = { you: PP.ballPath('you'), pro: PP.ballPath('pro') };
-  const contact = { you: PP.pose('you', PP.T_CONTACT).blade, pro: PP.pose('pro', PP.T_CONTACT).blade };
 
   // ---------- projection ----------
   function camera(c, vw, vh, cx, cy) {
@@ -3036,16 +2498,7 @@ VIZ.ping = function (root) {
     if (sh) { ctx.fillStyle = VK.col(alpha * 0.25); ctx.fillRect(sh[0] - 3, sh[1] - 0.5, 6, 1); }
   }
 
-  function cross(ctx, p, s, a) {
-    VK.line(ctx, p[0] - s, p[1], p[0] + s, p[1], a); VK.line(ctx, p[0], p[1] - s, p[0], p[1] + s, a);
-  }
-
-  // Green dot with a black ring, so it stays readable on top of white lines.
-  function dot(ctx, x, y, a, r = 4) {
-    ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, Math.PI * 2); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = VK.ok(a); ctx.fill();
-  }
-  // Overlay legend. Items are measured and laid out left to right so they never collide.
+  // Small key for the overlapped view: the player is the white line, the pro the gray body.
   function legend(ctx, a) {
     const y = 22;
     let x = 16;
@@ -3055,26 +2508,10 @@ VIZ.ping = function (root) {
       VK.font(ctx, 10);
       x += 30 + ctx.measureText(label).width + 18;
     };
-    item(x0 => VK.line(ctx, x0, y + 0.5, x0 + 22, y + 0.5, a, 1.6), 'YOU');
+    item(x0 => VK.line(ctx, x0, y + 0.5, x0 + 22, y + 0.5, a, 1.6), 'PLAYER');
     item(x0 => { VK.fill(ctx, x0, y - 4, 22, 9, VK.col(0.2 * a)); VK.line(ctx, x0, y + 0.5, x0 + 22, y + 0.5, 0.6 * a, 1.1); }, 'PRO');
-    item(x0 => dot(ctx, x0 + 11, y + 0.5, a), `OVERLAP ≤ ${Math.round(NEAR * 100)} CM`);
-  }
-  // One segment per joint, overlapping joints first, so the bar fills as your stroke matches the pro's.
-  function meter(ctx, n, a, W) {
-    const y = 42, sw = W < 720 ? 6 : 8, total = PP.JOINTS.length;
-    for (let i = 0; i < total; i++) {
-      const x = 16 + i * (sw + 2);
-      if (i < n) VK.fill(ctx, x, y - 4, sw, 8, VK.ok(a));
-      else VK.rect(ctx, x, y - 4, sw - 1, 7, 0.35 * a);
-    }
-    VK.text(ctx, `${n}/${total} JOINTS OVERLAP`, 16 + total * (sw + 2) + 8, y, { size: 9, alpha: 0.85 * a });
   }
 
-  // Timeline markers are key poses; name a moment by the nearest one.
-  const EVENTS = [...PP.PHASES, { t: 1, name: 'Ready' }];
-  const phaseAt = t => EVENTS.reduce((best, p) => (Math.abs(t - p.t) < Math.abs(t - best.t) ? p : best)).name;
-
-  // ---------- main stage ----------
   function drawStage() {
     const { ctx, w: W, h: H } = S;
     if (!W) return;
@@ -3082,14 +2519,13 @@ VIZ.ping = function (root) {
     VK.dotGrid(ctx, W, H, 24, 0.06);
     const e = VK.ease.io(st.m);
     const vw = VK.lerp(W / 2, W, e), cy = H * 0.56;
-    const cam = { az: st.cam.az, el: st.cam.el, r: st.cam.r * VK.lerp(1, 0.8, e) }; // move in once the two bodies share one view
+    const cam = { az: CAM.az, el: CAM.el, r: CAM.r * VK.lerp(1, 0.8, e) }; // move in once both bodies share one view
     const projA = camera(cam, vw, H, VK.lerp(W * 0.25, W * 0.5, e), cy);
     const projB = camera(cam, vw, H, VK.lerp(W * 0.75, W * 0.5, e), cy);
-    const fi = Math.round(st.t * PP.N);
     const Jy = PP.pose('you', st.t), Jp = PP.pose('pro', st.t);
     const split = VK.lerp(W / 2, W, e), splitB = VK.lerp(W / 2, 0, e);
 
-    // B · pro: the same gray body in both views, so it reads as the same figure as it slides over
+    // the pro: a gray body, the same in both views, so it reads as one figure as it slides over
     ctx.save(); ctx.beginPath(); ctx.rect(splitB, 0, W - splitB, H); ctx.clip();
     drawScene(ctx, projB, 1 - e);
     drawTrail(ctx, projB, 'pro', st.t, VK.lerp(1, 0.6, e), e > 0.5 ? [3, 3] : null);
@@ -3098,7 +2534,7 @@ VIZ.ping = function (root) {
     drawSkeleton(ctx, projB, Jp, { alpha: VK.lerp(0.7, 0.55, e), lw: 1.1, joints: true });
     ctx.restore();
 
-    // A · you: crisp white line, drawn last so it sits on top of the pro
+    // the player: a crisp white line, drawn last so it sits on top
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, split, H); ctx.clip();
     drawScene(ctx, projA, 1);
     drawTrail(ctx, projA, 'you', st.t, 1);
@@ -3106,232 +2542,38 @@ VIZ.ping = function (root) {
     drawSkeleton(ctx, projA, Jy, { alpha: 1, lw: 1.6, joints: true });
     ctx.restore();
 
-    // overlay analysis: joints that overlap the pro's turn green, the rest get a line to where the pro's is
-    let nNear = 0;
-    for (const j of PP.JOINTS) if (PP.len(PP.sub(Jy[j], Jp[j])) <= NEAR) nNear++;
-    if (e > 0.75) {
-      const a = (e - 0.75) / 0.25;
-      let worst = null, wd = 0;
-      const near = [];
-      for (const j of PP.JOINTS) {
-        const p = projA(Jy[j]), q = projB(Jp[j]);
-        if (!p || !q) continue;
-        const d = PP.len(PP.sub(Jy[j], Jp[j]));
-        if (d <= NEAR) near.push(p);
-        else VK.line(ctx, p[0], p[1], q[0], q[1], 0.6 * a);
-        if (d > wd) { wd = d; worst = { j, p, q }; }
-      }
-      near.forEach(p => dot(ctx, p[0], p[1], a, 3.5));
-      if (worst) {
-        // the biggest gap: a full-strength line ending in a ring where the pro's joint is
-        VK.line(ctx, worst.p[0], worst.p[1], worst.q[0], worst.q[1], a, 1.2);
-        ctx.beginPath(); ctx.arc(worst.q[0], worst.q[1], 4, 0, Math.PI * 2); ctx.strokeStyle = VK.col(a); ctx.lineWidth = 1.2; ctx.stroke();
-        VK.rect(ctx, worst.p[0] - 6, worst.p[1] - 6, 12, 12, a);
-        VK.tag(ctx, `${PP.JOINT_NAMES[worst.j].toUpperCase()} Δ ${Math.round(wd * 100)} CM`, worst.p[0] + 12, worst.p[1] - 12, { size: 9, alpha: a });
-      }
-      const cy1 = projA(contact.you), cp1 = projB(contact.pro);
-      if (cy1 && cp1) {
-        cross(ctx, cy1, 6, a); cross(ctx, cp1, 6, a * 0.6);
-        VK.line(ctx, cy1[0], cy1[1], cp1[0], cp1[1], a * 0.8, 1, [2, 3]);
-        const gap = PP.len(PP.sub(contact.you, contact.pro)) * 100;
-        VK.text(ctx, `CONTACT POINT Δ ${Math.round(gap)} CM`, cy1[0], Math.max(cy1[1], cp1[1]) + 24, { size: 9, align: 'center', alpha: a * 0.85 });
-      }
-    }
-
-    // divider + panel labels fade out first, then the overlay legend fades in on the same row
+    // side by side: a divider and a name over each half; overlapped: a small key in the same spot
     if (e < 0.5) {
       const la = 1 - e / 0.5;
       VK.line(ctx, Math.round(W / 2) + 0.5, 0, Math.round(W / 2) + 0.5, H, 0.25 * la);
-      VK.text(ctx, 'A · YOU', 16, 22, { size: 10, alpha: la });
-      VK.text(ctx, W < 720 ? 'B · PRO' : 'B · PRO REFERENCE', W / 2 + 16, 22, { size: 10, alpha: la });
+      VK.text(ctx, 'PLAYER', 16, 22, { size: 10, alpha: la });
+      VK.text(ctx, 'PRO', W / 2 + 16, 22, { size: 10, alpha: la });
     }
     if (e > 0.5) legend(ctx, VK.clamp((e - 0.5) / 0.3, 0, 1));
-    if (e > 0.75) meter(ctx, nNear, (e - 0.75) / 0.25, W);
-    // while the two bodies slide together, say what is happening
-    if (st.mode === 'overlay' && st.m < 1 && e < 0.6) {
-      VK.tag(ctx, 'OVERLAYING PRO ON YOU', W / 2, Math.max(64, H * 0.13), { size: 9, align: 'center', alpha: VK.clamp((0.6 - e) / 0.2, 0, 1) });
-    }
-
-    // HUD
-    // On narrow screens the panel labels take the top row, so the HUD moves to the bottom.
-    const hy = W < 720 ? H - 36 : 22;
-    VK.text(ctx, `${phaseAt(st.t).toUpperCase()} · T ${st.t.toFixed(2)}`, W - 16, hy, { size: 10, align: 'right', alpha: 0.9 });
-    VK.text(ctx, `FRM ${String(fi).padStart(3, '0')}/${PP.N} · ${st.speed}×`, W - 16, hy + 16, { size: 9, align: 'right', alpha: 0.45 });
-    if (W >= 720) VK.text(ctx, 'DRAG TO ORBIT', 16, H - 18, { size: 9, alpha: 0.35 });
   }
 
-  // ---------- deviation timeline ----------
-  const maxDev = Math.max(...PP.deviation);
-  const peakPhase = phaseAt(PP.deviation.indexOf(maxDev) / PP.N).toUpperCase();
-  function drawTimeline() {
-    const { ctx, w: W, h: H } = TL;
-    if (!W) return;
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    const x0 = 5.5, x1 = W - 5.5, top = 20, bot = H - 20;
-    const X = t => x0 + (x1 - x0) * t, Y = v => bot - (v / (maxDev * 1.1)) * (bot - top);
-    ctx.beginPath(); ctx.moveTo(X(0), bot);
-    PP.deviation.forEach((v, i) => ctx.lineTo(X(i / PP.N), Y(v)));
-    ctx.lineTo(X(1), bot); ctx.closePath();
-    ctx.fillStyle = VK.col(0.1); ctx.fill();
-    ctx.beginPath(); PP.deviation.forEach((v, i) => (i ? ctx.lineTo(X(i / PP.N), Y(v)) : ctx.moveTo(X(0), Y(v))));
-    ctx.strokeStyle = VK.col(0.75); ctx.lineWidth = 1; ctx.stroke();
-    for (const p of PP.PHASES) {
-      VK.line(ctx, Math.round(X(p.t)) + 0.5, top - 4, Math.round(X(p.t)) + 0.5, bot, 0.25, 1, [2, 3]);
-      const name = (W < 560 ? p.name.split('-')[0] : p.name).toUpperCase(); // FOLLOW-THROUGH → FOLLOW on phones
-      VK.font(ctx, 9);
-      const fits = X(p.t) + 5 + ctx.measureText(name).width <= x1;
-      VK.text(ctx, name, fits ? X(p.t) + 5 : x1, 8, { size: 9, alpha: 0.5, align: fits ? 'left' : 'right' });
-    }
-    VK.line(ctx, x0, bot + 0.5, x1, bot + 0.5, 0.25);
-    const wide = W >= 560;
-    VK.text(ctx, wide ? 'MEAN JOINT DEVIATION · YOU VS PRO' : 'JOINT DEVIATION', x0, H - 7, { size: 9, alpha: 0.5 });
-    VK.text(ctx, `PEAK ${Math.round(maxDev)} CM${wide ? ' · ' + peakPhase : ''}`, x1, H - 7, { size: 9, align: 'right', alpha: 0.5 });
-    const cx = X(st.t), v = PP.deviation[Math.round(st.t * PP.N)];
-    VK.line(ctx, Math.round(cx) + 0.5, top - 4, Math.round(cx) + 0.5, bot, 0.9);
-    VK.fill(ctx, cx - 3, Y(v) - 3, 6, 6, 1);
-    VK.text(ctx, `${Math.round(v)} CM`, cx + (st.t > 0.85 ? -8 : 8), Y(v) - 8, { size: 9, alpha: 0.9, align: st.t > 0.85 ? 'right' : 'left' });
-  }
-
-  // ---------- input clips: grainy frame + detected 2D keypoints ----------
-  const clips = [...root.querySelectorAll('[data-clip]')].map(el => {
-    const c = { name: el.dataset.clip, grain: [] };
-    c.s = VK.canvas(el, () => {
-      c.grain = [0, 1].map(k => {
-        const g = document.createElement('canvas'); g.width = el.width; g.height = el.height;
-        const x = g.getContext('2d'), r = VK.rng(k + 3 + (c.name === 'pro' ? 10 : 0));
-        x.fillStyle = '#0a0a0a'; x.fillRect(0, 0, g.width, g.height);
-        for (let i = 0; i < (g.width * g.height) / 60; i++) { x.fillStyle = `rgba(242,242,240,${(0.03 + r() * 0.09).toFixed(3)})`; x.fillRect(r() * g.width, r() * g.height, 1.2, 1.2); }
-        return g;
-      });
-    });
-    return c;
-  });
-  // Different camera per clip: a phone on the side for you, a high broadcast angle for the pro.
-  const CLIP_CAM = { you: { az: 112 * D, el: 4 * D, r: 3.4 }, pro: { az: -24 * D, el: 20 * D, r: 5.4 } };
-  function drawClip(c, time) {
-    const { ctx, w, h } = c.s;
-    if (!w || !c.grain.length) return;
-    ctx.drawImage(c.grain[Math.floor(time * 12) % 2], 0, 0, w, h);
-    const proj = camera(CLIP_CAM[c.name], w, h, w * 0.5, h * 0.6);
-    drawScene(ctx, proj, 0.6);
-    const J = PP.pose(c.name, st.t);
-    ctx.strokeStyle = VK.col(0.55); ctx.lineWidth = 1; ctx.beginPath();
-    for (const [a, b] of PP.BONES) seg(ctx, proj, J[a], J[b]);
-    ctx.stroke();
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    ctx.fillStyle = VK.col(1);
-    for (const j of PP.JOINTS) {
-      const p = proj(J[j]); if (!p) continue;
-      ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3);
-      x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]);
-    }
-    const hd = proj(J.head); if (hd) y0 = Math.min(y0, hd[1] - 8);
-    VK.rect(ctx, x0 - 8, y0 - 6, x1 - x0 + 16, y1 - y0 + 14, 0.55);
-    VK.tag(ctx, c.name === 'you' ? 'PERSON 0.97' : 'PERSON 0.99', x0 - 8, Math.max(9, y0 - 14), { size: 8 });
-    if (Math.floor(time * 2) % 2 === 0) VK.fill(ctx, 10, 9, 5, 5, 0.9);
-    VK.text(ctx, 'REC', 20, 12, { size: 8, alpha: 0.7 });
-    if (w < 280) return; // small clips keep only the detection
-    VK.text(ctx, c.name === 'you' ? 'PHONE · 1080P · 120 FPS' : 'BROADCAST · 50 FPS', 10, h - 10, { size: 8, alpha: 0.55 });
-    VK.text(ctx, `FRM ${String(Math.round(st.t * PP.N)).padStart(3, '0')}`, w - 10, 12, { size: 8, align: 'right', alpha: 0.55 });
-  }
-
-  // ---------- metrics ----------
-  const mY = PP.metrics('you'), mP = PP.metrics('pro');
-  const setM = (k, v) => { const el = root.querySelector(`[data-m="${k}"]`); if (el) el.textContent = v; };
-  setM('elbow', `${Math.round(mY.elbow)}° / ${Math.round(mP.elbow)}°`);
-  setM('elbow-d', `Δ ${Math.round(Math.abs(mP.elbow - mY.elbow))}° · ${mY.elbow < mP.elbow ? 'extend the arm through contact' : 'keep the elbow softer'}`);
-  setM('turn', `${Math.round(mY.turn)}° / ${Math.round(mP.turn)}°`);
-  setM('turn-d', `Δ ${Math.round(mP.turn - mY.turn)}° · turn the shoulders further back`);
-  setM('ahead', `${Math.round(mY.ahead)} / ${Math.round(mP.ahead)} cm`);
-  setM('ahead-d', `Δ ${Math.round(mP.ahead - mY.ahead)} cm · meet the ball earlier, in front`);
-  setM('knee', `${Math.round(mY.knee)}° / ${Math.round(mP.knee)}°`);
-  setM('knee-d', `Δ ${Math.round(mP.knee - mY.knee)}° · lower the stance`);
-
-  // ---------- narration under the stage ----------
-  const NOW = {
-    side: '<b>Side by side.</b> Your stroke and the pro\'s, each rebuilt in 3D from its own clip.',
-    in: '<b>Overlaying.</b> The pro slides onto you, lined up at the feet and at the same body size.',
-    overlay: `<b>Overlay.</b> The gray body is the pro and the white line is you. <span class="good">● Green</span> joints sit within ${Math.round(NEAR * 100)} cm of the pro's; lines show how far off the rest are.`,
-    out: '<b>Splitting</b> back to side by side.',
-  };
-  let nowKey = '';
-  function narrate() {
-    if (!nowEl) return;
-    const tg = st.mode === 'overlay' ? 1 : 0;
-    const k = st.m !== tg ? (tg ? 'in' : 'out') : st.mode;
-    const next = k === 'side' && st.tour; // say what the tour does next
-    if (k + next === nowKey) return;
-    nowKey = k + next;
-    nowEl.innerHTML = NOW[k] + (next ? ' The overlay starts after this stroke.' : '');
-  }
-
-  // ---------- controls ----------
-  // Any hands-on control ends the tour and leaves the view where it is.
-  const press = (sel, btn) => root.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-  const stopTour = () => { st.tour = false; st.switchIn = 0; };
-  function setMode(m, auto) {
-    st.mode = m;
-    press('[data-mode]', root.querySelector(`[data-mode="${m}"]`));
-    if (!auto) stopTour();
-  }
-  setMode(st.mode, true);
-  root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-  root.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { st.speed = +b.dataset.speed; press('[data-speed]', b); }));
-  root.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => {
-    const [az, el, r] = CAMS[b.dataset.cam]; st.camT = { az: az * D, el: el * D, r }; press('[data-cam]', b); stopTour();
-  }));
-  function setPlaying(p) {
-    st.playing = p;
-    playBtn.textContent = p ? '❚❚' : '▶';
-    playBtn.setAttribute('aria-label', p ? 'Pause' : 'Play');
-  }
-  setPlaying(st.playing);
-  playBtn.addEventListener('click', () => { if (!st.playing && st.t >= 1) st.t = 0; setPlaying(!st.playing); stopTour(); });
-  scrub.addEventListener('input', () => { st.t = +scrub.value / 1000; st.hold = 0; setPlaying(false); stopTour(); });
-  const stage = S.el;
-  stage.addEventListener('pointerdown', e => { st.drag = [e.clientX, e.clientY]; st.camT = null; press('[data-cam]', null); stopTour(); stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', e => {
-    if (!st.drag) return;
-    st.cam.az -= (e.clientX - st.drag[0]) * 0.008;
-    st.cam.el = VK.clamp(st.cam.el + (e.clientY - st.drag[1]) * 0.006, -0.05, 1.45);
-    st.drag = [e.clientX, e.clientY];
-  });
-  const endDrag = () => (st.drag = null);
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
-
-  scrub.value = Math.round(st.t * 1000);
-  VK.loop(root, (dt, time) => {
-    // Tour: after a stroke ends, pause on the ready pose, switch views, let the slide finish, pause again.
-    if (st.switchIn > 0 && (st.switchIn -= dt) <= 0 && st.tour) setMode(st.mode === 'side' ? 'overlay' : 'side', true);
-    const target = st.mode === 'overlay' ? 1 : 0;
-    if (st.playing) {
+  // Play a stroke, rest on the ready pose, and switch views between strokes; the next stroke waits for the slide.
+  const target = () => (st.mode === 'overlay' ? 1 : 0);
+  VK.loop(root, dt => {
+    if (!VK.reduce) {
+      if (st.switchIn > 0 && (st.switchIn -= dt) <= 0) st.mode = st.mode === 'side' ? 'overlay' : 'side';
       if (st.hold > 0) {
         st.hold -= dt;
         if (st.hold <= 0) {
-          if (st.switchIn > 0 || st.m !== target) st.hold = 1e-3; // the next stroke waits for the slide
+          if (st.switchIn > 0 || st.m !== target()) st.hold = 1e-3;
           else st.t = 0;
         }
       } else {
-        st.t += (dt * st.speed) / CYCLE;
+        st.t += (dt * SPEED) / CYCLE;
         if (st.t >= 1) {
           st.t = 1; st.hold = 0.6;
-          if (st.tour && ++st.strokes >= TOUR[st.mode]) { st.strokes = 0; st.switchIn = 0.4; st.hold = 0.4 + 1 / SLIDE + 0.8; }
+          if (++st.strokes >= STROKES[st.mode]) { st.strokes = 0; st.switchIn = 0.4; st.hold = 0.4 + 1 / SLIDE + 0.8; }
         }
       }
-      const v = String(Math.round(st.t * 1000));
-      if (scrub.value !== v) scrub.value = v;
-    }
-    const tg = st.mode === 'overlay' ? 1 : 0, step = VK.reduce ? 1 : dt * SLIDE;
-    st.m = Math.abs(tg - st.m) <= step ? tg : st.m + Math.sign(tg - st.m) * step;
-    if (st.camT) {
-      const k = Math.min(1, dt * 4);
-      st.cam.az += (st.camT.az - st.cam.az) * k; st.cam.el += (st.camT.el - st.cam.el) * k; st.cam.r += (st.camT.r - st.cam.r) * k;
+      const tg = target(), step = dt * SLIDE;
+      st.m = Math.abs(tg - st.m) <= step ? tg : st.m + Math.sign(tg - st.m) * step;
     }
     drawStage();
-    drawTimeline();
-    clips.forEach(c => drawClip(c, time));
-    narrate();
   });
 };
 
@@ -3425,10 +2667,10 @@ VIZ.ping = function (root) {
 })();
 
 /* ============================================================
-   THE AI DEPLOYMENT GAP — productivity gain against AI rollout.
+   THE AI DEPLOYMENT GAP — what a business gets from AI as it rolls out.
    Dashed: what AI models can do. Flat: where most AI projects stall.
-   Hatched between them: the gap. The solid line (with me embedded)
-   climbs from the flat line to the ceiling by production, closing
+   Hatched between them: the gap. The solid line (what FDE does)
+   climbs from the flat line to the ceiling by everyday use, closing
    the gap as it draws; its end turns green once it lands.
    Illustrative shape; the sourced numbers sit under the chart.
    ============================================================ */
@@ -3474,11 +2716,11 @@ VIZ.gap = function (root) {
     // axes
     line(ctx, L + 0.5, T - 8, L + 0.5, B, 0.35);
     line(ctx, L, B + 0.5, R, B + 0.5, 0.35);
-    text(ctx, 'PRODUCTIVITY GAIN ↑', L, T - 18, { size: 9, alpha: 0.55 });
+    text(ctx, 'WHAT YOU GET FROM AI ↑', L, T - 18, { size: 9, alpha: 0.55 });
     text(ctx, 'ILLUSTRATIVE', R, T - 18, { size: 9, alpha: 0.35, align: 'right' });
-    text(ctx, 'PILOT', L, B + 16, { size: 9, alpha: 0.55 });
-    if (!narrow) text(ctx, 'AI ROLLOUT →', (L + R) / 2, B + 16, { size: 9, alpha: 0.55, align: 'center' });
-    text(ctx, 'PRODUCTION', R, B + 16, { size: 9, alpha: 0.55, align: 'right' });
+    text(ctx, 'FIRST TRY', L, B + 16, { size: 9, alpha: 0.55 });
+    if (!narrow) text(ctx, 'ROLLING IT OUT →', (L + R) / 2, B + 16, { size: 9, alpha: 0.55, align: 'center' });
+    text(ctx, 'EVERYDAY USE', R, B + 16, { size: 9, alpha: 0.55, align: 'right' });
 
     // fill between top(x) and bot(x) for x in [a, b]
     const band = (a, b, top, bot, style) => {
@@ -3510,7 +2752,7 @@ VIZ.gap = function (root) {
       line(ctx, bx, gTop + 3, bx, gBot - 3, 0.7);
       line(ctx, bx - 4, gTop + 3, bx + 4, gTop + 3, 0.7);
       line(ctx, bx - 4, gBot - 3, bx + 4, gBot - 3, 0.7);
-      const my = (gTop + gBot) / 2, gl = narrow ? 'GAP' : 'DEPLOYMENT GAP'; // short form keeps clear of the rising line on phones
+      const my = (gTop + gBot) / 2, gl = narrow ? 'GAP' : 'THE GAP'; // short form keeps clear of the rising line on phones
       VK.font(ctx, 9, 600);
       const tw = ctx.measureText(gl).width;
       ctx.fillStyle = '#000'; ctx.fillRect(bx + 8, my - 9, tw + 10, 18);
@@ -3528,7 +2770,7 @@ VIZ.gap = function (root) {
       const la = VK.clamp((Y(stall(lx)) - Y(fde(lx)) - oy - 12) / 12, 0, 1);
       if (la > 0) {
         ctx.globalAlpha = fadeA * la;
-        tag(ctx, 'WITH ME EMBEDDED', X(lx) + ox, Y(fde(lx)) + oy, { size: 9, alpha: 1 });
+        tag(ctx, 'WHAT FDE DOES', X(lx) + ox, Y(fde(lx)) + oy, { size: 9, alpha: 1 });
         ctx.globalAlpha = fadeA;
       }
       ctx.beginPath(); ctx.arc(hx, hy, done ? 5 : 3.5, 0, Math.PI * 2);
@@ -3560,13 +2802,13 @@ VIZ.gap = function (root) {
 
 /* ============================================================
    HOW IT WORKS — the stages fill left to right like a progress
-   bar. A stage waits dim, is marked while the bar runs through it,
-   and stays lit once the bar has passed. When the bar reaches the
-   hand-over, the ownership checklist ticks off and "You own it"
-   turns green. It holds there, drains, and plays again.
-   It starts from the left whenever the flow comes into view after
-   being away, and stops while it is off screen. Without JS or with
-   reduced motion the page shows the finished, owned state.
+   bar. A stage waits a little dim, is marked while the bar runs
+   through it, and stays lit once the bar has passed. When the bar
+   reaches the hand-over, the ownership checklist ticks off and
+   "You own it" turns green, and it stays there. It plays once,
+   from the left, whenever the flow comes into view after being
+   away. Without JS or with reduced motion the page shows the
+   finished, owned state.
    ============================================================ */
 (() => {
   const flow = document.querySelector('[data-how]');
@@ -3575,25 +2817,22 @@ VIZ.gap = function (root) {
   const steps = [...flow.querySelectorAll('.how-step')];
   const keeps = [...flow.querySelectorAll('.how-keep li')];
   const N = steps.length;
-  const LEAD = 0.5, FILL = 1.1, DWELL = 0.8, HOLD = 4.5, DRAIN = 0.7; // seconds
+  const LEAD = 0.5, FILL = 1.1, DWELL = 0.8; // seconds
   const start = i => LEAD + i * (FILL + DWELL);
-  const T_OWN = start(N - 1) + FILL, T_DRAIN = T_OWN + HOLD, CYCLE = T_DRAIN + DRAIN;
+  const T_OWN = start(N - 1) + FILL, T_END = T_OWN + 0.25 + keeps.length * 0.3 + 0.4;
   const { clamp, ease } = VK;
   let t = 0;
 
   function render() {
-    const draining = t >= T_DRAIN;
-    const d = draining ? ease.io(Math.min(1, (t - T_DRAIN) / DRAIN)) : 0;
     steps.forEach((s, i) => {
-      const f = draining ? 1 - d : ease.io(clamp((t - start(i)) / FILL, 0, 1));
-      s.style.setProperty('--f', f.toFixed(4));
-      const reached = !draining && t >= start(i);
+      s.style.setProperty('--f', ease.io(clamp((t - start(i)) / FILL, 0, 1)).toFixed(4));
+      const reached = t >= start(i);
       const passed = t >= (i < N - 1 ? start(i + 1) : T_OWN);
       s.classList.toggle('is-active', reached && !passed);
       s.classList.toggle('is-done', reached && passed);
     });
-    sec.classList.toggle('is-owned', !draining && t >= T_OWN);
-    keeps.forEach((k, j) => k.classList.toggle('is-on', !draining && t >= T_OWN + 0.25 + j * 0.3));
+    sec.classList.toggle('is-owned', t >= T_OWN);
+    keeps.forEach((k, j) => k.classList.toggle('is-on', t >= T_OWN + 0.25 + j * 0.3));
   }
 
   sec.classList.add('is-anim');
@@ -3603,22 +2842,47 @@ VIZ.gap = function (root) {
   const tick = now => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    t = (t + dt) % CYCLE;
+    t = Math.min(t + dt, T_END);
     render();
-    raf = requestAnimationFrame(tick);
+    raf = t < T_END ? requestAnimationFrame(tick) : 0;
   };
   // Runs once the top of the flow is a quarter of the way up the screen.
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !raf) {
+    if (e.isIntersecting) {
       if (performance.now() - leftAt > 1500) { t = 0; render(); }
-      last = 0;
-      raf = requestAnimationFrame(tick);
-    } else if (!e.isIntersecting && raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
+      if (!raf && t < T_END) { last = 0; raf = requestAnimationFrame(tick); }
+    } else {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
       leftAt = performance.now();
     }
   }, { rootMargin: '0px 0px -25% 0px' }).observe(flow);
+})();
+
+/* ============================================================
+   CASE STAGES — a case study told through the five stages. The bar
+   beside the stages fills as the reader scrolls, and the stage being
+   read is marked. Without JS or with reduced motion the bars are full.
+   ============================================================ */
+(() => {
+  if (VK.reduce) return;
+  document.querySelectorAll('[data-stages]').forEach(flow => {
+    const steps = [...flow.querySelectorAll('.st-step')];
+    const update = () => {
+      if (!flow.offsetParent) return; // its page is hidden
+      const line = innerHeight * 0.6;
+      steps.forEach(s => {
+        const r = s.getBoundingClientRect(), f = VK.clamp((line - r.top) / r.height, 0, 1);
+        s.style.setProperty('--f', f.toFixed(4));
+        s.classList.toggle('is-active', f > 0 && f < 1);
+        s.classList.toggle('is-owned', s.classList.contains('st-last') && f >= 0.5);
+      });
+    };
+    flow.classList.add('is-live');
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    new IntersectionObserver(update).observe(flow);
+    update();
+  });
 })();
 
 /* ============================================================
@@ -3654,11 +2918,11 @@ VIZ.gap = function (root) {
 
     const lines = [
       ['Name', val('name')], ['Email', val('email')], ['Company', val('company')], ['Industry', val('industry')],
-      ['Start', val('timeline')], ['Engagement', val('kind')], ['Heard about you from', val('source')],
+      ['Start', val('timeline')], ['Project type', val('kind')], ['Heard about you from', val('source')],
     ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
     const what = val('message');
     const body = lines.join('\n') + (what ? `\n\nWhat I'd want built:\n${what}` : '');
-    const subject = `New engagement: ${val('company') || val('name')}`;
+    const subject = `New project: ${val('company') || val('name')}`;
     location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
     form.hidden = true;
@@ -3679,7 +2943,7 @@ VIZ.gap = function (root) {
    ============================================================ */
 (() => {
   document.documentElement.classList.add('js');
-  const PAGES = { 'aws': 'AWS', 'wheel-depot': 'Wheel Depot', 'pingpong-3d': 'PingPong 3D', 'start': 'Start an engagement' };
+  const PAGES = { 'data-checks': 'Faster data checks', 'ecommerce': 'E-commerce inventory', 'pingpong-3d': 'PingPong 3D', 'start': 'Start a project' };
   const views = [...document.querySelectorAll('[data-view]')];
   const baseTitle = document.title;
 
@@ -3717,15 +2981,16 @@ VIZ.gap = function (root) {
     if (/\.(mp4|webm|mov)(\?|#|$)/i.test(src)) {
       media = document.createElement('video');
       Object.assign(media, { src, controls: true, playsInline: true, preload: 'metadata' });
+      media.setAttribute('aria-label', slot.dataset.title || 'Project demo');
       if (slot.dataset.poster) media.poster = slot.dataset.poster;
     } else {
       let url = src;
       const yt = src.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
       const loom = src.match(/loom\.com\/(?:share|embed)\/([\w]+)/);
-      if (yt) url = `https://www.youtube.com/embed/${yt[1]}`;
+      if (yt) url = `https://www.youtube-nocookie.com/embed/${yt[1]}`;
       if (loom) url = `https://www.loom.com/embed/${loom[1]}`;
       media = document.createElement('iframe');
-      Object.assign(media, { src: url, title: 'Project demo', loading: 'lazy' });
+      Object.assign(media, { src: url, title: slot.dataset.title || 'Project demo', loading: 'lazy' });
       media.setAttribute('allow', 'fullscreen; picture-in-picture');
     }
     slot.innerHTML = '';
